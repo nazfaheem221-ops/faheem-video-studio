@@ -49,7 +49,19 @@ a{color:var(--acc)}
         <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
       </select></div>
   </div>
-  <small>Key sirf aap ke browser mein (localStorage) rehti hai. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
+  <div class="row">
+    <div><label>Brain (dimagh)</label>
+      <select id="brain">
+        <option value="gemini">Gemini (seedha, free key)</option>
+        <option value="fcc">free-claude-code (laptop par, Kimi / Ollama)</option>
+      </select></div>
+    <div><label>FCC address</label><input id="fccUrl" placeholder="http://127.0.0.1:8082/v1"></div>
+  </div>
+  <div class="row">
+    <div><label>FCC model (Admin UI mein jo naam ho)</label><input id="fccModel" placeholder="kimi_code/k3 ya ollama/qwen2.5:3b"></div>
+    <div><label>FCC token (sirf agar Require API Authentication on ho)</label><input id="fccToken" type="password" placeholder="khaali chhor dein"></div>
+  </div>
+  <small>FCC chuna ho aur woh na chale to Gemini key ho to khud Gemini par chala jata hai. Keys sirf aap ke browser mein (localStorage) rehti hain. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
 </div>
 
 <div class="card">
@@ -100,6 +112,8 @@ $('key').value=localStorage.getItem(LS+'key')||'';
 $('model').value=localStorage.getItem(LS+'model')||'gemini-3.5-flash-lite';
 $('key').onchange=()=>localStorage.setItem(LS+'key',$('key').value.trim());
 $('model').onchange=()=>localStorage.setItem(LS+'model',$('model').value);
+['brain','fccUrl','fccModel','fccToken'].forEach(id=>{const v=localStorage.getItem(LS+id); if(v!==null) $(id).value=v; $(id).onchange=()=>localStorage.setItem(LS+id,$(id).value.trim());});
+if(!$('fccUrl').value) $('fccUrl').value='http://127.0.0.1:8082/v1';
 let EP=null;
 
 const RULES=`You write episodes for "Ilm Ki Duniya Kids", a Pakistani Urdu Islamic kids cartoon channel (ages 4-8).
@@ -117,13 +131,31 @@ Rules:
 Return ONLY valid JSON, no markdown, matching:
 {"title":"","title_options":["",""],"characters":[{"name":"","block":""}],"scenes":[{"n":1,"location":"","action":"","speaker":"","dialogue_roman":"","dialogue_urdu":"","image_prompt":"","video_prompt":""}],"seo":{"titles":["","","","",""],"description":"","hashtags":["","","","",""],"thumbnail_prompt":""}}`;
 
+function parseJSON(t){
+  t=(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();
+  try{return JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}'); if(a>=0&&b>a) return JSON.parse(t.slice(a,b+1)); throw new Error('Brain ne sahi JSON nahi diya. Dobara koshish karein ya behtar model chunein.');}
+}
+async function fcc(prompt){
+  const base=($('fccUrl').value.trim()||'http://127.0.0.1:8082/v1').replace(/\/+$/,'');
+  const model=$('fccModel').value.trim(); if(!model) throw new Error('FCC model ka naam likhein (masalan kimi_code/k3).');
+  const h={'Content-Type':'application/json'}; const tok=$('fccToken').value.trim(); if(tok) h.Authorization='Bearer '+tok;
+  let r;
+  try{ r=await fetch(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model,temperature:0.8,messages:[{role:'system',content:'Reply with valid JSON only. No markdown.'},{role:'user',content:prompt}]})}); }
+  catch(e){ throw new Error('FCC se rabta nahi hua. Laptop par Free Claude Code chal raha hai? Agar chal raha hai to browser ne localhost rok diya hoga: index.html ko laptop par seedha kholein.'); }
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error('FCC: '+(j.error?.message||j.detail||('HTTP '+r.status)));
+  return parseJSON(j.choices?.[0]?.message?.content);
+}
 async function gemini(prompt){
+  if($('brain').value==='fcc'){
+    try{ $('status').textContent='FCC brain se likh raha hai...'; return await fcc(prompt); }
+    catch(e){ if(!$('key').value.trim()) throw e; $('status').textContent='FCC nahi chala ('+e.message+'). Gemini par chal raha hai...'; }
+  }
   const key=$('key').value.trim(); if(!key) throw new Error('Pehle Gemini API key daalein.');
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`;
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
   const j=await r.json(); if(!r.ok) throw new Error(j.error?.message||('HTTP '+r.status));
   const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
-  return JSON.parse(t.replace(/^```json|```$/g,'').trim());
+  return parseJSON(t);
 }
 
 $('go').onclick=async()=>{
