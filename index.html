@@ -804,9 +804,12 @@ function parseJSON(t){
 async function kimi(prompt,system){
   const key=$('kimiKey').value.trim(); if(!key) throw new Error('Settings mein Kimi API key daalein.');
   let r;
-  try{ r=await F('https://api.moonshot.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:$('kimiModel').value||'kimi-k3.2-flash',response_format:{type:'json_object'},messages:[{role:'system',content:system||'Reply with valid JSON only. No markdown.'},{role:'user',content:prompt}]})}); }
+  if(/^sk-kimi-/i.test(key)) throw new Error('yeh Kimi Code ki key hai, browser mein nahi chalti. platform.kimi.ai ki API key daalein (Settings mein "Kimi check" dabayein).');
+  const body=jf=>JSON.stringify(Object.assign({model:$('kimiModel').value||'kimi-k3.2-flash',messages:[{role:'system',content:system||'Reply with valid JSON only. No markdown.'},{role:'user',content:prompt}]},jf?{response_format:{type:'json_object'}}:{}));
+  try{ r=await F('https://api.moonshot.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:body(true)}); }
   catch(e){ throw new Error('Kimi se rabta nahi hua (internet?).'); }
-  const j=await r.json().catch(()=>({}));
+  let j=await r.json().catch(()=>({}));
+  if(r.status===400){ try{ r=await F('https://api.moonshot.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:body(false)}); j=await r.json().catch(()=>({})); }catch(e){} }
   if(!r.ok){ const m=(j.error&&j.error.message)||('HTTP '+r.status); throw new Error('Kimi: '+(r.status===401?'key ghalat hai':r.status===429?'had se zyada requests, thori der ruk kar':/balance|insufficient|recharge|quota/i.test(m)?'balance khatam, platform.kimi.ai par recharge karein':m)); }
   return parseJSON(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
 }
@@ -1851,7 +1854,7 @@ async function turn(userText){
       results=await runList(acts); HIST.push('Actions: '+results.join(' | '));
       if(r.done!==false) break;
     }
-  }catch(e){ log('Brain','Masla: '+e.message); }
+  }catch(e){ log('Brain','Masla: '+e.message+'\nSettings mein "Dono check" dabayein, wahan asal wajah likhi aayegi.'); }
   $('aiGo').disabled=false; $('aiGo').textContent='Bhejo';
 }
 $('aiGo').onclick=async()=>{
@@ -1868,6 +1871,78 @@ try{ commands.push({label:'AI Brain kholo (Kimi)',group:'Navigate',run:()=>go('b
 })();
 </script>
 
+<script>
+/* ===== Keys: save + check ===== */
+(()=>{
+'use strict';
+const card=$('kimiKey').closest('.card');
+const box=document.createElement('div');
+box.innerHTML=`<div class="genbar" style="margin-top:12px">
+  <button class="pri" id="ckSave">💾 Keys save karo</button>
+  <button id="ckGem">✔ Gemini check</button>
+  <button id="ckKimi">✔ Kimi check</button>
+  <button id="ckAll">✔ Dono check</button>
+</div>
+<div id="ckOut" style="margin-top:8px;white-space:pre-wrap;font-size:13px"></div>`;
+card.appendChild(box);
+const out=(m,c)=>{const d=document.createElement('div');d.style.color=c==='ok'?'var(--ok)':c==='bad'?'var(--bad)':'var(--mut)';d.textContent=m;$('ckOut').appendChild(d);};
+const clean=v=>String(v||'').replace(/[\s"'`]/g,'').replace(/^Bearer/i,'');
+function saveKeys(quiet){
+  ['key','kimiKey','fccToken'].forEach(id=>{const v=clean($(id).value);$(id).value=v;localStorage.setItem(LS+id,v);});
+  ['model','brain','kimiModel','fccUrl','fccModel'].forEach(id=>localStorage.setItem(LS+id,$(id).value.trim()));
+  if(!quiet){$('ckOut').innerHTML='';out('Mehfooz ho gaya (sirf is browser mein).','ok');}
+  try{$('brain').dispatchEvent(new Event('change'));}catch(e){}
+}
+/* type karte hi save, sirf blur par nahi */
+['key','kimiKey'].forEach(id=>$(id).addEventListener('input',()=>localStorage.setItem(LS+id,clean($(id).value))));
+
+async function checkGemini(){
+  const key=clean($('key').value); if(!key){out('Gemini: key khaali hai.','bad');return false;}
+  if(!/^AIza/.test(key)) out('Gemini: key "AIza" se shuru honi chahiye. aistudio.google.com/apikey se copy karein.','bad');
+  out('Gemini check ho raha hai ('+$('model').value+')...');
+  try{
+    const r=await F(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Reply with JSON {"ok":true}'}]}],generationConfig:{responseMimeType:'application/json'}})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){out('Gemini: ✓ chal raha hai.','ok');return true;}
+    const m=(j.error&&j.error.message)||('HTTP '+r.status);
+    let why=m;
+    if(/API key not valid|API_KEY_INVALID/i.test(m)) why='key ghalat hai. AI Studio se nayi key copy kar ke daalein.';
+    else if(r.status===429||/quota|exhausted/i.test(m)) why='aaj ki free limit khatam ya bohat tez requests. Thori der baad, ya Model mein "flash-lite" chunein.';
+    else if(r.status===404||/not found|not supported/i.test(m)) why='yeh model is key par nahi chalta. Model badal kar check karein.';
+    else if(r.status===403) why='is key par Gemini API band hai ya aap ke mulk/project mein ijazat nahi. AI Studio mein nayi key banayein.';
+    out('Gemini: ✗ '+why+'\n(asal error: '+m+')','bad'); return false;
+  }catch(e){ out('Gemini: ✗ rabta nahi hua (internet ya ad-blocker?). '+e.message,'bad'); return false; }
+}
+async function checkKimi(){
+  const key=clean($('kimiKey').value); if(!key){out('Kimi: key khaali hai.','bad');return false;}
+  if(/^sk-kimi-/i.test(key)){ out('Kimi: ✗ yeh "Kimi Code" membership ki key lagti hai. Yeh sirf coding apps (Claude Code / free-claude-code) mein chalti hai, browser se nahi. Dashboard ke liye platform.kimi.ai → API Keys se key banayein (us mein $1 recharge chahiye), ya Brain = free-claude-code chunein.','bad'); return false; }
+  out('Kimi check ho raha hai...');
+  try{
+    const r=await F('https://api.moonshot.ai/v1/models',{headers:{Authorization:'Bearer '+key}});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){ const m=(j.error&&j.error.message)||('HTTP '+r.status);
+      out('Kimi: ✗ '+(r.status===401?'key ghalat hai (ya China wale platform.kimi.com ki key hai; yeh dashboard international api.moonshot.ai istemal karta hai).':m)+'\n(asal error: '+m+')','bad'); return false; }
+    const ids=(j.data||[]).map(x=>x.id);
+    if(ids.length){
+      const sel=$('kimiModel'); ids.forEach(id=>{ if(!qa('option',sel).some(o=>o.value===id)){ const o=document.createElement('option'); o.value=o.textContent=id; sel.appendChild(o);} });
+      if(!ids.includes(sel.value)){ out('Kimi: model "'+sel.value+'" aap ki key par nahi. Chal sakne wale: '+ids.join(', ')+'. Pehla chun raha hoon.',''); sel.value=ids.find(i=>/k3/.test(i))||ids[0]; localStorage.setItem(LS+'kimiModel',sel.value); }
+    }
+    const r2=await F('https://api.moonshot.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:$('kimiModel').value,messages:[{role:'user',content:'Reply only: ok'}]})});
+    const j2=await r2.json().catch(()=>({}));
+    if(r2.ok){ out('Kimi: ✓ chal raha hai ('+$('kimiModel').value+').','ok'); return true; }
+    const m=(j2.error&&j2.error.message)||('HTTP '+r2.status);
+    out('Kimi: ✗ '+(/balance|insufficient|recharge|suspended|quota|exceeded_current_quota/i.test(m)||r2.status===402?'key theek hai magar balance nahi. platform.kimi.ai par kam az kam $1 recharge zaroori hai.':r2.status===429?'had se zyada requests, ek minute ruk kar.':m)+'\n(asal error: '+m+')','bad'); return false;
+  }catch(e){ out('Kimi: ✗ rabta nahi hua (internet ya ad-blocker?). '+e.message,'bad'); return false; }
+}
+$('ckSave').onclick=()=>saveKeys();
+$('ckGem').onclick=async()=>{saveKeys(true);$('ckOut').innerHTML='';await checkGemini();};
+$('ckKimi').onclick=async()=>{saveKeys(true);$('ckOut').innerHTML='';await checkKimi();};
+$('ckAll').onclick=async()=>{saveKeys(true);$('ckOut').innerHTML='';const g=await checkGemini();const k=await checkKimi();
+  if(k&&$('brain').value!=='kimi'){ out('Tip: Kimi chal raha hai. Brain = "Kimi API" chun lein.',''); }
+  if(!k&&g&&$('brain').value==='kimi'){ $('brain').value='gemini'; saveKeys(true); out('Kimi nahi chala, is liye Brain = Gemini kar diya.','ok'); }};
+window.FAS=window.FAS||{}; window.FAS.checkKeys=()=>$('ckAll').click();
+})();
+</script>
 <script>
 /* ===== App install (PWA) ===== */
 (()=>{
