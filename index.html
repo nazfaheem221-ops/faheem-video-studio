@@ -531,7 +531,7 @@ body.nx-focus #side{display:none}body.nx-focus #top{display:none}body.nx-focus #
     <label>Kirdar (har line par ek: naam, umar, baal, libaas, khaas nishani)</label>
     <textarea id="chars" placeholder="Ahmed — 8 saal, chhote kaale baal, neeli qameez, safed shalwar, hans-mukh&#10;Dada Jan — 70 saal, safed daadhi, chashma, brown kurta, topi, shafeeq"></textarea>
     <label>Hadees / Quran hawala (agar ho)</label><input id="ref" placeholder="Masalan: Bukhari 2363">
-    <div class="genbar"><button class="pri" id="go">Episode banao</button><button id="loadEx">Misaal bharo</button><small>Brain: Settings (Gemini, Kimi ya free-claude-code)</small></div>
+    <div class="genbar"><button class="pri" id="go">Episode banao</button><button id="loadEx">Misaal bharo</button><small>Brain: Settings (Auto: Ollama, Groq, OpenRouter, Pollinations...)</small></div>
     <div id="status"></div>
   </div>
 
@@ -825,6 +825,7 @@ async function fcc(prompt){
 }
 async function gemini(prompt,parts){
   if(!F) throw new Error('Is browser mein fetch nahi.');
+  if(!parts && window.BRAINS && BRAINS.handles($('brain').value)) return await BRAINS.chat(prompt);
   if($('brain').value==='kimi'&&!parts){
     try{ bs('Kimi brain se likh raha hai...'); return await kimi(prompt); }
     catch(e){ if(!$('key').value.trim()) throw e; bs('Kimi nahi chala ('+e.message+'). Gemini par chal raha hai...'); }
@@ -840,7 +841,7 @@ async function gemini(prompt,parts){
   const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text).join('');
   return parseJSON(t);
 }
-const brainReady=()=>!!$('key').value.trim()||$('brain').value==='fcc'||($('brain').value==='kimi'&&!!$('kimiKey').value.trim());
+const brainReady=()=>!!(window.BRAINS&&BRAINS.handles($('brain').value))||!!$('key').value.trim()||$('brain').value==='fcc'||($('brain').value==='kimi'&&!!$('kimiKey').value.trim());
 
 /* ---------- storage: IndexedDB with memory fallback ---------- */
 let LIB=[];
@@ -1746,6 +1747,7 @@ function log(who,text){const d=document.createElement('div');d.className='card';
   const col=who==='Aap'?'var(--warn)':who==='Dashboard'?'var(--mut)':'#c9b6ff';
   d.innerHTML=`<b style="color:${col}">${who}:</b> <span style="white-space:pre-wrap">${esc(text)}</span>`;$('aiLog').appendChild(d);$('aiLog').scrollTop=1e9;}
 function info(){const b=$('brain').value;const ok=b==='kimi'?!!$('kimiKey').value.trim():b==='gemini'?!!$('key').value.trim():true;
+  if(window.BRAINS&&BRAINS.handles(b)){ $('aiBrainInfo').innerHTML=`<small>Brain: <b>${b==='auto'?'Auto (Ollama → free keys → Pollinations)':BRAINS.providers[b].name}</b> · Settings mein "Sab brains check karo" se dekhein kaun chal raha hai</small>`; return; }
   $('aiBrainInfo').innerHTML=`<small>Brain: <b>${b==='kimi'?'Kimi ('+$('kimiModel').value+')':b==='fcc'?'free-claude-code':'Gemini ('+$('model').value+')'}</b> · ${ok?'tayyar':'<span style="color:var(--warn)">key nahi — <a href="#settings">Settings</a> mein daalein</span>'}</small>`;}
 ON_ENTER.brain=info;
 
@@ -1803,6 +1805,7 @@ Rules: work step by step. If you still need to see a page or check a result, set
 
 async function ask(prompt){
   const b=$('brain').value;
+  if(window.BRAINS&&BRAINS.handles(b)) return await BRAINS.chat(prompt,SYS);
   if(b==='kimi'){ try{ return await kimi(prompt,SYS); }catch(e){ if(!$('key').value.trim()) throw e; log('Dashboard','Kimi nahi chala ('+e.message+'), Gemini se...'); } }
   if(b==='fcc'){ try{ return await fcc(SYS+'\n\n'+prompt); }catch(e){ if(!$('key').value.trim()) throw e; log('Dashboard','FCC nahi chala ('+e.message+'), Gemini se...'); } }
   const key=$('key').value.trim(); if(!key) throw new Error('Pehle Settings mein Kimi ya Gemini key daalein.');
@@ -1941,6 +1944,114 @@ $('ckAll').onclick=async()=>{saveKeys(true);$('ckOut').innerHTML='';const g=awai
   if(k&&$('brain').value!=='kimi'){ out('Tip: Kimi chal raha hai. Brain = "Kimi API" chun lein.',''); }
   if(!k&&g&&$('brain').value==='kimi'){ $('brain').value='gemini'; saveKeys(true); out('Kimi nahi chala, is liye Brain = Gemini kar diya.','ok'); }};
 window.FAS=window.FAS||{}; window.FAS.checkKeys=()=>$('ckAll').click();
+})();
+</script>
+<script>
+/* ===== Free brains: Ollama, Pollinations, OpenRouter, Groq, Cerebras, Mistral (+ Gemini, Kimi, FCC) ===== */
+(()=>{
+'use strict';
+const P={
+  ollama:{name:'Ollama (aap ka laptop, offline, bilkul free)',key:false,small:true,
+    base:()=>($('ollamaUrl').value.trim()||'http://localhost:11434').replace(/\/+$/,'').replace(/\/v1$/,'')+'/v1',
+    list:async()=>{const r=await F(P.ollama.base().replace(/\/v1$/,'')+'/api/tags');if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return (j.models||[]).map(m=>m.name);},
+    hint:'Laptop par Ollama chalu ho. Pehli dafa: Windows mein CMD kholein aur likhein  setx OLLAMA_ORIGINS "*"  phir Ollama band kar ke dobara kholein. Chrome "local network" ki ijazat maange to Allow. Chhote models: ollama pull qwen3:4b  ya  llama3.2:3b  ya  gemma3:4b'},
+  pollinations:{name:'Pollinations (free, bina key)',key:false,url:'https://text.pollinations.ai/openai',
+    list:async()=>{const r=await F('https://text.pollinations.ai/models');const j=await r.json();return (Array.isArray(j)?j:[]).filter(m=>!m.tier||m.tier==='anonymous').map(m=>m.name);},def:'openai',
+    hint:'Koi key nahi chahiye. Thora dheema ho sakta hai, limit lage to ek minute ruk jayein.'},
+  openrouter:{name:'OpenRouter (free models)',key:true,base:()=>'https://openrouter.ai/api/v1',
+    list:async()=>{const r=await F('https://openrouter.ai/api/v1/models');const j=await r.json();return (j.data||[]).map(m=>m.id).filter(id=>/:free$/.test(id));},
+    hint:'openrouter.ai → Keys se free key (card nahi chahiye). Sirf ":free" wale models dikhaye jate hain.'},
+  groq:{name:'Groq (free, bohat tez)',key:true,base:()=>'https://api.groq.com/openai/v1',hint:'console.groq.com → API Keys se free key.'},
+  cerebras:{name:'Cerebras (free, bohat tez)',key:true,base:()=>'https://api.cerebras.ai/v1',hint:'cloud.cerebras.ai se free key.'},
+  mistral:{name:'Mistral (free Experiment plan)',key:true,base:()=>'https://api.mistral.ai/v1',hint:'console.mistral.ai → Experiment (free) plan → API key. Phone number verify hota hai.'},
+};
+const ORDER=['ollama','groq','cerebras','openrouter','mistral','gemini','pollinations','kimi'];
+const k=id=>(localStorage.getItem(LS+'k_'+id)||'').trim();
+const mdl=id=>{const s=$('m_'+id);return (s&&s.value)||localStorage.getItem(LS+'m_'+id)||P[id].def||'';};
+
+/* --- Settings UI --- */
+const card=document.createElement('div');card.className='card';card.id='freeBrains';
+card.innerHTML=`<h2>Free brains (sab ek jagah)</h2>
+<small>Brain mein "Auto" chunein: pehle aap ka Ollama, phir jis jis ki key hai, aakhir mein Pollinations (bina key). Ek na chale to agla khud chalta hai. Keys sirf is browser mein rehti hain.</small>
+<div class="row" style="margin-top:6px"><div><label>Ollama address</label><input id="ollamaUrl" placeholder="http://localhost:11434"></div></div>
+${Object.keys(P).map(id=>`<div class="card" style="margin:10px 0 0;padding:12px">
+  <b>${P[id].name}</b> <span id="st_${id}" style="font-size:12px"></span>
+  <div class="row">
+    ${P[id].key?`<div><label>API key</label><input id="k_${id}" type="password" placeholder="key yahan"></div>`:''}
+    <div><label>Model</label><select id="m_${id}"><option value="">${P[id].def||'(models load karein)'}</option></select></div>
+  </div>
+  <div class="genbar"><button id="ld_${id}">Models load karo</button><button class="pri" id="ck_${id}">Check</button>${id==='ollama'?'':''}</div>
+  <small>${P[id].hint}</small></div>`).join('')}
+<div class="genbar"><button class="pri" id="ckEvery">✔ Sab brains check karo</button></div>
+<div id="fbOut" style="white-space:pre-wrap;font-size:13px"></div>`;
+const firstCard=$('brain').closest('.card'); firstCard.after(card);
+$('ollamaUrl').value=localStorage.getItem(LS+'ollamaUrl')||'';
+$('ollamaUrl').addEventListener('input',()=>localStorage.setItem(LS+'ollamaUrl',$('ollamaUrl').value.trim()));
+Object.keys(P).forEach(id=>{
+  if(P[id].key){const e=$('k_'+id);e.value=k(id);e.addEventListener('input',()=>localStorage.setItem(LS+'k_'+id,e.value.replace(/[\s"'`]/g,'')));}
+  const s=$('m_'+id),saved=localStorage.getItem(LS+'m_'+id); if(saved){const o=document.createElement('option');o.value=o.textContent=saved;s.appendChild(o);s.value=saved;}
+  s.addEventListener('change',()=>localStorage.setItem(LS+'m_'+id,s.value));
+  $('ld_'+id).onclick=()=>load(id); $('ck_'+id).onclick=()=>check(id);
+});
+/* brain dropdown mein naye options */
+const bsel=$('brain');
+[['auto','Auto (sab free brains, ek ke baad ek)'],['ollama','Ollama (laptop, offline)'],['pollinations','Pollinations (bina key)'],['openrouter','OpenRouter free'],['groq','Groq free'],['cerebras','Cerebras free'],['mistral','Mistral free']].reverse().forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;bsel.prepend(o);});
+bsel.value=localStorage.getItem(LS+'brain')||'auto'; if(!bsel.value) bsel.value='auto';
+
+const st=(id,m,c)=>{const e=$('st_'+id);if(e){e.textContent=m;e.style.color=c==='ok'?'var(--ok)':c==='bad'?'var(--bad)':'var(--mut)';}};
+async function listModels(id){
+  if(P[id].list) return P[id].list();
+  const r=await F(P[id].base()+'/models',{headers:{Authorization:'Bearer '+k(id)}});const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error((j.error&&(j.error.message||j.error))||('HTTP '+r.status));
+  return (j.data||[]).map(m=>m.id).filter(x=>!/whisper|tts|embed|guard|audio|image|ocr|moderation/i.test(x));
+}
+function pickSmall(ids){const pref=[/qwen3[:\-]?4b/i,/llama3\.2[:\-]?3b/i,/gemma3[:\-]?4b/i,/qwen/i,/llama/i,/gemma/i];for(const p of pref){const f=ids.find(i=>p.test(i));if(f)return f;}return ids[0];}
+async function load(id){
+  st(id,'load ho raha hai...');
+  try{const ids=await listModels(id); if(!ids.length) throw new Error(id==='ollama'?'koi model nahi. CMD mein: ollama pull qwen3:4b':'koi model nahi mila');
+    const s=$('m_'+id),cur=s.value; s.innerHTML=ids.map(x=>`<option>${x}</option>`).join('');
+    s.value=ids.includes(cur)?cur:(id==='ollama'?pickSmall(ids):(P[id].def&&ids.includes(P[id].def)?P[id].def:ids[0]));
+    localStorage.setItem(LS+'m_'+id,s.value); st(id,ids.length+' models','ok'); return true;}
+  catch(e){st(id,'✗ '+why(id,e),'bad');return false;}
+}
+function why(id,e){const m=String(e&&e.message||e);
+  if(id==='ollama'&&/fetch|network|Failed|rabta/i.test(m)) return 'Ollama tak rabta nahi. Ollama chalu hai? OLLAMA_ORIGINS "*" set kiya? (neeche hint)';
+  if(/401|invalid.*key|unauthor|authentication/i.test(m)) return 'key ghalat hai';
+  if(/429|rate|limit/i.test(m)) return 'limit lag gayi, thori der baad';
+  if(/402|balance|credit|insufficient|suspend/i.test(m)) return 'balance/credit khatam';
+  return m;}
+
+async function chatOne(id,prompt,system){
+  if(id==='gemini'){ const b=$('brain').value; $('brain').value='gemini'; try{ return await gemini((system?system+'\n\n':'')+prompt); } finally{ $('brain').value=b; } }
+  if(id==='kimi') return kimi(prompt,system);
+  if(id==='fcc') return fcc((system?system+'\n\n':'')+prompt);
+  const p=P[id]; if(p.key&&!k(id)) throw new Error('key nahi');
+  const model=mdl(id); if(!model&&id!=='pollinations') throw new Error('model chunein (Models load karo)');
+  const url=p.url||p.base()+'/chat/completions';
+  const h={'Content-Type':'application/json'}; if(p.key) h.Authorization='Bearer '+k(id);
+  if(id==='openrouter'){h['HTTP-Referer']=location.origin;h['X-Title']='Faheem AI Studio';}
+  let r; try{ r=await F(url,{method:'POST',headers:h,body:JSON.stringify({model:model||'openai',messages:[{role:'system',content:(system||'')+'\nReply with valid JSON only. No markdown.'},{role:'user',content:prompt}],stream:false})}); }
+  catch(e){ throw new Error(id==='ollama'?'Ollama tak rabta nahi':'rabta nahi hua'); }
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error((j.error&&(j.error.message||j.error))||('HTTP '+r.status));
+  const c=j.choices&&j.choices[0]&&j.choices[0].message; return parseJSON((c&&(c.content||c.reasoning_content))||'');
+}
+const usable=id=>id==='pollinations'||(id==='ollama'&&!!mdl('ollama'))||(P[id]&&P[id].key&&!!k(id)&&!!mdl(id))||(id==='gemini'&&!!$('key').value.trim())||(id==='kimi'&&!!$('kimiKey').value.trim());
+async function chat(prompt,system){
+  const b=$('brain').value; const chain=b==='auto'?ORDER.filter(usable):[b].concat(['pollinations'].filter(x=>x!==b));
+  let last=null;
+  for(const id of chain){ try{ if(typeof bs==='function') bs((P[id]?P[id].name:id)+' se likh raha hai...'); const out=await chatOne(id,prompt,system); BRAINS.last=id; return out; }
+    catch(e){ last=(P[id]?P[id].name:id)+': '+why(id,e); if(typeof bs==='function') bs(last+' — agla brain...'); } }
+  throw new Error('Koi brain nahi chala. Aakhri: '+(last||'koi brain set nahi'));
+}
+async function check(id){
+  const ok=await load(id); if(!ok&&id!=='pollinations') return false;
+  st(id,'check ho raha hai...');
+  try{ await chatOne(id,'Return {"ok":true}',''); st(id,'✓ chal raha hai ('+(mdl(id)||'default')+')','ok'); return true; }
+  catch(e){ st(id,'✗ '+why(id,e),'bad'); return false; }
+}
+$('ckEvery').onclick=async()=>{ $('fbOut').textContent='Check ho rahe hain...'; const res=[]; for(const id of Object.keys(P)){ if(P[id].key&&!k(id)){st(id,'key nahi daali','');continue;} res.push([id,await check(id)]); }
+  const ok=res.filter(r=>r[1]).map(r=>P[r[0]].name); $('fbOut').textContent=ok.length?('Chal rahe hain: '+ok.join(', ')+'. Brain = Auto rakhein.'):'Abhi koi nahi chala. Upar har brain ke neeche wajah likhi hai.'; };
+window.BRAINS={chat,handles:b=>b==='auto'||!!P[b],last:null,providers:P};
 })();
 </script>
 <script>

@@ -18,6 +18,17 @@
 | 5. Jorna | `pipeline/make_episode.py` (ffmpeg) ya OpenCut / CapCut | Free |
 | Coding helper | **free-claude-code** | Claude Code app free models ke saath — [docs/01-free-claude-code.md](docs/01-free-claude-code.md) |
 
+## Free brains (Auto)
+
+Settings → **Free brains** mein sab free AI ek jagah. Brain = **Auto** rakhein: pehle aap ka Ollama, phir jis ki key ho (Groq, Cerebras, OpenRouter free, Mistral, Gemini), aakhir mein Pollinations (bina key). Ek na chale to agla khud chalta hai. "Sab brains check karo" har ek ki halat batata hai.
+
+**Ollama (laptop, offline):**
+1. CMD mein ek dafa: `setx OLLAMA_ORIGINS "*"` phir Ollama band kar ke dobara kholein.
+2. Chhota model: `ollama pull qwen3:4b` (ya `llama3.2:3b`, `gemma3:4b`).
+3. Dashboard (isi laptop par) Settings → Ollama → **Models load karo** → **Check**. Chrome "local network" ijazat maange to Allow.
+
+Free keys: Groq (console.groq.com), Cerebras (cloud.cerebras.ai), OpenRouter (openrouter.ai, sirf `:free` models), Mistral (console.mistral.ai, Experiment plan), Gemini (aistudio.google.com/apikey). Pollinations ko key nahi chahiye.
+
 ## AI Brain (Kimi) · poora dashboard control
 
 Dashboard mein **AI Brain** page (sidebar mein sab se upar). Urdu/Roman Urdu mein hukam likhein, brain khud page kholta hai, fields bharta hai, buttons dabata hai, kids episode banata/badalta hai, awaaz set karta hai, save aur download karta hai.
