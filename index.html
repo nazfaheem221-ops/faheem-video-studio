@@ -32,6 +32,8 @@ button:disabled{opacity:.5;cursor:wait}
 .hide{display:none}
 small{color:var(--mut)}
 a{color:var(--acc)}
+.lnk{display:inline-block;padding:8px 12px;border:1px solid #888;border-radius:8px;text-decoration:none;color:inherit;margin:4px 6px 4px 0}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vrow select{width:auto}
 </style>
 </head>
 <body>
@@ -49,7 +51,29 @@ a{color:var(--acc)}
         <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
       </select></div>
   </div>
-  <small>Key sirf aap ke browser mein (localStorage) rehti hai. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
+  <div class="row">
+    <div><label>Brain (dimagh)</label>
+      <select id="brain">
+        <option value="gemini">Gemini (seedha, free key)</option>
+        <option value="fcc">free-claude-code (laptop par, Kimi / Ollama)</option>
+      </select></div>
+    <div><label>FCC address</label><input id="fccUrl" placeholder="http://127.0.0.1:8082/v1"></div>
+  </div>
+  <div class="row">
+    <div><label>FCC model (Admin UI mein jo naam ho)</label><input id="fccModel" placeholder="kimi_code/k3 ya ollama/qwen2.5:3b"></div>
+    <div><label>FCC token (sirf agar Require API Authentication on ho)</label><input id="fccToken" type="password" placeholder="khaali chhor dein"></div>
+  </div>
+  <small>FCC chuna ho aur woh na chale to Gemini key ho to khud Gemini par chala jata hai. Keys sirf aap ke browser mein (localStorage) rehti hain. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
+</div>
+
+<div class="card">
+  <h2>Prompt Store (Tariq Pathan)</h2>
+  <div class="row">
+    <a class="lnk" href="https://tariqpathanofficial.com/category/ai-prompts/" target="_blank" rel="noopener">AI Prompts</a>
+    <a class="lnk" href="https://tariqpathanofficial.com/category/master-prompts/" target="_blank" rel="noopener">Master Prompts</a>
+    <a class="lnk" href="https://tariqpathanofficial.com/2026/02/13/how-to-make-cartoon-long-video-with-ai-for-free-tariq-pathan/" target="_blank" rel="noopener">Cartoon long video (free)</a>
+  </div>
+  <small>Naya tareeqa ya prompt yahan se dekh kar "Kirdar" ya mauzoo mein istemal karein.</small>
 </div>
 
 <div class="card">
@@ -100,6 +124,8 @@ $('key').value=localStorage.getItem(LS+'key')||'';
 $('model').value=localStorage.getItem(LS+'model')||'gemini-3.5-flash-lite';
 $('key').onchange=()=>localStorage.setItem(LS+'key',$('key').value.trim());
 $('model').onchange=()=>localStorage.setItem(LS+'model',$('model').value);
+['brain','fccUrl','fccModel','fccToken'].forEach(id=>{const v=localStorage.getItem(LS+id); if(v!==null) $(id).value=v; $(id).onchange=()=>localStorage.setItem(LS+id,$(id).value.trim());});
+if(!$('fccUrl').value) $('fccUrl').value='http://127.0.0.1:8082/v1';
 let EP=null;
 
 const RULES=`You write episodes for "Ilm Ki Duniya Kids", a Pakistani Urdu Islamic kids cartoon channel (ages 4-8).
@@ -117,13 +143,31 @@ Rules:
 Return ONLY valid JSON, no markdown, matching:
 {"title":"","title_options":["",""],"characters":[{"name":"","block":""}],"scenes":[{"n":1,"location":"","action":"","speaker":"","dialogue_roman":"","dialogue_urdu":"","image_prompt":"","video_prompt":""}],"seo":{"titles":["","","","",""],"description":"","hashtags":["","","","",""],"thumbnail_prompt":""}}`;
 
+function parseJSON(t){
+  t=(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();
+  try{return JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}'); if(a>=0&&b>a) return JSON.parse(t.slice(a,b+1)); throw new Error('Brain ne sahi JSON nahi diya. Dobara koshish karein ya behtar model chunein.');}
+}
+async function fcc(prompt){
+  const base=($('fccUrl').value.trim()||'http://127.0.0.1:8082/v1').replace(/\/+$/,'');
+  const model=$('fccModel').value.trim(); if(!model) throw new Error('FCC model ka naam likhein (masalan kimi_code/k3).');
+  const h={'Content-Type':'application/json'}; const tok=$('fccToken').value.trim(); if(tok) h.Authorization='Bearer '+tok;
+  let r;
+  try{ r=await fetch(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model,temperature:0.8,messages:[{role:'system',content:'Reply with valid JSON only. No markdown.'},{role:'user',content:prompt}]})}); }
+  catch(e){ throw new Error('FCC se rabta nahi hua. Laptop par Free Claude Code chal raha hai? Agar chal raha hai to browser ne localhost rok diya hoga: index.html ko laptop par seedha kholein.'); }
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error('FCC: '+(j.error?.message||j.detail||('HTTP '+r.status)));
+  return parseJSON(j.choices?.[0]?.message?.content);
+}
 async function gemini(prompt){
+  if($('brain').value==='fcc'){
+    try{ $('status').textContent='FCC brain se likh raha hai...'; return await fcc(prompt); }
+    catch(e){ if(!$('key').value.trim()) throw e; $('status').textContent='FCC nahi chala ('+e.message+'). Gemini par chal raha hai...'; }
+  }
   const key=$('key').value.trim(); if(!key) throw new Error('Pehle Gemini API key daalein.');
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`;
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
   const j=await r.json(); if(!r.ok) throw new Error(j.error?.message||('HTTP '+r.status));
   const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
-  return JSON.parse(t.replace(/^```json|```$/g,'').trim());
+  return parseJSON(t);
 }
 
 $('go').onclick=async()=>{
@@ -149,6 +193,24 @@ $('go').onclick=async()=>{
   $('go').disabled=false;
 };
 
+const VOICES=['Hina (PK, aurat)','Bilal (PK, mard)','Uzma (PK, aurat)','Asad (PK, mard)','Rukhsar (IN, aurat)','Faraz (IN, mard)','Gul (IN, aurat)','Salman (IN, mard)'];
+const PITCH=['-20%','-10%','0%','+10%','+20%','+30%'];
+const SPEED=['-20%','-10%','0%','+10%','+20%'];
+function voiceMap(){return JSON.parse(localStorage.getItem(LS+'voices')||'{}');}
+function saveVoiceMap(m){localStorage.setItem(LS+'voices',JSON.stringify(m));}
+function guessVoice(c,i,used){
+  const t=((c.name||'')+' '+(c.block||'')).toLowerCase();
+  const age=+((t.match(/(\d{1,3})\s*(saal|year|yr)/)||[])[1]||30);
+  const fem=/(girl|woman|female|aurat|larki|ladki|hijab|dupatta|ammi|nani|dadi|baji|she |her )/.test(t)||/(zainab|fatima|ayesha|maryam|khadija|hina|sara|amna)/.test(t);
+  const pool=VOICES.filter(v=>fem?/aurat/.test(v):/mard/.test(v));
+  const voice=pool.find(v=>!used.includes(v))||pool[i%pool.length];
+  let pitch='0%',speed='0%';
+  if(age<13){pitch=fem?'+30%':'+20%';speed='+10%';}
+  else if(age>=60){pitch='-10%';speed='-10%';}
+  return {voice,pitch,speed};
+}
+document.addEventListener('change',e=>{const n=e.target.dataset.vn; if(!n) return; const m=voiceMap(); const k=decodeURIComponent(n); m[k]=m[k]||{voice:VOICES[0],pitch:'0%',speed:'0%'}; m[k][e.target.dataset.f]=e.target.value; saveVoiceMap(m);});
+function voiceOf(name){const v=voiceMap()[name]; return v?`[${v.voice.split(' ')[0]}, pitch ${v.pitch}, speed ${v.speed}]`:'';}
 function box(label,text,urdu){
   const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   return `<div class="k">${label}</div><div class="v ${urdu?'urdu':''}">${esc(text)||'<small>—</small>'}<button class="cp sec" data-c="${encodeURIComponent(text||'')}">Copy</button></div>`;
@@ -157,7 +219,13 @@ function render(){
   $('out').classList.remove('hide');
   $('epTitle').textContent=EP.title||'Episode';
   $('t-scenes').innerHTML=EP.scenes.map(s=>`<div class="scene"><h3>Scene ${s.n} · ${s.location||''}</h3><div>${s.action||''}</div>${box('Dialogue ('+(s.speaker||'-')+')',s.dialogue_roman)}${box('Urdu (Speechma)',s.dialogue_urdu,1)}${box('Image prompt',s.image_prompt)}${box('Video prompt (6 s)',s.video_prompt)}</div>`).join('');
-  $('t-chars').innerHTML=(EP.characters||[]).map(c=>`<div class="scene"><h3>${c.name}</h3>${box('Character block',c.block)}</div>`).join('');
+  const VS=voiceMap(); (EP.characters||[]).forEach((c,i)=>{if(!VS[c.name]) VS[c.name]=guessVoice(c,i,Object.values(VS).map(v=>v.voice));}); saveVoiceMap(VS);
+  $('t-chars').innerHTML='<small>Har kirdar ki apni awaaz (Speechma). Yeh yaad rehti hai, agli episode mein bhi wahi.</small>'+(EP.characters||[]).map(c=>{const v=VS[c.name];
+    return `<div class="scene"><h3>${c.name}</h3><div class="vrow">
+      <label>Awaaz <select data-vn="${encodeURIComponent(c.name)}" data-f="voice">${VOICES.map(o=>`<option ${o===v.voice?'selected':''}>${o}</option>`).join('')}</select></label>
+      <label>Pitch <select data-vn="${encodeURIComponent(c.name)}" data-f="pitch">${PITCH.map(o=>`<option ${o===v.pitch?'selected':''}>${o}</option>`).join('')}</select></label>
+      <label>Speed <select data-vn="${encodeURIComponent(c.name)}" data-f="speed">${SPEED.map(o=>`<option ${o===v.speed?'selected':''}>${o}</option>`).join('')}</select></label>
+    </div>${box('Character block',c.block)}</div>`;}).join('');
   const seo=EP.seo||{};
   $('t-seo').innerHTML=`<div class="scene">${box('Titles',(seo.titles||[]).join('\n'))}${box('Description',seo.description)}${box('Hashtags',(seo.hashtags||[]).join(' '))}${box('Thumbnail prompt',seo.thumbnail_prompt)}</div>`;
 }
@@ -168,7 +236,14 @@ document.addEventListener('click',e=>{
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();}
 const slug=()=>(EP?.title||'episode').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
 $('dlJson').onclick=()=>dl(slug()+'.json',JSON.stringify(EP,null,2));
-$('dlVoice').onclick=()=>dl(slug()+'-voice.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')} ${s.speaker||''}\n${s.dialogue_urdu||'(khamoshi)'}\n`).join('\n'));
+$('dlVoice').onclick=()=>{
+  const lines=EP.scenes.filter(s=>(s.dialogue_urdu||'').trim());
+  const byChar={}; lines.forEach(s=>{(byChar[s.speaker||'?']=byChar[s.speaker||'?']||[]).push(s);});
+  let t='=== Kirdar ke hisaab se (ek awaaz set karo, saari lines bana lo) ===\n\n';
+  Object.keys(byChar).forEach(k=>{t+=`--- ${k} ${voiceOf(k)} ---\n`+byChar[k].map(s=>`#${String(s.n).padStart(3,'0')} ${s.dialogue_urdu}`).join('\n')+'\n\n';});
+  t+='=== Scene ke hisaab se (file ka naam: voice/001.mp3 ...) ===\n\n'+EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')} ${s.speaker||''} ${voiceOf(s.speaker)}\n${s.dialogue_urdu||'(khamoshi)'}\n`).join('\n');
+  dl(slug()+'-voice.txt',t);
+};
 $('dlImg').onclick=()=>dl(slug()+'-image-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.image_prompt}\n`).join('\n'));
 $('dlVid').onclick=()=>dl(slug()+'-video-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.video_prompt}\n`).join('\n'));
 function savedList(){return JSON.parse(localStorage.getItem(LS+'eps')||'[]');}

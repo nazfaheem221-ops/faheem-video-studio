@@ -19,3 +19,12 @@ Is repo ke folder mein `fcc-claude` chala kar kahein, masalan:
 - "make_episode.py mein har scene ke darmiyan fade lagao"
 
 Note: chhote local models (1B se kam) tool calls nahi kar paate; free cloud model behtar hai.
+
+## Video dashboard ko FCC brain se chalana
+1. Laptop par Free Claude Code chalayein. Admin UI mein apna Kimi model chunein (masalan Kimi Code key ho to `kimi_code/k3`), aur **Fallback Models** mein `ollama/qwen2.5:3b` daal dein.
+2. Dashboard kholein, Settings mein **Brain** = "free-claude-code" chunein.
+3. **FCC address** `http://127.0.0.1:8082/v1` rehne dein, **FCC model** mein wahi naam likhein jo Admin UI mein hai.
+4. Gemini key bhi daal dein: FCC band ho to dashboard khud Gemini par chala jata hai.
+5. Agar browser localhost rok de ("FCC se rabta nahi hua"), to `index.html` ko laptop par download kar ke seedha kholein.
+
+Note: Kimi Code plan ki shartein usay "personal interactive coding-agent" ke liye kehti hain (FCC README). Episode likhwane ke liye Kimi API key (`kimi/`) ya koi free model zyada mehfooz hai.
