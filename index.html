@@ -32,6 +32,8 @@ button:disabled{opacity:.5;cursor:wait}
 .hide{display:none}
 small{color:var(--mut)}
 a{color:var(--acc)}
+.lnk{display:inline-block;padding:8px 12px;border:1px solid #888;border-radius:8px;text-decoration:none;color:inherit;margin:4px 6px 4px 0}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vrow select{width:auto}
 </style>
 </head>
 <body>
@@ -62,6 +64,16 @@ a{color:var(--acc)}
     <div><label>FCC token (sirf agar Require API Authentication on ho)</label><input id="fccToken" type="password" placeholder="khaali chhor dein"></div>
   </div>
   <small>FCC chuna ho aur woh na chale to Gemini key ho to khud Gemini par chala jata hai. Keys sirf aap ke browser mein (localStorage) rehti hain. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
+</div>
+
+<div class="card">
+  <h2>Prompt Store (Tariq Pathan)</h2>
+  <div class="row">
+    <a class="lnk" href="https://tariqpathanofficial.com/category/ai-prompts/" target="_blank" rel="noopener">AI Prompts</a>
+    <a class="lnk" href="https://tariqpathanofficial.com/category/master-prompts/" target="_blank" rel="noopener">Master Prompts</a>
+    <a class="lnk" href="https://tariqpathanofficial.com/2026/02/13/how-to-make-cartoon-long-video-with-ai-for-free-tariq-pathan/" target="_blank" rel="noopener">Cartoon long video (free)</a>
+  </div>
+  <small>Naya tareeqa ya prompt yahan se dekh kar "Kirdar" ya mauzoo mein istemal karein.</small>
 </div>
 
 <div class="card">
@@ -181,6 +193,24 @@ $('go').onclick=async()=>{
   $('go').disabled=false;
 };
 
+const VOICES=['Hina (PK, aurat)','Bilal (PK, mard)','Uzma (PK, aurat)','Asad (PK, mard)','Rukhsar (IN, aurat)','Faraz (IN, mard)','Gul (IN, aurat)','Salman (IN, mard)'];
+const PITCH=['-20%','-10%','0%','+10%','+20%','+30%'];
+const SPEED=['-20%','-10%','0%','+10%','+20%'];
+function voiceMap(){return JSON.parse(localStorage.getItem(LS+'voices')||'{}');}
+function saveVoiceMap(m){localStorage.setItem(LS+'voices',JSON.stringify(m));}
+function guessVoice(c,i,used){
+  const t=((c.name||'')+' '+(c.block||'')).toLowerCase();
+  const age=+((t.match(/(\d{1,3})\s*(saal|year|yr)/)||[])[1]||30);
+  const fem=/(girl|woman|female|aurat|larki|ladki|hijab|dupatta|ammi|nani|dadi|baji|she |her )/.test(t)||/(zainab|fatima|ayesha|maryam|khadija|hina|sara|amna)/.test(t);
+  const pool=VOICES.filter(v=>fem?/aurat/.test(v):/mard/.test(v));
+  const voice=pool.find(v=>!used.includes(v))||pool[i%pool.length];
+  let pitch='0%',speed='0%';
+  if(age<13){pitch=fem?'+30%':'+20%';speed='+10%';}
+  else if(age>=60){pitch='-10%';speed='-10%';}
+  return {voice,pitch,speed};
+}
+document.addEventListener('change',e=>{const n=e.target.dataset.vn; if(!n) return; const m=voiceMap(); const k=decodeURIComponent(n); m[k]=m[k]||{voice:VOICES[0],pitch:'0%',speed:'0%'}; m[k][e.target.dataset.f]=e.target.value; saveVoiceMap(m);});
+function voiceOf(name){const v=voiceMap()[name]; return v?`[${v.voice.split(' ')[0]}, pitch ${v.pitch}, speed ${v.speed}]`:'';}
 function box(label,text,urdu){
   const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   return `<div class="k">${label}</div><div class="v ${urdu?'urdu':''}">${esc(text)||'<small>—</small>'}<button class="cp sec" data-c="${encodeURIComponent(text||'')}">Copy</button></div>`;
@@ -189,7 +219,13 @@ function render(){
   $('out').classList.remove('hide');
   $('epTitle').textContent=EP.title||'Episode';
   $('t-scenes').innerHTML=EP.scenes.map(s=>`<div class="scene"><h3>Scene ${s.n} · ${s.location||''}</h3><div>${s.action||''}</div>${box('Dialogue ('+(s.speaker||'-')+')',s.dialogue_roman)}${box('Urdu (Speechma)',s.dialogue_urdu,1)}${box('Image prompt',s.image_prompt)}${box('Video prompt (6 s)',s.video_prompt)}</div>`).join('');
-  $('t-chars').innerHTML=(EP.characters||[]).map(c=>`<div class="scene"><h3>${c.name}</h3>${box('Character block',c.block)}</div>`).join('');
+  const VS=voiceMap(); (EP.characters||[]).forEach((c,i)=>{if(!VS[c.name]) VS[c.name]=guessVoice(c,i,Object.values(VS).map(v=>v.voice));}); saveVoiceMap(VS);
+  $('t-chars').innerHTML='<small>Har kirdar ki apni awaaz (Speechma). Yeh yaad rehti hai, agli episode mein bhi wahi.</small>'+(EP.characters||[]).map(c=>{const v=VS[c.name];
+    return `<div class="scene"><h3>${c.name}</h3><div class="vrow">
+      <label>Awaaz <select data-vn="${encodeURIComponent(c.name)}" data-f="voice">${VOICES.map(o=>`<option ${o===v.voice?'selected':''}>${o}</option>`).join('')}</select></label>
+      <label>Pitch <select data-vn="${encodeURIComponent(c.name)}" data-f="pitch">${PITCH.map(o=>`<option ${o===v.pitch?'selected':''}>${o}</option>`).join('')}</select></label>
+      <label>Speed <select data-vn="${encodeURIComponent(c.name)}" data-f="speed">${SPEED.map(o=>`<option ${o===v.speed?'selected':''}>${o}</option>`).join('')}</select></label>
+    </div>${box('Character block',c.block)}</div>`;}).join('');
   const seo=EP.seo||{};
   $('t-seo').innerHTML=`<div class="scene">${box('Titles',(seo.titles||[]).join('\n'))}${box('Description',seo.description)}${box('Hashtags',(seo.hashtags||[]).join(' '))}${box('Thumbnail prompt',seo.thumbnail_prompt)}</div>`;
 }
@@ -200,7 +236,14 @@ document.addEventListener('click',e=>{
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();}
 const slug=()=>(EP?.title||'episode').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
 $('dlJson').onclick=()=>dl(slug()+'.json',JSON.stringify(EP,null,2));
-$('dlVoice').onclick=()=>dl(slug()+'-voice.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')} ${s.speaker||''}\n${s.dialogue_urdu||'(khamoshi)'}\n`).join('\n'));
+$('dlVoice').onclick=()=>{
+  const lines=EP.scenes.filter(s=>(s.dialogue_urdu||'').trim());
+  const byChar={}; lines.forEach(s=>{(byChar[s.speaker||'?']=byChar[s.speaker||'?']||[]).push(s);});
+  let t='=== Kirdar ke hisaab se (ek awaaz set karo, saari lines bana lo) ===\n\n';
+  Object.keys(byChar).forEach(k=>{t+=`--- ${k} ${voiceOf(k)} ---\n`+byChar[k].map(s=>`#${String(s.n).padStart(3,'0')} ${s.dialogue_urdu}`).join('\n')+'\n\n';});
+  t+='=== Scene ke hisaab se (file ka naam: voice/001.mp3 ...) ===\n\n'+EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')} ${s.speaker||''} ${voiceOf(s.speaker)}\n${s.dialogue_urdu||'(khamoshi)'}\n`).join('\n');
+  dl(slug()+'-voice.txt',t);
+};
 $('dlImg').onclick=()=>dl(slug()+'-image-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.image_prompt}\n`).join('\n'));
 $('dlVid').onclick=()=>dl(slug()+'-video-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.video_prompt}\n`).join('\n'));
 function savedList(){return JSON.parse(localStorage.getItem(LS+'eps')||'[]');}
