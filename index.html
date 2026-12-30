@@ -3,131 +3,778 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Faheem Video Studio</title>
+<title>Faheem AI Studio</title>
+<link rel="icon" href="data:,">
 <style>
-:root{--bg:#0f1720;--card:#17222e;--line:#24323f;--txt:#e8eef3;--mut:#93a4b3;--acc:#2bb3a3;--warn:#e7a23b}
+:root{--bg:#0c0c13;--side:#11111a;--panel:#16161f;--panel2:#1d1d29;--line:#2a2a3b;--txt:#ececf3;--mut:#9b9bb2;--acc:#8b5cf6;--acc2:#c026d3;--ok:#22c55e;--warn:#f5a524;--bad:#ef4444;--r:12px}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
-header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header h1{font-size:20px;margin:0}header span{color:var(--mut);font-size:13px}
-main{max-width:1100px;margin:0 auto;padding:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-h2{font-size:16px;margin:0 0 10px}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-input,select,textarea{width:100%;background:#0c131a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;font-size:14px}
+a{color:#b9a2ff}
+small,.mut{color:var(--mut)}
+#app{display:flex;min-height:100vh}
+#side{width:232px;flex:0 0 232px;background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;font-size:15px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;color:#fff}
+#nav{padding:4px 10px 16px;flex:1}
+.navh{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6f6f88;margin:14px 8px 6px}
+#nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--txt);text-decoration:none;cursor:pointer;font-size:13.5px}
+#nav a:hover{background:var(--panel2)}
+#nav a.on{background:linear-gradient(90deg,rgba(139,92,246,.28),rgba(139,92,246,.06));color:#fff}
+#nav svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.side-foot{padding:12px 16px;border-top:1px solid var(--line);font-size:12px}
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 18px;background:rgba(12,12,19,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#top .sp{flex:1}
+#crumb{font-weight:600}
+#menuBtn{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+.pill.tok b{color:#d8c8ff}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.sec{display:none;padding:20px;max-width:1400px;width:100%;margin:0 auto}
+.sec.on{display:block}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:0 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0f0f17;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+input[type=range]{padding:0;accent-color:var(--acc)}
+input[type=checkbox]{width:auto;accent-color:var(--acc)}
+input[type=color]{padding:2px;height:36px}
 textarea{min-height:70px;resize:vertical}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-button{background:var(--acc);color:#05201d;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;margin:8px 8px 0 0}
-button.sec{background:#24323f;color:var(--txt)}
+button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{border-color:#44445c}
 button:disabled{opacity:.5;cursor:wait}
-.scene{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#121c26}
-.scene h3{margin:0 0 6px;font-size:14px;color:var(--acc)}
+button.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;color:#fff}
+button.sm{padding:5px 9px;font-size:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:500;background:#0f0f17}
+.chip.on{background:rgba(139,92,246,.25);border-color:var(--acc);color:#fff}
+.hide{display:none!important}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px}
+.sw label{margin:0;color:var(--txt);font-size:13px}
+.toggle{position:relative;width:38px;height:22px;flex:0 0 38px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle span{position:absolute;inset:0;background:#33334a;border-radius:22px;cursor:pointer;transition:.2s}
+.toggle span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+span{background:var(--acc)}
+.toggle input:checked+span:before{transform:translateX(16px)}
+/* home */
+.hero{border-radius:18px;padding:42px 24px 26px;background:radial-gradient(1200px 300px at 20% 0%,rgba(139,92,246,.35),transparent),radial-gradient(800px 260px at 90% 20%,rgba(192,38,211,.25),transparent),var(--panel);border:1px solid var(--line);margin-bottom:18px}
+.hero h1{font-size:36px;letter-spacing:-.02em;margin-bottom:4px}
+.pbar{display:flex;gap:8px;align-items:flex-end;background:#0f0f17;border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:16px}
+.pbar textarea{border:0;background:transparent;min-height:46px;resize:none}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;padding:10px 4px;border-radius:12px;font-size:12px;font-weight:500}
+.mode svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px}
+.bp{border-radius:14px;padding:14px;min-height:130px;cursor:pointer;background:linear-gradient(160deg,var(--panel2),#13131c);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
+.bp:hover{border-color:var(--acc)}
+.bp .tag{font-size:11px;color:#c9b6ff}
+.bp b{font-size:14.5px}
+/* layout gen */
+.gen{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.panelL{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto}
+.genbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.genbtn{font-size:14px;padding:10px 18px}
+.genbtn small{color:#efe6ff;font-weight:500;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.group{margin-bottom:18px}
+.ghead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.ghead p{margin:0;font-size:13px;max-width:900px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.meta span{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--mut)}
+.tile{position:relative;border-radius:12px;overflow:hidden;background:#13131c;border:1px solid var(--line);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .st{font-size:12px;color:var(--mut);padding:10px;text-align:center}
+.tile .acts{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.85));opacity:0;transition:.15s}
+.tile:hover .acts,.tile:focus-within .acts{opacity:1}
+.tile .acts button{padding:3px 7px;font-size:11px;background:rgba(20,20,30,.85)}
+.tile .badge{position:absolute;top:8px;left:8px;font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.6)}
+.tile .fav{position:absolute;top:8px;right:8px;font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(139,92,246,.8)}
+.spin{width:26px;height:26px;border:3px solid #33334a;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.thumb{width:100%;max-height:160px;object-fit:contain;border-radius:9px;border:1px solid var(--line);background:#0f0f17;margin-top:6px}
+.status{color:var(--warn);font-size:12.5px;min-height:18px;margin-top:6px}
+.out{white-space:pre-wrap;background:#0f0f17;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:13px;min-height:90px}
+canvas{max-width:100%}
+.stage{position:relative;background:repeating-conic-gradient(#1a1a24 0 25%,#13131b 0 50%) 0 0/20px 20px;border-radius:12px;border:1px solid var(--line);overflow:hidden;display:flex;justify-content:center}
+.layers{position:relative;display:inline-block;max-width:100%;line-height:0}
+.layers canvas{display:block;width:100%;height:auto}
+.layers canvas+canvas{position:absolute;inset:0}
+#cropBox{position:absolute;border:2px dashed #fff;background:rgba(139,92,246,.15);pointer-events:none}
+.cmp{position:relative;display:inline-block;max-width:100%;line-height:0}
+.cmp img{max-width:100%;display:block}
+.cmp .after{position:absolute;inset:0;overflow:hidden}
+.cmp .after img{width:100%;height:100%;object-fit:fill}
+.kb{width:100%;border-radius:12px;background:#000;border:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(900px,100%);max-height:86vh;overflow-y:auto}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24243a;border:1px solid var(--line);padding:9px 14px;border-radius:10px;z-index:80;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+#toast.on{opacity:1}
+/* kids (old) */
+.scene{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#12121b}
+.scene h3{margin:0 0 6px;font-size:14px;color:#c9b6ff}
 .k{font-size:12px;color:var(--mut);margin-top:8px}
-.v{white-space:pre-wrap;font-size:13.5px;background:#0c131a;border-radius:6px;padding:8px;position:relative}
-.urdu{direction:rtl;font-size:17px;font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif}
+.v{white-space:pre-wrap;font-size:13.5px;background:#0f0f17;border-radius:6px;padding:8px 8px 8px 8px;padding-right:60px;position:relative}
+.urdu{direction:rtl;font-size:17px;font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;padding-right:8px;padding-left:60px}
 .cp{position:absolute;top:4px;right:4px;margin:0;padding:3px 8px;font-size:11px}
 .urdu .cp{right:auto;left:4px}
 #status{color:var(--warn);font-size:13px;min-height:18px}
-.tabs button{background:#24323f;color:var(--txt)}.tabs button.on{background:var(--acc);color:#05201d}
-.hide{display:none}
-small{color:var(--mut)}
-a{color:var(--acc)}
-.lnk{display:inline-block;padding:8px 12px;border:1px solid #888;border-radius:8px;text-decoration:none;color:inherit;margin:4px 6px 4px 0}
-.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vrow select{width:auto}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.lnk{display:inline-block;padding:9px 13px;border:1px solid var(--line);border-radius:9px;text-decoration:none;color:inherit;background:var(--panel2);margin:4px 6px 4px 0}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vrow select{width:auto}.vrow label{margin:0}
+.mcard{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line);padding:10px 0}
+.mcard:last-child{border-bottom:0}
+.masonry{columns:4 220px;column-gap:10px}
+.masonry .tile{break-inside:avoid;margin-bottom:10px;aspect-ratio:auto;display:block}
+.masonry .tile img{height:auto}
+.fs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+#fsSentinel{height:40px}
+@media (max-width:900px){
+ #side{position:fixed;left:-260px;z-index:50;transition:.2s;height:100vh}
+ body.menu-open #side{left:0;box-shadow:0 0 0 2000px rgba(0,0,0,.55)}
+ #menuBtn{display:inline-block}
+ .gen{grid-template-columns:1fr}
+ .panelL{position:static;max-height:none}
+ .hero h1{font-size:26px}
+ .sec{padding:14px}
+ #top .hm{display:none}
+}
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{--bg:#090b0c;--side:#0d1012;--panel:#111619;--panel2:#182024;--line:#263137;--txt:#eef2eb;--mut:#9aa8aa;--acc:#c6f432;--acc2:#38d9c5;--ok:#69e58b;--warn:#ffc857;--bad:#ff6f61;--r:10px}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);letter-spacing:-.005em}
+button,input,select,textarea{font-family:inherit}
+button{transition:transform .16s ease,border-color .16s ease,background-color .16s ease,color .16s ease}button:active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 2px rgba(198,244,50,.08)}
+.pri,button.pri{background:var(--acc);color:#11160b;border-color:var(--acc);font-weight:700;background-image:none}
+.pri:hover,button.pri:hover{background:#d6ff55;border-color:#d6ff55}
+#side{background:#0c0f11;border-right:1px solid #222b30}#nav a.on{background:rgba(198,244,50,.1);color:var(--acc);box-shadow:inset 2px 0 var(--acc)}
+.logo{background:var(--acc);color:#10150b;border-radius:6px}.brand small{font-family:'JetBrains Mono',monospace;font-size:10px;color:#8d9b99}
+#top{background:rgba(9,11,12,.9);border-color:#232c31}#crumb{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em}
+.card{background:var(--panel);border-color:var(--line);border-radius:10px}.chip{border:1px solid var(--line);background:#0e1315}.chip.on{background:rgba(198,244,50,.12);border-color:var(--acc);color:var(--acc)}
+input,select,textarea{background:#0b0f11;border-color:#273238;color:var(--txt)}
+.hero{background:linear-gradient(135deg,rgba(198,244,50,.1),transparent 45%),#111619;border-radius:12px}.hero h1{letter-spacing:-.04em}
+a{color:#c6f432}
+/* NEXUS control room */
+#sec-nexus{max-width:1800px;padding:18px 20px 60px}
+.nx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:8px 2px 20px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.nx-title{font-size:clamp(30px,4vw,58px);line-height:.95;letter-spacing:-.06em;margin:0;font-weight:700}.nx-title em{font-style:normal;color:var(--acc)}
+.nx-kicker{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.nx-sub{margin:9px 0 0;color:var(--mut);font-size:14px;max-width:720px}
+.nx-live{display:flex;gap:8px;align-items:center;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#b8c5c3;text-transform:uppercase}
+.nx-live i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px rgba(198,244,50,.8)}
+.nx-brief{display:grid;grid-template-columns:minmax(260px,1.7fr) repeat(4,minmax(125px,.7fr)) auto;gap:8px;padding:10px;background:#101518;border:1px solid var(--line);border-radius:10px;align-items:end;margin-bottom:10px}
+.nx-brief label{margin:0 0 5px;font:500 10px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:#aab7b8}
+.nx-brief input,.nx-brief select{padding:9px 10px;font-size:13px}
+.nx-idea-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}.nx-idea-row>span{font:10px 'JetBrains Mono',monospace;color:#79888a;text-transform:uppercase;margin-right:4px}
+.nx-mini-btn{padding:5px 9px;font-size:11px;border-radius:6px;background:#11181b;color:#bdc9c8;font-weight:500}.nx-mini-btn:hover{border-color:var(--acc);color:var(--acc)}
+.nx-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;padding:0 0 12px;position:relative;margin-bottom:12px}
+.nx-flow:before{content:"";position:absolute;top:28px;left:6%;right:6%;height:1px;background:linear-gradient(90deg,var(--acc),#38d9c5,#3a4a50);opacity:.55;z-index:0}
+.nx-node{position:relative;z-index:1;text-align:left;background:#111619;border:1px solid #2a363b;border-radius:8px;padding:10px 12px;min-height:58px;display:flex;align-items:center;gap:10px;color:var(--txt)}
+.nx-node:hover{background:#172024;border-color:#6e8a52;transform:translateY(-2px)}
+.nx-node .node-no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0b0f11;border:1px solid #39474d;font:600 11px 'JetBrains Mono',monospace;color:var(--acc);flex:none}
+.nx-node b{display:block;font-size:12px}.nx-node small{font:10px 'JetBrains Mono',monospace;color:var(--mut)}
+.nx-node.done{border-color:rgba(198,244,50,.55)}.nx-node.active{border-color:var(--acc);box-shadow:0 0 0 1px rgba(198,244,50,.2)}
+.nx-board{display:grid;grid-template-columns:minmax(235px,290px) minmax(390px,1fr) minmax(260px,320px);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0e1315;min-height:670px}
+.nx-pane{padding:13px;min-width:0}.nx-pane+.nx-pane{border-left:1px solid var(--line)}
+.nx-pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.11em;text-transform:uppercase;color:#aab7b8}
+.nx-count{font:10px 'JetBrains Mono',monospace;color:var(--acc)}
+.nx-scenes{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;padding-right:2px}
+.nx-scene{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;text-align:left;padding:9px;background:#11181b;border:1px solid #222d32;border-radius:7px;color:var(--txt)}
+.nx-scene:hover{border-color:#4e625f}.nx-scene.on{border-color:var(--acc);background:rgba(198,244,50,.07)}
+.nx-scene .num{font:600 10px 'JetBrains Mono',monospace;color:var(--acc);padding-top:2px}.nx-scene b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-scene small{font-size:10.5px;color:var(--mut);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.nx-scene .dur{font:10px 'JetBrains Mono',monospace;color:#9eacad}.nx-scene .ready{color:var(--acc)}
+.nx-list-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px}.nx-list-actions button{padding:6px 4px;font-size:11px}
+.nx-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.nx-tabs{display:flex;gap:4px;flex-wrap:wrap}.nx-tabs button{padding:5px 9px;font-size:11px;border-radius:5px;background:transparent}.nx-tabs button.on{background:#202b2f;border-color:#53646a;color:#fff}
+.nx-canvas-wrap{position:relative;background:#050708;border:1px solid #263136;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:360px;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:24px 24px}
+#nxCanvas{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain}
+.nx-render-badge{position:absolute;top:10px;left:10px;padding:4px 7px;border-radius:4px;background:rgba(8,12,13,.78);font:10px 'JetBrains Mono',monospace;color:#cbd5d2;pointer-events:none}
+.nx-transport{display:flex;align-items:center;gap:7px;margin:9px 0;flex-wrap:wrap}.nx-time{margin-left:auto;font:11px 'JetBrains Mono',monospace;color:var(--mut)}
+.nx-timeline{display:flex;gap:4px;height:42px;margin-top:6px}.nx-clip{min-width:20px;border:1px solid #334047;background:linear-gradient(180deg,#1b292c,#11191c);border-radius:4px;color:#9fb0af;font:9px 'JetBrains Mono',monospace;padding:4px;cursor:pointer;overflow:hidden;text-align:left}.nx-clip.on{border-color:var(--acc);background:rgba(198,244,50,.15);color:var(--acc)}
+.nx-timeline-label{display:flex;justify-content:space-between;font:9px 'JetBrains Mono',monospace;color:#738184;margin-top:5px}
+.nx-output{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;max-height:235px;overflow:auto}
+.nx-output .out{font-size:11.5px;min-height:90px;max-height:180px;overflow:auto;line-height:1.55}
+.nx-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.nx-metric{background:#121a1d;border:1px solid #253136;border-radius:6px;padding:7px}.nx-metric b{display:block;font:600 15px 'JetBrains Mono',monospace;color:#f1f5ec}.nx-metric small{font-size:9.5px;color:var(--mut)}
+.nx-field{margin-bottom:10px}.nx-field label{margin:0 0 4px;font:500 10px 'JetBrains Mono',monospace;color:#9eacad;text-transform:uppercase;letter-spacing:.05em}.nx-field textarea{font-size:12px;min-height:70px;line-height:1.45}.nx-field input,.nx-field select{font-size:12px;padding:8px}
+.nx-inspector-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.nx-inspector-actions button{font-size:11px;padding:7px 8px}
+.nx-note{font-size:11px;color:var(--mut);line-height:1.5;margin:8px 0}.nx-status{font:10.5px 'JetBrains Mono',monospace;color:var(--acc);min-height:17px;line-height:1.45}
+.nx-variants{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px}.nx-hook{padding:7px 9px;font-size:11px;text-align:left;background:#101719;border-color:#29363b;font-weight:500;color:#cbd6d4}
+.nx-lower{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:12px}.nx-deliver{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.nx-deliver button{padding:10px 8px;font-size:11px;min-height:48px}
+.nx-site-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nx-site-box{border:1px solid #28353a;border-radius:7px;padding:10px;background:#0d1315}.nx-site-box b{font-size:12px}.nx-site-box p{font-size:11px;color:var(--mut);margin:5px 0 9px}
+.nx-command{width:min(650px,100%)!important;padding:0!important;overflow:hidden!important}.nx-command-head{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}.nx-command-head input{border:0;font-size:15px;background:transparent}.nx-command-list{max-height:55vh;overflow:auto;padding:6px}.nx-cmd{width:100%;text-align:left;background:transparent;border:0;padding:11px;display:flex;justify-content:space-between;font-weight:500}.nx-cmd:hover{background:#1b2529}.nx-cmd small{font:10px 'JetBrains Mono',monospace;color:var(--mut)}
+body.nx-focus #side{display:none}body.nx-focus #top{display:none}body.nx-focus #sec-nexus{padding:12px;max-width:none}
+@media(max-width:1180px){.nx-brief{grid-template-columns:1.6fr 1fr 1fr;}.nx-board{grid-template-columns:230px minmax(360px,1fr)}.nx-pane:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.nx-inspector-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+@media(max-width:820px){.nx-board{grid-template-columns:1fr}.nx-pane+.nx-pane{border-left:0;border-top:1px solid var(--line)}.nx-scenes{max-height:260px}.nx-flow{gap:7px}.nx-node{padding:7px;min-height:52px}.nx-node small{display:none}.nx-node .node-no{width:23px;height:23px}.nx-lower{grid-template-columns:1fr}.nx-deliver{grid-template-columns:repeat(2,1fr)}.nx-top{align-items:flex-start;flex-direction:column}.nx-brief{grid-template-columns:1fr 1fr}.nx-brief>div:first-child{grid-column:1/-1}.nx-canvas-wrap{min-height:260px}}
+@media(max-width:500px){#sec-nexus{padding:10px}.nx-brief{grid-template-columns:1fr}.nx-brief>div:first-child{grid-column:auto}.nx-flow{grid-template-columns:repeat(5,minmax(54px,1fr));overflow-x:auto}.nx-node{display:block}.nx-node b{font-size:10px;margin-top:5px}.nx-inspector-grid{grid-template-columns:1fr}.nx-site-row{grid-template-columns:1fr}.nx-metrics{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+@media(max-width:820px){button,.nx-mini-btn{min-height:44px}.nx-scene{min-height:52px}}
+
 </style>
 </head>
 <body>
-<header><h1>🎬 Faheem Video Studio</h1><span>Ilm Ki Duniya Kids · kahani se prompts, awaaz aur SEO tak, bilkul free</span></header>
-<main>
+<div id="app">
+<aside id="side">
+  <div class="brand"><span class="logo">F</span><div><b>Faheem AI Studio</b><br><small>Free creative studio</small></div></div>
+  <nav id="nav">
+    <a data-sec="home" data-ic="home">Home</a>
+    <div class="navh">Create</div>
+    <a data-sec="image" data-ic="image">Image Generation</a>
+    <a data-sec="video" data-ic="video">Video / Motion</a>
+    <a data-sec="flow" data-ic="flow">Flow State</a>
+    <a data-sec="canvas" data-ic="canvas">Canvas Editor</a>
+    <a data-sec="upscaler" data-ic="up">Upscaler</a>
+    <a data-sec="realtime" data-ic="rt">Realtime Canvas</a>
+    <a data-sec="blueprints" data-ic="bp">Blueprints</a>
+    <div class="navh">Mera kaam</div>
+    <a data-sec="library" data-ic="lib">Library</a>
+    <a data-sec="models" data-ic="models">Models</a>
+    <a data-sec="community" data-ic="feed">Community Feed</a>
+    <div class="navh">Faheem</div>
+    <a data-sec="kids" data-ic="kids">Kids Episode Studio</a>
+    <a data-sec="store" data-ic="store">Prompt Store</a>
+    <a data-sec="settings" data-ic="set">Settings</a>
+  </nav>
+  <div class="side-foot"><small>Keys sirf is browser (localStorage) mein. Tasveerein IndexedDB mein.</small></div>
+</aside>
 
-<div class="card">
-  <h2>1. Settings</h2>
+<div id="main">
+<header id="top">
+  <button id="menuBtn" class="sm">Menu</button>
+  <div id="crumb">Home</div>
+  <div class="sp"></div>
+  <span id="qPill" class="pill hide">Queue 0</span>
+  <span class="pill tok" title="Koi token nahi lagta. Free engine par taqreeban har 45 second mein 1 tasveer (Pollinations free limit)."><span class="dot"></span><b>Free</b><span class="hm">no token limit</span></span>
+  <button class="sm" data-go="settings">Settings</button>
+</header>
+
+<!-- HOME -->
+<section class="sec" id="sec-home">
+  <div class="hero">
+    <h1>Kya banana hai aaj?</h1>
+    <small>Prompt likhein aur Generate dabayein. Image, video prompt, kids episode: sab ek jagah, bilkul free.</small>
+    <div class="pbar">
+      <textarea id="homePrompt" placeholder="Type a prompt... masalan: a cute 3D cartoon boy in blue kameez feeding a thirsty puppy in a village street"></textarea>
+      <button class="pri genbtn" id="homeGen">Generate <small>Free</small></button>
+    </div>
+    <div class="modes">
+      <button class="mode" data-go="image"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>Image</button>
+      <button class="mode" data-go="video"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Video</button>
+      <button class="mode" data-go="flow"><svg viewBox="0 0 24 24"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg>Flow State</button>
+      <button class="mode" data-go="blueprints"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Blueprints</button>
+      <button class="mode" data-go="upscaler"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M12 4h8v8"/></svg>Upscaler</button>
+      <button class="mode" data-go="canvas"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Canvas</button>
+      <button class="mode" data-go="kids"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/></svg>Kids Episode</button>
+    </div>
+  </div>
+  <div class="flex" style="justify-content:space-between"><h2>Featured Blueprints</h2><button class="sm" data-go="blueprints">Sab dekhein</button></div>
+  <div class="rail" id="homeBp"></div>
+  <div class="flex" style="justify-content:space-between;margin-top:18px"><h2>Recent creations</h2><button class="sm" data-go="library">Library</button></div>
+  <div class="grid" id="homeRecent"></div>
+</section>
+
+<!-- IMAGE -->
+<section class="sec" id="sec-image">
+  <div class="gen">
+    <div class="card panelL">
+      <h2>Image settings</h2>
+      <label>Model (free engine)</label>
+      <select id="imgModel"></select>
+      <small id="engineNote"></small>
+      <label>Preset / Style</label>
+      <div class="chips" id="presetChips"></div>
+      <label>Aspect ratio</label>
+      <div class="chips" id="arChips"></div>
+      <label>Size</label>
+      <div class="chips" id="sizeChips"></div>
+      <div class="row" style="grid-template-columns:1fr 1fr;gap:8px">
+        <div><label>Width</label><input id="imgW" type="number" min="64" max="2048" step="16"></div>
+        <div><label>Height</label><input id="imgH" type="number" min="64" max="2048" step="16"></div>
+      </div>
+      <label>Number of images</label>
+      <div class="chips" id="numChips"></div>
+      <label>Contrast</label>
+      <div class="chips" id="contrastChips"></div>
+      <label>Image Guidance (reference image)</label>
+      <input type="file" id="refFile" accept="image/*">
+      <div id="refBox" class="hide"><img id="refThumb" class="thumb" alt="reference"><div class="flex" style="margin-top:6px"><button class="sm" id="refDescribe">Gemini se bayan karo</button><button class="sm" id="refClear">Hatao</button></div><textarea id="refNote" placeholder="Reference ka note (prompt mein jayega)"></textarea><small>Free engine tasveer khud nahi dekhta: is ka note prompt mein jata hai. Gemini key ho to "bayan karo" asal tasveer dekh kar note likhta hai.</small></div>
+      <div class="sw"><label for="negOn">Negative prompt</label><span class="toggle"><input type="checkbox" id="negOn"><span></span></span></div>
+      <textarea id="imgNeg" class="hide" placeholder="Kya nahi chahiye: text, watermark, extra fingers, blurry"></textarea>
+      <div class="sw"><label for="seedFixed">Fixed seed</label><span class="toggle"><input type="checkbox" id="seedFixed"><span></span></span></div>
+      <input id="imgSeed" type="number" class="hide" placeholder="Seed, masalan 42">
+      <div class="sw"><label for="rulesOn">Channel usool (Islamic kids safe)</label><span class="toggle"><input type="checkbox" id="rulesOn" checked><span></span></span></div>
+      <label>Add to collection</label>
+      <select id="imgColl"></select>
+    </div>
+    <div>
+      <div class="card">
+        <div class="pbar" style="margin-top:0">
+          <textarea id="imgPrompt" placeholder="Type a prompt... (Roman Urdu ya English)"></textarea>
+        </div>
+        <div class="genbar">
+          <button id="enhanceBtn">Prompt Enhance</button>
+          <button id="savePromptBtn" class="sm">Prompt mehfooz</button>
+          <div style="flex:1"></div>
+          <button class="pri genbtn" id="genBtn">Generate <small id="genCost">Free · 4 images</small></button>
+        </div>
+        <div class="status" id="imgStatus"></div>
+      </div>
+      <div id="imgResults"></div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="sec" id="sec-video">
+  <div class="gen">
+    <div class="card panelL">
+      <h2>Motion settings</h2>
+      <label>Start image</label>
+      <img id="vThumb" class="thumb hide" alt="start frame">
+      <div class="flex" style="margin-top:6px"><button class="sm" id="vPick">Library se chuno</button><label class="sm" style="margin:0"><input type="file" id="vFile" accept="image/*" class="hide"><span class="lnk" style="margin:0;padding:5px 9px;font-size:12px;cursor:pointer">Upload</span></label></div>
+      <label>Camera move</label>
+      <div class="chips" id="camChips"></div>
+      <label>Motion strength <b id="vStrVal">5</b></label>
+      <input type="range" id="vStr" min="1" max="10" value="5">
+      <label>Duration</label>
+      <div class="chips" id="durChips"></div>
+      <label>Aspect</label>
+      <div class="chips" id="vArChips"></div>
+      <label>Target</label>
+      <select id="vTarget"><option value="flow">Google Flow / Veo</option><option value="wan">WanGP (Wan i2v, laptop GPU)</option><option value="generic">Generic (Kling, Runway, etc.)</option></select>
+      <div class="sw"><label for="vRules">Channel usool</label><span class="toggle"><input type="checkbox" id="vRules" checked><span></span></span></div>
+    </div>
+    <div>
+      <div class="card">
+        <label style="margin-top:0">Kya harkat ho? (character aur background)</label>
+        <textarea id="vMotion" placeholder="Masalan: the boy kneels and pours water from a clay cup for the thirsty puppy, puppy wags tail, leaves move in the breeze"></textarea>
+        <label>Dialogue / awaaz (optional)</label>
+        <input id="vAudio" placeholder='Ahmed (child, Pakistani Urdu accent): "Lo, paani piyo."'>
+        <div class="genbar">
+          <button class="pri" id="vMake">Video prompt banao</button>
+          <button id="vEnh">Brain se behtar</button>
+          <button id="vCopy">Copy</button>
+          <a class="lnk" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Google Flow kholo</a>
+          <a class="lnk" href="https://github.com/nazfaheem221-ops/faheem-video-studio/blob/main/docs/02-wangp.md" target="_blank" rel="noopener">WanGP guide</a>
+        </div>
+        <div class="status" id="vStatus"></div>
+        <div class="out" id="vOut">Prompt yahan aayega.</div>
+      </div>
+      <div class="card">
+        <h2>Free preview (Ken Burns, browser mein)</h2>
+        <small>Yeh asal AI video nahi: still tasveer par camera move chalta hai. Draft / storyboard ya shorts ke liye kaam aata hai.</small>
+        <canvas id="kbCanvas" class="kb" width="960" height="540" style="margin-top:10px"></canvas>
+        <div class="genbar"><button id="kbPlay">Preview chalao</button><button class="pri" id="kbRec">WebM record karo</button><a id="kbDl" class="lnk hide" download="faheem-motion.webm">Download WebM</a></div>
+        <video id="kbVid" class="kb hide" controls playsinline></video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW STATE -->
+<section class="sec" id="sec-flow">
+  <div class="card">
+    <h2>Flow State</h2>
+    <small>Ek prompt, be-shumaar variations. Neeche scroll karein, naye 4 bante rahenge. Tasveer par click = Library mein save.</small>
+    <div class="pbar"><textarea id="fsPrompt" placeholder="Idea likhein... masalan: a cozy Pakistani village courtyard at sunset, kids playing"></textarea><button class="pri genbtn" id="fsStart">Generate <small>Free</small></button></div>
+    <div class="row" style="margin-top:6px">
+      <div><label>Vibe</label><select id="fsVibe"></select></div>
+      <div><label>Lighting</label><select id="fsLight"></select></div>
+      <div><label>Shot type</label><select id="fsShot"></select></div>
+      <div><label>Color theme</label><select id="fsColor"></select></div>
+    </div>
+    <div class="sw" style="max-width:320px"><label for="fsAuto">Scroll to generate</label><span class="toggle"><input type="checkbox" id="fsAuto" checked><span></span></span></div>
+    <div class="status" id="fsStatus"></div>
+  </div>
+  <div class="fs-grid" id="fsGrid"></div>
+  <div id="fsSentinel"></div>
+  <div class="flex" style="justify-content:center"><button id="fsMore">Aur 4 dikhao</button></div>
+</section>
+
+<!-- CANVAS -->
+<section class="sec" id="sec-canvas">
+  <div class="gen">
+    <div class="card panelL">
+      <h2>Canvas Editor</h2>
+      <div class="flex"><button class="sm" id="cvPick">Library se</button><label style="margin:0"><input type="file" id="cvFile" accept="image/*" class="hide"><span class="lnk" style="margin:0;padding:5px 9px;font-size:12px;cursor:pointer">Upload</span></label></div>
+      <label>Tool</label>
+      <div class="chips" id="toolChips"></div>
+      <div class="row" style="grid-template-columns:1fr 1fr;gap:8px">
+        <div><label>Rang</label><input type="color" id="cvColor" value="#ffd54a"></div>
+        <div><label>Size <b id="cvSizeVal">12</b></label><input type="range" id="cvSize" min="1" max="120" value="12"></div>
+      </div>
+      <label>Text (Text tool: canvas par click karein)</label>
+      <input id="cvText" placeholder="Ilm Ki Duniya">
+      <div class="flex" style="margin-top:8px"><button class="sm" id="cvCropApply">Crop lagao</button><button class="sm" id="cvRotL">Rotate -90</button><button class="sm" id="cvRotR">Rotate +90</button><button class="sm" id="cvUndo">Undo</button><button class="sm" id="cvClearDraw">Drawing saaf</button></div>
+      <label>Brightness <b id="fbV">100</b></label><input type="range" id="fb" min="0" max="200" value="100">
+      <label>Contrast <b id="fcV">100</b></label><input type="range" id="fc" min="0" max="200" value="100">
+      <label>Saturation <b id="fsV">100</b></label><input type="range" id="fsat" min="0" max="200" value="100">
+      <div class="flex" style="margin-top:12px"><button class="pri" id="cvExport">Export PNG</button><button id="cvSave">Library mein save</button></div>
+    </div>
+    <div>
+      <div class="stage"><div class="layers" id="cvLayers"><canvas id="cvBase" width="768" height="432"></canvas><canvas id="cvDraw" width="768" height="432"></canvas><div id="cropBox" class="hide"></div></div></div>
+      <div class="status" id="cvStatus">Library se ya upload kar ke tasveer laayein.</div>
+    </div>
+  </div>
+</section>
+
+<!-- UPSCALER -->
+<section class="sec" id="sec-upscaler">
+  <div class="gen">
+    <div class="card panelL">
+      <h2>Browser Upscaler</h2>
+      <small>Aap ke browser mein chalta hai: canvas smoothing se bara kar ke halka sharpen (unsharp mask). AI upscaler nahi, is liye naye details nahi banata.</small>
+      <div class="flex" style="margin-top:10px"><button class="sm" id="upPick">Library se</button><label style="margin:0"><input type="file" id="upFile" accept="image/*" class="hide"><span class="lnk" style="margin:0;padding:5px 9px;font-size:12px;cursor:pointer">Upload</span></label></div>
+      <label>Scale</label>
+      <div class="chips" id="upChips"></div>
+      <label>Sharpen <b id="upAmtV">0.6</b></label>
+      <input type="range" id="upAmt" min="0" max="2" step="0.1" value="0.6">
+      <div class="flex" style="margin-top:12px"><button class="pri" id="upGo">Upscale</button><button id="upDl" disabled>Download PNG</button><button id="upSave" disabled>Library mein save</button></div>
+      <div class="status" id="upStatus"></div>
+    </div>
+    <div class="card">
+      <h2>Pehle / Baad</h2>
+      <div class="cmp" id="upCmp"><img id="upBefore" alt="before"><div class="after" id="upAfterWrap"><img id="upAfter" alt="after"></div></div>
+      <input type="range" id="upSlide" min="0" max="100" value="50" style="margin-top:8px">
+    </div>
+  </div>
+</section>
+
+<!-- REALTIME -->
+<section class="sec" id="sec-realtime">
+  <div class="gen">
+    <div class="card panelL">
+      <h2>Realtime Canvas</h2>
+      <small>Likhte jayein: rukne ke 0.8 second baad preview khud ban jata hai. Free engine par har ~45 second mein 1 tasveer; Settings mein Pollinations key ho to tez.</small>
+      <label>Style</label>
+      <select id="rtPreset"></select>
+      <label>Seed (same rakhein to sirf prompt ka asar dikhe)</label>
+      <input id="rtSeed" type="number" value="1234">
+      <label>Aspect</label>
+      <select id="rtAr"><option>1:1</option><option>16:9</option><option>9:16</option></select>
+      <div class="flex" style="margin-top:12px"><button class="pri" id="rtSave" disabled>Library mein save</button></div>
+    </div>
+    <div class="card">
+      <textarea id="rtPrompt" style="min-height:90px" placeholder="Likhna shuru karein... a little girl in a pink hijab reading a book under a mango tree"></textarea>
+      <div class="status" id="rtStatus"></div>
+      <div class="stage" style="margin-top:8px;min-height:280px;align-items:center"><img id="rtImg" alt="" style="max-width:100%;max-height:70vh;display:none"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BLUEPRINTS -->
+<section class="sec" id="sec-blueprints">
+  <h1>Blueprints</h1>
+  <p class="mut">Ek click: prompt, style aur aspect khud bhar jate hain. [ ] wali jagah apni baat likh kar Generate dabayein.</p>
+  <div class="grid" id="bpGrid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
+</section>
+
+<!-- LIBRARY -->
+<section class="sec" id="sec-library">
+  <div class="card">
+    <div class="flex" style="justify-content:space-between"><h2 style="margin:0">Library</h2><span class="mut" id="libCount"></span></div>
+    <div class="row" style="margin-top:6px">
+      <div><label>Search</label><input id="libQ" placeholder="Prompt, model ya seed"></div>
+      <div><label>Collection</label><select id="libColl"></select></div>
+      <div><label>Qisam</label><select id="libKind"><option value="all">Sab (My creations)</option><option value="gen">Generated</option><option value="upload">Uploads</option><option value="edit">Edits / Upscales</option><option value="fav">Favourites</option><option value="pub">Public (feed)</option></select></div>
+    </div>
+    <div class="flex" style="margin-top:10px">
+      <label style="margin:0"><input type="file" id="libUp" accept="image/*" multiple class="hide"><span class="lnk" style="margin:0;cursor:pointer">Upload images</span></label>
+      <button id="collNew">Nayi collection</button>
+      <button id="collDel">Collection hatao</button>
+      <button id="libExport">Export JSON</button>
+      <label style="margin:0"><input type="file" id="libImport" accept="application/json,.json" class="hide"><span class="lnk" style="margin:0;cursor:pointer">Import JSON</span></label>
+    </div>
+  </div>
+  <div class="grid" id="libGrid"></div>
+</section>
+
+<!-- MODELS -->
+<section class="sec" id="sec-models">
+  <h1>Models</h1>
   <div class="row">
-    <div><label>Gemini API key (free, aistudio.google.com se)</label><input id="key" type="password" placeholder="AIza..."></div>
-    <div><label>Model</label>
-      <select id="model">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (zyada free requests)</option>
-        <option value="gemini-3.8-flash">gemini-3.8-flash (behtar, kam requests)</option>
-        <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
-      </select></div>
+    <div class="card"><h2>Free image engine (bina key)</h2><small>image.pollinations.ai/models se live list.</small><div id="mFree"></div></div>
+    <div class="card"><h2>Brain (prompt enhance, episodes)</h2><div id="mBrain"></div></div>
   </div>
-  <div class="row">
-    <div><label>Brain (dimagh)</label>
-      <select id="brain">
-        <option value="gemini">Gemini (seedha, free key)</option>
-        <option value="fcc">free-claude-code (laptop par, Kimi / Ollama)</option>
-      </select></div>
-    <div><label>FCC address</label><input id="fccUrl" placeholder="http://127.0.0.1:8082/v1"></div>
+  <div class="card"><h2>Pollinations key wale models (paid pollen)</h2><small>Settings mein apni sk_ key daalein to yeh models Image page par aa jate hain. List gen.pollinations.ai/image/models se.</small><div id="mKey"><small>Load ho raha hai...</small></div></div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="sec" id="sec-community">
+  <h1>Community Feed</h1>
+  <p class="mut">Koi server nahi: yeh aap ki apni "public" creations ka gallery hai (Library mein Public dabayein). Remix se wahi settings Image page par.</p>
+  <div class="masonry" id="feedGrid"></div>
+</section>
+
+<!-- KIDS EPISODE STUDIO -->
+<section class="sec" id="sec-kids">
+  <div class="card">
+    <h2>Nayi Episode (Ilm Ki Duniya Kids)</h2>
+    <div class="row">
+      <div><label>Kahani ka mauzoo / sabaq</label><input id="topic" placeholder="Masalan: pyaase kutte ko paani pilana, janwaron par reham"></div>
+      <div><label>Doraniya</label>
+        <select id="dur"><option value="20">2 minute (20 clips)</option><option value="30" selected>3 minute (30 clips)</option><option value="50">5 minute (50 clips)</option><option value="200">20 minute (200 clips)</option></select></div>
+    </div>
+    <label>Kirdar (har line par ek: naam, umar, baal, libaas, khaas nishani)</label>
+    <textarea id="chars" placeholder="Ahmed — 8 saal, chhote kaale baal, neeli qameez, safed shalwar, hans-mukh&#10;Dada Jan — 70 saal, safed daadhi, chashma, brown kurta, topi, shafeeq"></textarea>
+    <label>Hadees / Quran hawala (agar ho)</label><input id="ref" placeholder="Masalan: Bukhari 2363">
+    <div class="genbar"><button class="pri" id="go">Episode banao</button><button id="loadEx">Misaal bharo</button><small>Brain: Settings (Gemini, Kimi ya free-claude-code)</small></div>
+    <div id="status"></div>
   </div>
-  <div class="row">
-    <div><label>FCC model (Admin UI mein jo naam ho)</label><input id="fccModel" placeholder="kimi_code/k3 ya ollama/qwen2.5:3b"></div>
-    <div><label>FCC token (sirf agar Require API Authentication on ho)</label><input id="fccToken" type="password" placeholder="khaali chhor dein"></div>
+
+  <div class="card hide" id="out">
+    <h2 id="epTitle">Episode</h2>
+    <div class="tabs">
+      <button data-t="scenes" class="on">Scenes</button><button data-t="chars">Kirdar</button><button data-t="seo">SEO</button>
+    </div>
+    <div id="t-scenes"></div>
+    <div id="t-chars" class="hide"></div>
+    <div id="t-seo" class="hide"></div>
+    <h2 style="margin-top:16px">Download</h2>
+    <div class="flex">
+      <button id="dlJson">episode.json</button>
+      <button id="dlVoice">Awaaz ki lines (Speechma)</button>
+      <button id="dlImg">Image prompts (Leonardo/Flow)</button>
+      <button id="dlVid">Video prompts (Flow/WanGP)</button>
+      <button id="save">Mehfooz karo</button>
+    </div>
   </div>
-  <small>FCC chuna ho aur woh na chale to Gemini key ho to khud Gemini par chala jata hai. Keys sirf aap ke browser mein (localStorage) rehti hain. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
+
+  <div class="card">
+    <h2>Mehfooz Episodes</h2><div id="saved" class="flex"><small>Abhi koi nahi.</small></div>
+  </div>
+
+  <div class="card">
+    <h2>Agla qadam</h2>
+    <small>1) Har scene ka "Image banao" ya Image prompts se kirdar aur scenes ki tasveerein (yahin Image page, ya Leonardo.ai) · 2) Video page par motion prompt, phir Google Flow (ya WanGP) mein · 3) Urdu lines Speechma (Hina/Bilal) se MP3 · 4) Sab clips aur awaaz <code>pipeline/make_episode.py</code> ya OpenCut/CapCut mein jor dein. Tafseel: <a href="https://github.com/nazfaheem221-ops/faheem-video-studio">README</a></small>
+  </div>
+</section>
+
+<!-- PROMPT STORE -->
+<section class="sec" id="sec-store">
+  <div class="card">
+    <h2>Prompt Store (Tariq Pathan)</h2>
+    <div class="flex">
+      <a class="lnk" href="https://tariqpathanofficial.com/category/ai-prompts/" target="_blank" rel="noopener">AI Prompts</a>
+      <a class="lnk" href="https://tariqpathanofficial.com/category/master-prompts/" target="_blank" rel="noopener">Master Prompts</a>
+      <a class="lnk" href="https://tariqpathanofficial.com/2026/02/13/how-to-make-cartoon-long-video-with-ai-for-free-tariq-pathan/" target="_blank" rel="noopener">Cartoon long video (free)</a>
+    </div>
+    <small>Naya tareeqa ya prompt yahan se dekh kar "Kirdar" ya mauzoo mein istemal karein, ya neeche "Mere prompts" mein paste kar ke mehfooz karein.</small>
+  </div>
+  <div class="card">
+    <h2>Mere prompts</h2>
+    <div class="flex"><input id="myPrompt" placeholder="Prompt paste karein" style="flex:1;min-width:220px"><button id="myPromptAdd">Mehfooz</button></div>
+    <div id="myPrompts" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="sec" id="sec-settings">
+  <div class="card">
+    <h2>Brain (dimagh) settings</h2>
+    <div class="row">
+      <div><label>Gemini API key (free, aistudio.google.com se)</label><input id="key" type="password" placeholder="AIza..."></div>
+      <div><label>Model</label>
+        <select id="model">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (zyada free requests)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (behtar, kam requests)</option>
+          <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <div><label>Brain (dimagh)</label>
+        <select id="brain">
+          <option value="gemini">Gemini (seedha, free key)</option>
+          <option value="kimi">Kimi API (seedha, apni Kimi key)</option>
+          <option value="fcc">free-claude-code (laptop par, Kimi / Ollama)</option>
+        </select></div>
+      <div><label>FCC address</label><input id="fccUrl" placeholder="http://127.0.0.1:8082/v1"></div>
+    </div>
+    <div class="row">
+      <div><label>FCC model (Admin UI mein jo naam ho)</label><input id="fccModel" placeholder="kimi_code/k3 ya ollama/qwen2.5:3b"></div>
+      <div><label>FCC token (sirf agar Require API Authentication on ho)</label><input id="fccToken" type="password" placeholder="khaali chhor dein"></div>
+    </div>
+    <div class="row">
+      <div><label>Kimi API key (platform.kimi.ai se)</label><input id="kimiKey" type="password" placeholder="sk-..."></div>
+      <div><label>Kimi model</label>
+        <select id="kimiModel">
+          <option value="kimi-k3.2-flash">kimi-k3.2-flash (sasta, tez)</option>
+          <option value="kimi-k3.1-pro">kimi-k3.1-pro (sab se behtar)</option>
+          <option value="kimi-k3">kimi-k3</option>
+        </select></div>
+    </div>
+    <small>Kimi API free nahi: platform.kimi.ai par kam az kam $1 recharge chahiye. Kimi ya FCC na chale to Gemini key ho to khud Gemini par chala jata hai. </small>
+    <small>FCC chuna ho aur woh na chale to Gemini key ho to khud Gemini par chala jata hai. Keys sirf aap ke browser mein (localStorage) rehti hain. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
+  </div>
+  <div class="card">
+    <h2>Image engine</h2>
+    <div class="row">
+      <div><label>Pollinations key (optional, sk_...)</label><input id="polKey" type="password" placeholder="khaali = free engine (bina key)"></div>
+      <div><label>Free engine ka wait (seconds, limit lagne par)</label><input id="polWait" type="number" min="5" max="120" value="20"></div>
+    </div>
+    <small>Bina key: image.pollinations.ai, taqreeban har 45 second mein 1 tasveer (free limit), queue khud intezar kar ke dobara koshish karti hai. Key ho to gen.pollinations.ai (pollen balance kharch hota hai). Key URL mein nahi, sirf header mein jati hai.</small>
+  </div>
+  <div class="card">
+    <h2>Data</h2>
+    <div class="flex"><button id="wipeLib">Library saaf karo</button><small>Pehle Library se Export JSON kar lein.</small></div>
+  </div>
+</section>
+
+<section class="sec" id="sec-nexus">
+  <div class="nx-top">
+    <div>
+      <div class="nx-kicker">Faheem production OS · instant local engine</div>
+      <h1 class="nx-title">NEXUS <em>STUDIO</em></h1>
+      <p class="nx-sub">Idea se storyboard, awaaz, captions aur publish package tak — ek connected workflow mein. Plan foran banta hai; AI aur image generation tab chalti hai jab aap chahein.</p>
+    </div>
+    <div>
+      <div class="nx-live"><i></i> Local workspace ready · <span id="nxSaveState">autosave on</span></div>
+      <div class="flex" style="margin-top:10px"><button class="sm" id="nxFocus">Focus mode</button><button class="sm" id="nxOpenCommand">⌘ K Command bar</button></div>
+    </div>
+  </div>
+
+  <div class="nx-brief">
+    <div><label for="nxTopic">Topic / idea</label><input id="nxTopic" value="Fractions ka easy tareeqa: pizza aur chocolate se samjhein" placeholder="Masalan: Pakistan mein pani kyun qeemti hai?"></div>
+    <div><label for="nxSite">Destination</label><select id="nxSite"><option>Dawn Study</option><option>Lantern Home</option><option>YouTube · Ilm Ki Duniya</option><option>YouTube Shorts</option></select></div>
+    <div><label for="nxFormat">Format</label><select id="nxFormat"><option value="study">Study Explainer</option><option value="shorts">Shorts / Reels</option><option value="kids">Kids Story</option><option value="long">YouTube Video</option></select></div>
+    <div><label for="nxLanguage">Narration</label><select id="nxLanguage"><option value="roman">Roman Urdu</option><option value="english">English</option></select></div>
+    <div><label for="nxCount">Scenes</label><select id="nxCount"><option value="5">5 scenes</option><option value="6" selected>6 scenes</option><option value="8">8 scenes</option><option value="10">10 scenes</option></select></div>
+    <button class="pri" id="nxPlanBtn" title="Keyboard: Ctrl + Enter">Instant Plan ↵</button>
+  </div>
+  <div class="nx-idea-row"><span>Turbo ideas</span><button class="nx-mini-btn" data-nx-topic="Solar system — har planet ki ek khaas nishani">Solar system</button><button class="nx-mini-btn" data-nx-topic="Water cycle: pani badal se wapas dharti tak">Water cycle</button><button class="nx-mini-btn" data-nx-topic="Mamooli se sabaq: jhoot bolne ka anjaam">Kids: sachai</button><button class="nx-mini-btn" data-nx-topic="Fractions ko chocolate se 30 second mein samjhein">Fractions Short</button><button class="nx-mini-btn" id="nxSurprise">Surprise me ↻</button></div>
+
+  <div class="nx-flow" aria-label="Production pipeline">
+    <button class="nx-node active" data-nx-run="script"><span class="node-no">01</span><span><b>Script graph</b><small>Instant · editable</small></span></button>
+    <button class="nx-node" data-nx-run="visual" id="nxVisualNode"><span class="node-no">02</span><span><b>Visual engine</b><small>Free image queue</small></span></button>
+    <button class="nx-node" data-nx-run="voice"><span class="node-no">03</span><span><b>Voice lab</b><small>Browser TTS</small></span></button>
+    <button class="nx-node" data-nx-run="motion"><span class="node-no">04</span><span><b>Motion render</b><small>Ken Burns + captions</small></span></button>
+    <button class="nx-node" data-nx-run="package"><span class="node-no">05</span><span><b>Multi-site kit</b><small>SRT · SEO · embed</small></span></button>
+  </div>
+
+  <div class="nx-board">
+    <div class="nx-pane">
+      <div class="nx-pane-head"><span>Storyboard stream</span><span class="nx-count" id="nxSceneCount">6 SCENES</span></div>
+      <div class="nx-scenes" id="nxSceneList"></div>
+      <div class="nx-list-actions"><button id="nxAddScene">+ Add</button><button id="nxUndo">Undo</button><button id="nxReverse">Flip order</button></div>
+      <div style="margin-top:14px"><div class="nx-pane-head"><span>Hook matrix</span><button class="nx-mini-btn" id="nxHooks">3 new</button></div><div class="nx-variants" id="nxVariants"></div></div>
+      <p class="nx-note">Har scene alag edit, move ya lock kar sakte hain. Lock kiye hue scene visual queue mein skip honge.</p>
+    </div>
+
+    <div class="nx-pane">
+      <div class="nx-preview-head"><div class="nx-tabs" id="nxViewTabs"><button class="on" data-nx-view="preview">Motion preview</button><button data-nx-view="script">Full script</button><button data-nx-view="seo">SEO & publish</button></div><select id="nxRatio" style="width:auto;padding:5px 8px;font-size:11px" aria-label="Preview aspect ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div>
+      <div class="nx-canvas-wrap" id="nxCanvasWrap"><canvas id="nxCanvas" width="960" height="540"></canvas><span class="nx-render-badge" id="nxPreviewBadge">LIVE PREVIEW · LOCAL CANVAS</span></div>
+      <div class="nx-transport"><button class="pri" id="nxPlay">▶ Play</button><button id="nxPrev">Prev</button><button id="nxNext">Next</button><button id="nxRecord">● Record WebM</button><label style="margin:0;font-size:11px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="nxCaptions" checked style="width:auto"> Captions</label><span class="nx-time" id="nxTime">00:00 / 00:30</span></div>
+      <video id="nxVideo" controls playsinline class="kb hide" style="max-height:300px;margin-top:6px"></video>
+      <div class="flex" style="margin-top:5px"><a id="nxWebmLink" class="lnk hide" download="nexus-preview.webm">Download WebM</a><small id="nxRecordStatus" style="margin-left:6px">WebM mein picture + captions render hoti hai; audio alag export karein.</small></div>
+      <div class="nx-timeline" id="nxTimeline"></div><div class="nx-timeline-label"><span>NON-LINEAR TIMELINE · CLICK TO JUMP</span><span id="nxTimelineTotal">30s</span></div>
+      <div class="nx-output"><div class="nx-pane-head" style="margin-bottom:6px"><span id="nxOutputTitle">Live inspector feed</span><button class="nx-mini-btn" id="nxCopyOutput">Copy</button></div><div class="out" id="nxOutput">Scene select karein ya upar tabs badlein.</div></div>
+    </div>
+
+    <div class="nx-pane">
+      <div class="nx-pane-head"><span>Scene DNA</span><span class="nx-count" id="nxSelectedLabel">S01</span></div>
+      <div class="nx-metrics"><div class="nx-metric"><b id="nxMTime">30s</b><small>Runtime</small></div><div class="nx-metric"><b id="nxMVisual">0</b><small>Visuals</small></div><div class="nx-metric"><b id="nxMWords">0</b><small>Words</small></div><div class="nx-metric"><b id="nxMRate">45</b><small>WPM target</small></div></div>
+      <div id="nxInspector">
+        <div class="nx-field"><label for="nxScTitle">Scene beat</label><input id="nxScTitle"></div>
+        <div class="nx-field"><label for="nxScNarration">Narration / dialogue</label><textarea id="nxScNarration"></textarea></div>
+        <div class="nx-field"><label for="nxScVisual">Image prompt</label><textarea id="nxScVisual"></textarea></div>
+        <div class="nx-field"><label for="nxScMotion">Camera + motion</label><textarea id="nxScMotion" style="min-height:52px"></textarea></div>
+        <div class="nx-field"><label for="nxScDuration">Duration · <span id="nxDurValue">5</span>s</label><input type="range" id="nxScDuration" min="2" max="20" step="0.5"></div>
+        <div class="nx-inspector-actions"><button class="pri" id="nxGenOne">Generate image</button><button id="nxSpeakOne">Voice preview</button><button id="nxEnhPrompt">Turbo prompt</button><button id="nxDuplicate">Duplicate</button><button id="nxMoveUp">↑ Earlier</button><button id="nxToggleLock">Lock scene</button><button id="nxDelete">Delete</button></div>
+      </div>
+      <div class="nx-status" id="nxStatus" style="margin-top:10px">Ready — Instant Plan key ya API key ke bagair kaam karta hai.</div>
+      <div class="flex" style="margin-top:8px"><button class="sm" id="nxCancelVisual" disabled>Cancel visual queue</button><button class="sm" id="nxStopVoice">Stop voice</button></div>
+    </div>
+  </div>
+
+  <div class="nx-lower">
+    <div class="card" style="margin:0">
+      <div class="flex" style="justify-content:space-between"><h2 style="margin:0">One-click deliverables</h2><small>Sab files aap ke browser se download hoti hain</small></div>
+      <div class="nx-deliver" style="margin-top:10px"><button id="nxDlSrt">Captions .SRT</button><button id="nxDlVoice">Voice script .TXT</button><button id="nxDlJson">Project .JSON</button><button class="pri" id="nxDlSeo">SEO pack .TXT</button></div>
+      <div class="flex" style="margin-top:9px"><button class="sm" id="nxAiPolish">✦ Gemini Brain polish</button><button class="sm" id="nxGenAll">All missing visuals</button><button class="sm" id="nxCopyPrompts">Copy all video prompts</button><small>Gemini polish ke liye Settings mein key chahiye.</small></div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="flex" style="justify-content:space-between"><h2 style="margin:0">Study-site publisher</h2><span class="pill" style="font-size:10px;padding:3px 8px">2 channels ready</span></div>
+      <div class="nx-site-row" style="margin-top:9px"><div class="nx-site-box"><b>Site 01 · Home study</b><p>Standalone lesson page + video URL + title/description.</p><button class="sm" data-nx-site-export="Dawn Study">Dawn Study HTML</button></div><div class="nx-site-box"><b>Site 02 · Home study</b><p>Alag page export — SEO aur site naam ke saath.</p><button class="sm" data-nx-site-export="Lantern Home">Lantern Home HTML</button></div></div>
+      <label for="nxVideoUrl" style="margin-top:9px">Hosted MP4 ya YouTube URL (optional)</label><div class="flex"><input id="nxVideoUrl" placeholder="Upload karne ke baad link yahan paste karein" style="flex:1;min-width:180px"><button class="sm" id="nxCopyEmbed">Copy embed</button></div>
+    </div>
+  </div>
+</section>
+
+<div id="nxCommandModal" class="modal hide" role="dialog" aria-modal="true" aria-label="Command bar"><div class="box nx-command"><div class="nx-command-head"><input id="nxCommandInput" placeholder="Command likhein: plan, SRT, video, kids..." autocomplete="off"><button class="sm" id="nxCommandClose">Esc</button></div><div class="nx-command-list" id="nxCommandList"></div></div></div>
+
+</div>
 </div>
 
-<div class="card">
-  <h2>Prompt Store (Tariq Pathan)</h2>
-  <div class="row">
-    <a class="lnk" href="https://tariqpathanofficial.com/category/ai-prompts/" target="_blank" rel="noopener">AI Prompts</a>
-    <a class="lnk" href="https://tariqpathanofficial.com/category/master-prompts/" target="_blank" rel="noopener">Master Prompts</a>
-    <a class="lnk" href="https://tariqpathanofficial.com/2026/02/13/how-to-make-cartoon-long-video-with-ai-for-free-tariq-pathan/" target="_blank" rel="noopener">Cartoon long video (free)</a>
-  </div>
-  <small>Naya tareeqa ya prompt yahan se dekh kar "Kirdar" ya mauzoo mein istemal karein.</small>
-</div>
-
-<div class="card">
-  <h2>2. Nayi Episode</h2>
-  <div class="row">
-    <div><label>Kahani ka mauzoo / sabaq</label><input id="topic" placeholder="Masalan: pyaase kutte ko paani pilana, janwaron par reham"></div>
-    <div><label>Doraniya</label>
-      <select id="dur"><option value="20">2 minute (20 clips)</option><option value="30" selected>3 minute (30 clips)</option><option value="50">5 minute (50 clips)</option><option value="200">20 minute (200 clips)</option></select></div>
-  </div>
-  <label>Kirdar (har line par ek: naam, umar, baal, libaas, khaas nishani)</label>
-  <textarea id="chars" placeholder="Ahmed — 8 saal, chhote kaale baal, neeli qameez, safed shalwar, hans-mukh&#10;Dada Jan — 70 saal, safed daadhi, chashma, brown kurta, topi, shafeeq"></textarea>
-  <label>Hadees / Quran hawala (agar ho)</label><input id="ref" placeholder="Masalan: Bukhari 2363">
-  <button id="go">✨ Episode banao</button>
-  <button class="sec" id="loadEx">Misaal bharo</button>
-  <div id="status"></div>
-</div>
-
-<div class="card hide" id="out">
-  <h2 id="epTitle">Episode</h2>
-  <div class="tabs">
-    <button data-t="scenes" class="on">Scenes</button><button data-t="chars">Kirdar</button><button data-t="seo">SEO</button>
-  </div>
-  <div id="t-scenes"></div>
-  <div id="t-chars" class="hide"></div>
-  <div id="t-seo" class="hide"></div>
-  <h2 style="margin-top:16px">Download</h2>
-  <button id="dlJson">episode.json</button>
-  <button id="dlVoice">Awaaz ki lines (Speechma)</button>
-  <button id="dlImg">Image prompts (Leonardo/Flow)</button>
-  <button id="dlVid">Video prompts (Flow/WanGP)</button>
-  <button class="sec" id="save">Mehfooz karo</button>
-</div>
-
-<div class="card">
-  <h2>Mehfooz Episodes</h2><div id="saved"><small>Abhi koi nahi.</small></div>
-</div>
-
-<div class="card">
-  <h2>Agla qadam</h2>
-  <small>1) Image prompts se Leonardo.ai mein kirdar aur scenes ki tasveerein · 2) Video prompts aur tasveerein Google Flow (ya WanGP) mein · 3) Urdu lines Speechma (Hina/Bilal) se MP3 · 4) Sab clips aur awaaz <code>pipeline/make_episode.py</code> ya OpenCut/CapCut mein jor dein. Tafseel: <a href="https://github.com/nazfaheem221-ops/faheem-video-studio">README</a></small>
-</div>
-</main>
+<div id="picker" class="modal hide"><div class="box"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">Library se tasveer chunein</h2><button class="sm" id="pickClose">Band</button></div><div class="grid" id="pickGrid" style="margin-top:12px"></div></div></div>
+<div id="collModal" class="modal hide"><div class="box" style="width:min(420px,100%)"><h2>Collection mein daalo</h2><label>Mojooda collection</label><select id="collSel"></select><label>Ya nayi</label><input id="collName" placeholder="Masalan: Episode 12"><div class="flex" style="margin-top:12px"><button class="pri" id="collOk">Theek</button><button id="collCancel">Band</button></div></div></div>
+<div id="toast"></div>
 
 <script>
+'use strict';
+/* ---------- basics ---------- */
 const $=id=>document.getElementById(id);
+const qa=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const LS='fvs_';
+const F=(typeof window.fetch==='function')?window.fetch.bind(window):null;
+const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200);}
+function jGet(k,d){try{const v=localStorage.getItem(LS+k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function jSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){toast('Browser storage bhar gaya.');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t));}
+  fallbackCopy(t);return Promise.resolve();
+}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function dlHref(name,href){const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function blobToDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});}
+function fileToDataURL(f){return blobToDataURL(f);}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();if(!/^data:|^blob:/.test(src))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('Tasveer load nahi hui'));i.src=src;});}
+
+/* ---------- icons ---------- */
+const ICONS={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',flow:'<path d="M3 8c3-5 6-5 9 0s6 5 9 0M3 16c3-5 6-5 9 0s6 5 9 0"/>',canvas:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',up:'<path d="M4 20L20 4M12 4h8v8M4 12v8h8"/>',rt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',bp:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',lib:'<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 14-4-1z"/>',models:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',feed:'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c1-3 3-5 6-5s5 2 6 5M12 20c1-3 3-5 5-5s4 2 5 5"/>',kids:'<circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/>',store:'<path d="M4 8h16l-1 12H5zM8 8V6a4 4 0 0 1 8 0v2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+qa('#nav a').forEach(a=>{a.innerHTML=`<svg viewBox="0 0 24 24">${ICONS[a.dataset.ic]||''}</svg><span>${a.textContent}</span>`;});
+
+/* ---------- navigation ---------- */
+const SECS={home:'Home',image:'Image Generation',video:'Video / Motion',flow:'Flow State',canvas:'Canvas Editor',upscaler:'Upscaler',realtime:'Realtime Canvas',blueprints:'Blueprints',library:'Library',models:'Models',community:'Community Feed',kids:'Kids Episode Studio',store:'Prompt Store',settings:'Settings'};
+const ON_ENTER={};
+let CUR='home';
+function go(sec){
+  if(!SECS[sec]) sec='home';
+  CUR=sec;
+  qa('.sec').forEach(s=>s.classList.toggle('on',s.id==='sec-'+sec));
+  qa('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.sec===sec));
+  $('crumb').textContent=SECS[sec];
+  document.body.classList.remove('menu-open');
+  try{ if(location.hash!=='#'+sec) history.replaceState(null,'','#'+sec); }catch(e){}
+  if(ON_ENTER[sec]) ON_ENTER[sec]();
+  try{window.scrollTo(0,0);}catch(e){}
+}
+$('nav').addEventListener('click',e=>{const a=e.target.closest('a[data-sec]');if(a){e.preventDefault();go(a.dataset.sec);}});
+$('menuBtn').onclick=()=>document.body.classList.toggle('menu-open');
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==CUR&&SECS[h])go(h);});
+
+/* ---------- settings (same keys as before) ---------- */
 $('key').value=localStorage.getItem(LS+'key')||'';
 $('model').value=localStorage.getItem(LS+'model')||'gemini-3.5-flash-lite';
 $('key').onchange=()=>localStorage.setItem(LS+'key',$('key').value.trim());
 $('model').onchange=()=>localStorage.setItem(LS+'model',$('model').value);
-['brain','fccUrl','fccModel','fccToken'].forEach(id=>{const v=localStorage.getItem(LS+id); if(v!==null) $(id).value=v; $(id).onchange=()=>localStorage.setItem(LS+id,$(id).value.trim());});
+['brain','fccUrl','fccModel','fccToken','kimiKey','kimiModel','polKey','polWait'].forEach(id=>{const v=localStorage.getItem(LS+id); if(v!==null) $(id).value=v; $(id).onchange=()=>{localStorage.setItem(LS+id,$(id).value.trim()); if(id==='polKey'){fillModelSelect();}};});
 if(!$('fccUrl').value) $('fccUrl').value='http://127.0.0.1:8082/v1';
-let EP=null;
+const polKey=()=>($('polKey').value||'').trim();
 
+/* ---------- brain (Gemini / FCC with fallback) ---------- */
+let STATUS_EL='status';
+function bs(m){const e=$(STATUS_EL); if(e) e.textContent=m;}
 const RULES=`You write episodes for "Ilm Ki Duniya Kids", a Pakistani Urdu Islamic kids cartoon channel (ages 4-8).
 Rules:
 - Dialogues in simple Roman Urdu, plus the same line in Urdu script (Nastaliq letters) for text-to-speech.
@@ -142,35 +789,577 @@ Rules:
 - video_prompt must describe character movement, background movement, camera movement, emotion, and audio: who speaks, voice type (child, elder), Pakistani Urdu accent, background sound, with the Roman Urdu dialogue in quotes.
 Return ONLY valid JSON, no markdown, matching:
 {"title":"","title_options":["",""],"characters":[{"name":"","block":""}],"scenes":[{"n":1,"location":"","action":"","speaker":"","dialogue_roman":"","dialogue_urdu":"","image_prompt":"","video_prompt":""}],"seo":{"titles":["","","","",""],"description":"","hashtags":["","","","",""],"thumbnail_prompt":""}}`;
+const SAFE_RULE='modest clothing, Pakistani Muslim setting, no depiction of any prophet, companion or holy figure, no text, no logos, no watermark';
 
 function parseJSON(t){
   t=(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();
   try{return JSON.parse(t);}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}'); if(a>=0&&b>a) return JSON.parse(t.slice(a,b+1)); throw new Error('Brain ne sahi JSON nahi diya. Dobara koshish karein ya behtar model chunein.');}
+}
+async function kimi(prompt,system){
+  const key=$('kimiKey').value.trim(); if(!key) throw new Error('Settings mein Kimi API key daalein.');
+  let r;
+  try{ r=await F('https://api.moonshot.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:$('kimiModel').value||'kimi-k3.2-flash',response_format:{type:'json_object'},messages:[{role:'system',content:system||'Reply with valid JSON only. No markdown.'},{role:'user',content:prompt}]})}); }
+  catch(e){ throw new Error('Kimi se rabta nahi hua (internet?).'); }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const m=(j.error&&j.error.message)||('HTTP '+r.status); throw new Error('Kimi: '+(r.status===401?'key ghalat hai':r.status===429?'had se zyada requests, thori der ruk kar':/balance|insufficient|recharge|quota/i.test(m)?'balance khatam, platform.kimi.ai par recharge karein':m)); }
+  return parseJSON(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
 }
 async function fcc(prompt){
   const base=($('fccUrl').value.trim()||'http://127.0.0.1:8082/v1').replace(/\/+$/,'');
   const model=$('fccModel').value.trim(); if(!model) throw new Error('FCC model ka naam likhein (masalan kimi_code/k3).');
   const h={'Content-Type':'application/json'}; const tok=$('fccToken').value.trim(); if(tok) h.Authorization='Bearer '+tok;
   let r;
-  try{ r=await fetch(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model,temperature:0.8,messages:[{role:'system',content:'Reply with valid JSON only. No markdown.'},{role:'user',content:prompt}]})}); }
+  try{ r=await F(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model,temperature:0.8,messages:[{role:'system',content:'Reply with valid JSON only. No markdown.'},{role:'user',content:prompt}]})}); }
   catch(e){ throw new Error('FCC se rabta nahi hua. Laptop par Free Claude Code chal raha hai? Agar chal raha hai to browser ne localhost rok diya hoga: index.html ko laptop par seedha kholein.'); }
-  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error('FCC: '+(j.error?.message||j.detail||('HTTP '+r.status)));
-  return parseJSON(j.choices?.[0]?.message?.content);
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error('FCC: '+((j.error&&j.error.message)||j.detail||('HTTP '+r.status)));
+  return parseJSON(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
 }
-async function gemini(prompt){
-  if($('brain').value==='fcc'){
-    try{ $('status').textContent='FCC brain se likh raha hai...'; return await fcc(prompt); }
-    catch(e){ if(!$('key').value.trim()) throw e; $('status').textContent='FCC nahi chala ('+e.message+'). Gemini par chal raha hai...'; }
+async function gemini(prompt,parts){
+  if(!F) throw new Error('Is browser mein fetch nahi.');
+  if($('brain').value==='kimi'&&!parts){
+    try{ bs('Kimi brain se likh raha hai...'); return await kimi(prompt); }
+    catch(e){ if(!$('key').value.trim()) throw e; bs('Kimi nahi chala ('+e.message+'). Gemini par chal raha hai...'); }
   }
-  const key=$('key').value.trim(); if(!key) throw new Error('Pehle Gemini API key daalein.');
+  if($('brain').value==='fcc'&&!parts){
+    try{ bs('FCC brain se likh raha hai...'); return await fcc(prompt); }
+    catch(e){ if(!$('key').value.trim()) throw e; bs('FCC nahi chala ('+e.message+'). Gemini par chal raha hai...'); }
+  }
+  const key=$('key').value.trim(); if(!key) throw new Error('Pehle Settings mein Gemini API key daalein.');
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`;
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
-  const j=await r.json(); if(!r.ok) throw new Error(j.error?.message||('HTTP '+r.status));
-  const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+  const r=await F(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}].concat(parts||[])}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
+  const j=await r.json(); if(!r.ok) throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text).join('');
   return parseJSON(t);
 }
+const brainReady=()=>!!$('key').value.trim()||$('brain').value==='fcc'||($('brain').value==='kimi'&&!!$('kimiKey').value.trim());
 
+/* ---------- storage: IndexedDB with memory fallback ---------- */
+let LIB=[];
+const DB={idb:null,
+  async init(){
+    if(!window.indexedDB) return;
+    try{this.idb=await new Promise((res,rej)=>{const r=indexedDB.open('faheem_ai_studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('images',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}catch(e){this.idb=null;}
+  },
+  tx(mode){return this.idb.transaction('images',mode).objectStore('images');},
+  async all(){if(!this.idb) return [];return new Promise(res=>{const r=this.tx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);});},
+  put(it){if(!this.idb) return Promise.resolve();return new Promise(res=>{const r=this.tx('readwrite').put(it);r.onsuccess=r.onerror=()=>res();});},
+  del(id){if(!this.idb) return Promise.resolve();return new Promise(res=>{const r=this.tx('readwrite').delete(id);r.onsuccess=r.onerror=()=>res();});},
+  clear(){if(!this.idb) return Promise.resolve();return new Promise(res=>{const r=this.tx('readwrite').clear();r.onsuccess=r.onerror=()=>res();});}
+};
+function addItem(it){it.id=it.id||uid();it.created=it.created||Date.now();it.collections=it.collections||[];LIB.unshift(it);DB.put(it);refreshLibViews();return it;}
+function updItem(it){DB.put(it);refreshLibViews();}
+function getItem(id){return LIB.find(x=>x.id===id);}
+function delItem(id){LIB=LIB.filter(x=>x.id!==id);DB.del(id);refreshLibViews();}
+function collections(){return jGet('collections',[]);}
+function setCollections(c){jSet('collections',c);fillCollSelects();}
+
+/* ---------- image engine ---------- */
+const PRESETS=[['none','None',''],['kids','Kids Cartoon','3D animated kids cartoon, Pixar-like quality, bright warm colors, cute rounded characters, friendly expressions'],['cinematic','Cinematic','cinematic film still, dramatic lighting, shallow depth of field, rich color grading'],['3d','3D Render','3D render, soft global illumination, detailed materials, octane render'],['anime','Anime','anime style, clean line art, vibrant cel shading'],['illustration','Illustration','digital illustration, painterly, highly detailed'],['photo','Photo','professional photograph, natural light, sharp focus, 35mm lens, highly detailed'],['storybook','Storybook','children storybook illustration, soft pastel colors, whimsical, gentle textures'],['watercolor','Watercolor','soft watercolor painting, gentle washes, paper texture']];
+const ARS=[['1:1',1,1],['16:9',16,9],['9:16',9,16],['4:3',4,3],['3:2',3,2],['2:3',2,3]];
+const SIZES=[['Draft',512],['Standard',768],['High',1024]];
+const CONTRAST={low:'soft low contrast, gentle lighting',medium:'',high:'high contrast, bold dramatic lighting, deep shadows'};
+const MODEL_INFO={sana:'NVIDIA Sana: tez aur halka, aam scenes aur cartoon ke liye theek.',flux:'FLUX.1 schnell: tafseeli, behtar haath aur chehre (jab free list mein ho).',turbo:'SDXL Turbo: bohat tez draft.',kontext:'FLUX Kontext: reference ke saath editing (zyada tar key ke saath).',gptimage:'GPT Image: text aur hidayat achhi samajhta hai (key).'};
+let FREE_MODELS=['sana'];
+let KEY_MODELS=[];
+const IMG={preset:'kids',ar:'16:9',size:768,n:4,contrast:'medium',ref:null};
+
+function dims(ar,size){
+  const a=ARS.find(x=>x[0]===ar)||ARS[0];const r=a[1]/a[2];
+  let w,h; if(r>=1){w=size;h=size/r;}else{h=size;w=size*r;}
+  const q=v=>Math.max(64,Math.round(v/16)*16);
+  return {w:q(w),h:q(h)};
+}
+function buildPrompt(o){
+  const p=[(o.prompt||'').trim()];
+  const pr=PRESETS.find(x=>x[0]===o.preset); if(pr&&pr[2]) p.push(pr[2]);
+  if(CONTRAST[o.contrast]) p.push(CONTRAST[o.contrast]);
+  if(o.rules) p.push(SAFE_RULE);
+  if(o.refNote) p.push('reference image guidance: '+o.refNote);
+  let s=p.filter(Boolean).join(', ');
+  if(o.negOn&&(o.neg||'').trim()) s+='. Avoid: '+o.neg.trim();
+  return s.slice(0,1800);
+}
+function buildUrl(full,w,h,seed,model,key){
+  const q=`width=${w}&height=${h}&seed=${seed}`;
+  if(key) return `https://gen.pollinations.ai/image/${encodeURIComponent(full)}?${q}&model=${encodeURIComponent(model)}`;
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(full)}?${q}&nologo=true&model=${encodeURIComponent(model)}`;
+}
+function randSeed(){return Math.floor(Math.random()*999999999)+1;}
+
+/* queue: free engine allows ~1 image per 45 s per network, so jobs run one by one and retry */
+const Q={jobs:[],busy:false,
+  add(job){this.jobs.push(job);this.upd();this.run();},
+  cancel(pred){this.jobs.forEach(j=>{if(pred(j)) j.cancelled=true;});this.jobs=this.jobs.filter(j=>!j.cancelled);this.upd();},
+  upd(){const n=this.jobs.length+(this.busy?1:0);$('qPill').textContent='Queue '+n;$('qPill').classList.toggle('hide',n===0);},
+  async run(){if(this.busy) return;this.busy=true;this.upd();
+    while(this.jobs.length){const j=this.jobs.shift();this.upd();if(j.cancelled) continue;try{await fetchImage(j);}catch(e){j.onError&&j.onError(e.message);}}
+    this.busy=false;this.upd();}
+};
+async function fetchImage(j){
+  const key=j.key;
+  if(!F){j.onDone(j.url,true);return;}
+  const waitBase=Math.max(5,+($('polWait').value||20));
+  for(let a=0;a<12;a++){
+    if(j.cancelled) return;
+    j.onState&&j.onState('Ban raha hai...'+(a?` (koshish ${a+1})`:''));
+    let r;
+    try{r=await F(j.url,key?{headers:{Authorization:'Bearer '+key}}:{});}
+    catch(e){ if(key){j.onError('Rabta nahi hua: '+e.message);return;} j.onDone(j.url,true);return; }
+    if(r.ok){const b=await r.blob();const d=await blobToDataURL(b);j.onDone(d,false);return;}
+    let wait=waitBase;
+    if(r.status===402||r.status===429){
+      const ra=+(r.headers.get('Retry-After')||0);
+      let msg='';try{msg=JSON.stringify(await r.json());}catch(e){}
+      if(key&&r.status===402){j.onError('Pollinations balance khatam (402).');return;}
+      const m=msg.match(/every (\d+) seconds/i);
+      wait=Math.max(ra,waitBase,a>1&&m?+m[1]:0);
+    }else if(r.status<500&&r.status!==408){j.onError('HTTP '+r.status);return;}
+    for(let s=wait;s>0;s--){if(j.cancelled) return;j.onState&&j.onState(`Free limit: ${s}s mein dobara...`);await sleep(1000);}
+  }
+  j.onError('Bar bar koshish ke baad bhi nahi bani.');
+}
+
+/* ---------- tiles ---------- */
+function tileHTML(it,opts){
+  opts=opts||{};
+  const acts=opts.mini?'':`<div class="acts">
+    <button data-act="dl">Download</button><button data-act="copy">Copy prompt</button><button data-act="reuse">Reuse</button>
+    <button data-act="up">Upscale</button><button data-act="canvas">Canvas</button><button data-act="video">Video</button>
+    <button data-act="coll">Collection</button><button data-act="fav">${it.fav?'Unfav':'Fav'}</button><button data-act="pub">${it.pub?'Private':'Public'}</button><button data-act="del">Delete</button></div>`;
+  const kind={gen:'',upload:'Upload',edit:'Edit',upscale:'Upscale',flow:'Flow',rt:'Realtime'}[it.kind]||'';
+  return `<div class="tile" data-id="${it.id}" style="aspect-ratio:${it.w&&it.h?it.w+'/'+it.h:'1/1'}">${it.src?`<img loading="lazy" src="${escH(it.src)}" alt="${escH((it.prompt||'').slice(0,80))}" title="${escH(it.prompt||'')}">`:''}${kind?`<span class="badge">${kind}</span>`:''}${it.fav?'<span class="fav">Fav</span>':''}${acts}</div>`;
+}
+function pendingTile(pid,w,h){return `<div class="tile" id="${pid}" style="aspect-ratio:${w}/${h}"><div class="st"><div class="spin"></div><span>Queue mein...</span></div></div>`;}
+
+/* ---------- image page ---------- */
+function chips(el,list,cur,on){el.innerHTML=list.map(x=>`<button class="chip ${String(x[0])===String(cur)?'on':''}" data-v="${x[0]}">${x[1]}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b) return;qa('button',el).forEach(x=>x.classList.toggle('on',x===b));on(b.dataset.v);};}
+function setChip(el,v){qa('button',el).forEach(x=>x.classList.toggle('on',x.dataset.v===String(v)));}
+function syncDims(){const d=dims(IMG.ar,IMG.size);$('imgW').value=d.w;$('imgH').value=d.h;}
+chips($('presetChips'),PRESETS,IMG.preset,v=>IMG.preset=v);
+chips($('arChips'),ARS.map(a=>[a[0],a[0]]),IMG.ar,v=>{IMG.ar=v;syncDims();});
+chips($('sizeChips'),SIZES.map(s=>[s[1],s[0]+' '+s[1]]),IMG.size,v=>{IMG.size=+v;syncDims();});
+chips($('numChips'),[[1,'1'],[2,'2'],[3,'3'],[4,'4']],IMG.n,v=>{IMG.n=+v;$('genCost').textContent='Free · '+v+' image'+(v>1?'s':'');});
+chips($('contrastChips'),[['low','Low'],['medium','Medium'],['high','High']],IMG.contrast,v=>IMG.contrast=v);
+syncDims();
+$('negOn').onchange=()=>$('imgNeg').classList.toggle('hide',!$('negOn').checked);
+$('seedFixed').onchange=()=>{$('imgSeed').classList.toggle('hide',!$('seedFixed').checked);if($('seedFixed').checked&&!$('imgSeed').value)$('imgSeed').value=randSeed();};
+$('refFile').onchange=async()=>{const f=$('refFile').files[0];if(!f) return;IMG.ref=await fileToDataURL(f);$('refThumb').src=IMG.ref;$('refBox').classList.remove('hide');if(!$('refNote').value)$('refNote').value='match the colors, mood and composition of the reference image';};
+$('refClear').onclick=()=>{IMG.ref=null;$('refFile').value='';$('refNote').value='';$('refBox').classList.add('hide');};
+$('refDescribe').onclick=async()=>{
+  if(!IMG.ref) return; STATUS_EL='imgStatus';
+  if(!$('key').value.trim()){bs('Is ke liye Settings mein Gemini key chahiye.');return;}
+  const m=IMG.ref.match(/^data:([^;]+);base64,(.*)$/); if(!m){bs('Tasveer parhi nahi gayi.');return;}
+  try{bs('Gemini tasveer dekh raha hai...');const j=await gemini('Describe this reference image for an image generator in one English sentence (max 45 words): subject, character look, colors, style, composition. Return JSON {"note":""}.',[{inline_data:{mime_type:m[1],data:m[2]}}]);$('refNote').value=j.note||'';bs('Reference note tayyar.');}catch(e){bs('Masla: '+e.message);}
+};
+function fillModelSelect(){
+  const key=polKey(); const list=key&&KEY_MODELS.length?KEY_MODELS.map(m=>m.name):FREE_MODELS;
+  const cur=localStorage.getItem(LS+'imgModel');
+  $('imgModel').innerHTML=list.map(m=>`<option ${m===cur?'selected':''}>${escH(m)}</option>`).join('');
+  $('engineNote').textContent=key?'Engine: gen.pollinations.ai (aap ki key, pollen kharch).':'Engine: image.pollinations.ai (bina key, ~45s mein 1 tasveer).';
+  $('rtPreset').innerHTML=PRESETS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');$('rtPreset').value='kids';
+}
+$('imgModel').onchange=()=>localStorage.setItem(LS+'imgModel',$('imgModel').value);
+function readImgOpts(){
+  const fixed=$('seedFixed').checked;
+  return {prompt:$('imgPrompt').value.trim(),preset:IMG.preset,ar:IMG.ar,w:+$('imgW').value||768,h:+$('imgH').value||768,n:IMG.n,contrast:IMG.contrast,
+    negOn:$('negOn').checked,neg:$('imgNeg').value,seedFixed:fixed,seed:fixed?(+$('imgSeed').value||42):null,model:$('imgModel').value||FREE_MODELS[0],
+    rules:$('rulesOn').checked,refNote:IMG.ref?($('refNote').value.trim()):'',hasRef:!!IMG.ref,collection:$('imgColl').value||''};
+}
+function planGeneration(o){
+  const full=buildPrompt(o);const key=polKey();const out=[];
+  for(let i=0;i<o.n;i++){const seed=o.seedFixed?(o.seed+i):randSeed();out.push({seed,url:buildUrl(full,o.w,o.h,seed,o.model,key),full});}
+  return out;
+}
+function generate(o,target,kind){
+  target=target||$('imgResults');
+  if(!o.prompt){$('imgStatus').textContent='Pehle prompt likhein.';return null;}
+  const plan=planGeneration(o);const gid='g'+uid();
+  const head=`<div class="ghead"><div><p>${escH(o.prompt)}</p><div class="meta"><span>${escH(o.model)}</span><span>${o.ar} · ${o.w}x${o.h}</span><span>${escH((PRESETS.find(p=>p[0]===o.preset)||[])[1]||'')}</span>${o.seedFixed?`<span>seed ${o.seed}</span>`:''}${o.hasRef?'<span>ref image</span>':''}</div></div><button class="sm" data-cancel="${gid}">Cancel</button></div>`;
+  const div=document.createElement('div');div.className='group';div.id=gid;
+  div.innerHTML=head+`<div class="grid">${plan.map((p,i)=>pendingTile(gid+'_'+i,o.w,o.h)).join('')}</div>`;
+  target.prepend(div);
+  const key=polKey();
+  plan.forEach((p,i)=>{
+    const pid=gid+'_'+i;
+    Q.add({gid,url:p.url,key,
+      onState:s=>{const t=$(pid);const sp=t&&t.querySelector('.st span');if(sp)sp.textContent=s;},
+      onError:m=>{const t=$(pid);if(t)t.innerHTML=`<div class="st">Masla: ${escH(m)}</div>`;},
+      onDone:(src)=>{const it=addItem({prompt:o.prompt,full:p.full,neg:o.negOn?o.neg:'',model:o.model,preset:o.preset,ar:o.ar,w:o.w,h:o.h,seed:p.seed,contrast:o.contrast,rules:o.rules,src,kind:kind||'gen',collections:o.collection?[o.collection]:[]});
+        const t=$(pid);if(t)t.outerHTML=tileHTML(it);}
+    });
+  });
+  $('imgStatus').textContent=key?`${o.n} tasveerein ban rahi hain.`:`${o.n} tasveerein queue mein. Free engine: taqreeban 45 second mein 1.`;
+  return plan;
+}
+$('genBtn').onclick=()=>generate(readImgOpts());
+$('imgPrompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('genBtn').click();}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cancel]');if(!b) return;const g=b.dataset.cancel;Q.cancel(j=>j.gid===g);qa(`#${g} .tile .st`).forEach(s=>s.textContent='Cancel');});
+$('enhanceBtn').onclick=async()=>{
+  const p=$('imgPrompt').value.trim();if(!p){$('imgStatus').textContent='Pehle prompt likhein.';return;}
+  STATUS_EL='imgStatus';$('enhanceBtn').disabled=true;
+  try{bs('Prompt behtar ho raha hai...');$('imgPrompt').value=await enhance(p,'image');bs('Prompt enhance ho gaya.');}catch(e){bs('Masla: '+e.message);}
+  $('enhanceBtn').disabled=false;
+};
+async function enhance(text,kind){
+  const j=await gemini(`You improve prompts for ${kind==='video'?'image-to-video models (Veo / Google Flow / WanGP)':'text-to-image models'}. Rewrite the prompt below as one detailed English paragraph (max ${kind==='video'?120:90} words). Keep the subject, characters and meaning; add ${kind==='video'?'character motion, background motion, camera movement, emotion and sound':'composition, lighting, colors and style details'}. If the input is Roman Urdu, translate it. Keep it safe for Muslim kids: ${SAFE_RULE}. Return JSON {"prompt":""}.\n\nPrompt: ${text}`);
+  return (j.prompt||'').trim()||text;
+}
+function reuse(it){
+  $('imgPrompt').value=it.prompt||'';IMG.preset=it.preset||'none';setChip($('presetChips'),IMG.preset);
+  if(it.ar){IMG.ar=it.ar;setChip($('arChips'),it.ar);}
+  $('imgW').value=it.w||768;$('imgH').value=it.h||768;
+  if(it.seed){$('seedFixed').checked=true;$('imgSeed').classList.remove('hide');$('imgSeed').value=it.seed;}
+  if(it.neg){$('negOn').checked=true;$('imgNeg').classList.remove('hide');$('imgNeg').value=it.neg;}
+  if(it.contrast){IMG.contrast=it.contrast;setChip($('contrastChips'),it.contrast);}
+  if(it.model&&qa('option',$('imgModel')).some(o=>o.value===it.model))$('imgModel').value=it.model;
+  go('image');toast('Settings wapas aa gayi.');
+}
+$('savePromptBtn').onclick=()=>{const p=$('imgPrompt').value.trim();if(!p) return;const l=jGet('myprompts',[]);l.unshift(p);jSet('myprompts',l.slice(0,100));renderMyPrompts();toast('Prompt mehfooz.');};
+
+/* ---------- tile actions ---------- */
+let collTarget=null;
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b) return;
+  const t=b.closest('[data-id]');const it=t&&getItem(t.dataset.id);if(!it) return;
+  const a=b.dataset.act;
+  if(a==='dl') downloadItem(it);
+  else if(a==='copy'){copyText(it.prompt||'');toast('Prompt copy ho gaya.');}
+  else if(a==='reuse') reuse(it);
+  else if(a==='up'){setUpSrc(it.src);go('upscaler');}
+  else if(a==='canvas'){go('canvas');cvLoad(it.src);}
+  else if(a==='video'){setVideoSrc(it.src,it.prompt);go('video');}
+  else if(a==='fav'){it.fav=!it.fav;updItem(it);}
+  else if(a==='pub'){it.pub=!it.pub;updItem(it);toast(it.pub?'Community feed mein.':'Private.');}
+  else if(a==='coll'){collTarget=it;fillCollSelects();$('collName').value='';$('collModal').classList.remove('hide');}
+  else if(a==='remix'){reuse(it);}
+  else if(a==='del'){
+    if(b.dataset.sure){delItem(it.id);t.remove();toast('Delete ho gaya.');}
+    else{b.dataset.sure='1';b.textContent='Pakka?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';}},3000);}
+  }
+});
+async function downloadItem(it){
+  const ext=/^data:image\/png/.test(it.src)?'png':'jpg';const name=`faheem-ai-${it.seed||it.id}.${ext}`;
+  if(/^data:/.test(it.src)){dlHref(name,it.src);return;}
+  try{const r=await F(it.src);const b=await r.blob();const u=URL.createObjectURL(b);dlHref(name,u);setTimeout(()=>URL.revokeObjectURL(u),5000);}catch(e){window.open(it.src,'_blank');}
+}
+$('collCancel').onclick=()=>$('collModal').classList.add('hide');
+$('collOk').onclick=()=>{
+  const name=$('collName').value.trim()||$('collSel').value;if(!name||!collTarget){$('collModal').classList.add('hide');return;}
+  const c=collections();if(!c.includes(name)){c.push(name);setCollections(c);}
+  if(!collTarget.collections.includes(name)) collTarget.collections.push(name);
+  updItem(collTarget);$('collModal').classList.add('hide');toast('"'+name+'" mein daal diya.');
+};
+function fillCollSelects(){
+  const c=collections();
+  $('imgColl').innerHTML='<option value="">Koi nahi</option>'+c.map(n=>`<option>${escH(n)}</option>`).join('');
+  $('collSel').innerHTML=c.length?c.map(n=>`<option>${escH(n)}</option>`).join(''):'<option value="">(abhi koi nahi)</option>';
+  const cur=$('libColl').value;
+  $('libColl').innerHTML='<option value="">Sab collections</option>'+c.map(n=>`<option ${n===cur?'selected':''}>${escH(n)}</option>`).join('');
+}
+
+/* ---------- picker ---------- */
+let pickCb=null;
+function openPicker(cb){
+  pickCb=cb;
+  $('pickGrid').innerHTML=LIB.length?LIB.slice(0,120).map(it=>tileHTML(it,{mini:1})).join(''):'<small>Library khaali hai. Pehle Image page par kuch banayein ya upload karein.</small>';
+  $('picker').classList.remove('hide');
+}
+$('pickClose').onclick=()=>$('picker').classList.add('hide');
+$('pickGrid').onclick=e=>{const t=e.target.closest('[data-id]');if(!t) return;const it=getItem(t.dataset.id);$('picker').classList.add('hide');if(it&&pickCb)pickCb(it);};
+
+/* ---------- library / home / feed ---------- */
+function libFiltered(){
+  const q=$('libQ').value.trim().toLowerCase(),c=$('libColl').value,k=$('libKind').value;
+  return LIB.filter(it=>{
+    if(c&&!(it.collections||[]).includes(c)) return false;
+    if(k==='gen'&&!['gen','flow','rt'].includes(it.kind)) return false;
+    if(k==='upload'&&it.kind!=='upload') return false;
+    if(k==='edit'&&!['edit','upscale'].includes(it.kind)) return false;
+    if(k==='fav'&&!it.fav) return false;
+    if(k==='pub'&&!it.pub) return false;
+    if(q&&!((it.prompt||'')+' '+(it.model||'')+' '+(it.seed||'')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderLibrary(){const l=libFiltered();$('libCount').textContent=`${l.length} / ${LIB.length} tasveerein`;$('libGrid').innerHTML=l.length?l.map(it=>tileHTML(it)).join(''):'<small>Yahan kuch nahi. Image page par Generate karein.</small>';}
+function renderHome(){
+  const l=LIB.slice(0,8);$('homeRecent').innerHTML=l.length?l.map(it=>tileHTML(it)).join(''):'<small>Abhi koi creation nahi. Upar prompt likh kar Generate dabayein.</small>';
+}
+function renderFeed(){
+  const pub=LIB.filter(x=>x.pub);
+  $('feedGrid').innerHTML=pub.length?pub.map(it=>`<div class="tile" data-id="${it.id}"><img loading="lazy" src="${escH(it.src)}" alt=""><div class="acts"><button data-act="remix">Remix</button><button data-act="copy">Copy prompt</button><button data-act="dl">Download</button><button data-act="pub">Private</button></div></div>`).join(''):'<small>Abhi koi public creation nahi. Library mein kisi tasveer par "Public" dabayein.</small>';
+}
+function refreshLibViews(){if(CUR==='library')renderLibrary();if(CUR==='home')renderHome();if(CUR==='community')renderFeed();}
+ON_ENTER.library=renderLibrary;ON_ENTER.home=renderHome;ON_ENTER.community=renderFeed;
+['libQ','libColl','libKind'].forEach(id=>{$(id).oninput=renderLibrary;$(id).onchange=renderLibrary;});
+$('libUp').onchange=async()=>{for(const f of Array.from($('libUp').files)){const d=await fileToDataURL(f);let w=0,h=0;try{const i=await loadImg(d);w=i.naturalWidth;h=i.naturalHeight;}catch(e){}addItem({prompt:f.name,src:d,kind:'upload',w,h});}$('libUp').value='';toast('Upload ho gaya.');};
+$('collNew').onclick=()=>{collTarget=null;fillCollSelects();$('collName').value='';$('collModal').classList.remove('hide');};
+$('collDel').onclick=()=>{const c=$('libColl').value;if(!c){toast('Pehle upar collection chunein.');return;}setCollections(collections().filter(x=>x!==c));LIB.forEach(it=>{if((it.collections||[]).includes(c)){it.collections=it.collections.filter(x=>x!==c);DB.put(it);}});$('libColl').value='';renderLibrary();toast('Collection hat gayi (tasveerein baqi hain).');};
+$('libExport').onclick=()=>dl('faheem-ai-library.json',JSON.stringify({app:'Faheem AI Studio',version:1,exported:new Date().toISOString(),collections:collections(),items:LIB},null,1));
+$('libImport').onchange=async()=>{const f=$('libImport').files[0];if(!f) return;try{const j=JSON.parse(await f.text());const items=j.items||[];let n=0;items.forEach(it=>{if(it&&it.src&&!getItem(it.id)){LIB.push(it);DB.put(it);n++;}});LIB.sort((a,b)=>(b.created||0)-(a.created||0));const c=collections();(j.collections||[]).forEach(x=>{if(!c.includes(x))c.push(x);});setCollections(c);renderLibrary();toast(n+' tasveerein import hui.');}catch(e){toast('JSON sahi nahi.');}$('libImport').value='';};
+$('wipeLib').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Pakka? Dobara dabayein';setTimeout(()=>{delete b.dataset.sure;b.textContent='Library saaf karo';},3000);return;}LIB=[];await DB.clear();b.textContent='Library saaf karo';delete b.dataset.sure;toast('Library saaf.');};
+
+/* ---------- home ---------- */
+$('homeGen').onclick=()=>{const p=$('homePrompt').value.trim();if(!p){$('homePrompt').focus();return;}$('imgPrompt').value=p;go('image');$('genBtn').click();};
+
+/* ---------- blueprints ---------- */
+const BLUEPRINTS=[
+ {id:'charsheet',tag:'Kirdar',name:'Kids character sheet',desc:'Ek kirdar ke front, side, back angle, safed background par. Consistent kirdar ke liye.',preset:'kids',ar:'16:9',prompt:'character turnaround sheet of [kirdar: 8 year old Pakistani boy, short black hair, round face, blue kameez, white shalwar], front view, side view and back view, full body, neutral standing pose, plain white background, consistent design',neg:'text, labels, watermark, extra limbs',rules:true},
+ {id:'thumb',tag:'YouTube',name:'YouTube thumbnail 16:9',desc:'Bright, saaf thumbnail jis par baad mein title lag sake.',preset:'kids',ar:'16:9',prompt:'eye-catching YouTube thumbnail, [scene: a surprised little boy and his grandfather looking at a thirsty puppy], big expressive faces, close-up, bright saturated colors, clean empty space on the right side for a title',neg:'text, letters, logo, watermark',rules:true},
+ {id:'bg',tag:'Background',name:'Scene background',desc:'Khaali background (bina kirdar) jis par kirdar baad mein lagayein.',preset:'kids',ar:'16:9',prompt:'empty background plate of [jagah: a Pakistani village street with mud houses, a water pump and a neem tree], no people, no characters, wide establishing shot, soft morning light',neg:'people, characters, animals, text',rules:true},
+ {id:'islamic',tag:'Channel',name:'Islamic-safe kids scene',desc:'Ilm Ki Duniya usool: koi muqaddas shakhsiyat nahi, ba-haya libaas.',preset:'kids',ar:'16:9',prompt:'[scene: a grandfather telling a story to two children on a rooftop at sunset, girl in pink hijab, boy in white topi], warm cozy mood, Pakistani home, no faces of holy figures, no depiction of prophets or companions',neg:'religious figures, halo, text, logo',rules:true},
+ {id:'masjid',tag:'Background',name:'Masjid background',desc:'Masjid ka khoobsurat bahar ya andar ka manzar.',preset:'kids',ar:'16:9',prompt:'beautiful small neighborhood masjid in Pakistan [waqt: at Maghrib time], white domes and green minaret, soft glowing lights, clean courtyard, no people',neg:'people, text, calligraphy errors',rules:true},
+ {id:'short',tag:'Shorts',name:'Shorts / Reels 9:16',desc:'Vertical frame, kirdar beech mein.',preset:'kids',ar:'9:16',prompt:'vertical frame, [kirdar: a 6 year old girl in yellow kameez and pink hijab] waving happily in a park, centered subject, bright background, room at top and bottom',neg:'text, watermark',rules:true},
+ {id:'story',tag:'Kitab',name:'Storybook page',desc:'Bachon ki kitab ka safha, naram rang.',preset:'storybook',ar:'3:2',prompt:'children storybook page illustration of [scene: a kind boy sharing his lunch with a friend at school], gentle and warm, soft pastel palette',neg:'text, watermark',rules:true},
+ {id:'animal',tag:'Kirdar',name:'Cute animal friend',desc:'Kahani ka pyara janwar kirdar.',preset:'kids',ar:'1:1',prompt:'cute [janwar: thin brown puppy with big sad eyes], 3D cartoon character, full body, simple soft background, expressive face',neg:'text, scary, gore',rules:false}
+];
+function bpCard(b){return `<div class="bp" data-bp="${b.id}"><div><span class="tag">${escH(b.tag)} · ${b.ar}</span><br><b>${escH(b.name)}</b><br><small>${escH(b.desc)}</small></div><small style="color:#c9b6ff">Istemal karein</small></div>`;}
+$('bpGrid').innerHTML=BLUEPRINTS.map(bpCard).join('');
+$('homeBp').innerHTML=BLUEPRINTS.slice(0,5).map(bpCard).join('');
+function applyBlueprint(id){
+  const b=BLUEPRINTS.find(x=>x.id===id);if(!b) return;
+  $('imgPrompt').value=b.prompt;IMG.preset=b.preset;setChip($('presetChips'),b.preset);IMG.ar=b.ar;setChip($('arChips'),b.ar);syncDims();
+  $('negOn').checked=!!b.neg;$('imgNeg').classList.toggle('hide',!b.neg);$('imgNeg').value=b.neg||'';$('rulesOn').checked=!!b.rules;
+  go('image');try{$('imgPrompt').focus();}catch(e){}toast('[ ] wali jagah apni baat likhein, phir Generate.');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(b)applyBlueprint(b.dataset.bp);});
+
+/* ---------- video / motion ---------- */
+const CAMS=[['static','Static'],['zoom-in','Zoom in'],['zoom-out','Zoom out'],['pan-left','Pan left'],['pan-right','Pan right'],['tilt-up','Tilt up'],['tilt-down','Tilt down'],['orbit-left','Orbit left'],['orbit-right','Orbit right'],['dolly-in','Dolly in']];
+const CAM_TXT={static:'static locked-off camera','zoom-in':'slow smooth push-in zoom toward the subject','zoom-out':'slow smooth pull-back zoom out revealing the scene','pan-left':'slow horizontal camera pan to the left','pan-right':'slow horizontal camera pan to the right','tilt-up':'slow camera tilt upward','tilt-down':'slow camera tilt downward','orbit-left':'gentle camera orbit around the subject to the left','orbit-right':'gentle camera orbit around the subject to the right','dolly-in':'smooth dolly forward toward the subject'};
+const VID={cam:'zoom-in',dur:6,ar:'16:9',src:null,prompt:''};
+chips($('camChips'),CAMS,VID.cam,v=>{VID.cam=v;kbDrawFrame(0);});
+chips($('durChips'),[[4,'4s'],[6,'6s'],[8,'8s']],VID.dur,v=>VID.dur=+v);
+chips($('vArChips'),[['16:9','16:9'],['9:16','9:16'],['1:1','1:1']],VID.ar,v=>{VID.ar=v;kbSize();kbDrawFrame(0);});
+$('vStr').oninput=()=>{$('vStrVal').textContent=$('vStr').value;};
+function strengthWord(s){return s<=3?'subtle, gentle':s<=7?'moderate, natural':'strong, energetic';}
+function buildVideoPrompt(v){
+  const motion=(v.motion||'').trim()||'the characters move naturally and the background comes alive with subtle movement';
+  const cam=CAM_TXT[v.cam]||CAM_TXT.static;const sw=strengthWord(v.strength);
+  const rules=v.rules?` Keep it safe for Muslim kids: ${SAFE_RULE}.`:'';
+  const audio=(v.audio||'').trim();
+  if(v.target==='wan'){
+    const frames=v.dur*16+1;
+    return `Image to video (Wan i2v). ${motion}. Camera: ${cam}. Motion: ${sw}. Keep the exact character design, faces, clothes and colors from the start image. 3D animated kids cartoon style, smooth animation, consistent lighting.${rules}\n\nWanGP settings (suggestion): frames ${frames} (${v.dur}s at 16 fps), resolution ${v.ar==='9:16'?'480x832':v.ar==='1:1'?'624x624':'832x480'}, guidance 5, steps 20-30.\nNegative: blurry, distorted face, extra limbs, flicker, text, watermark, logo.`;
+  }
+  const base=`Animate the provided start image. ${motion}. Camera: ${cam}. Motion intensity: ${sw}. Duration ${v.dur} seconds, ${v.ar} aspect ratio. Keep the character design, faces, clothes, colors and art style exactly as in the image; smooth, natural, consistent animation with no morphing.${rules}`;
+  const snd=audio?` Audio: ${audio}, clear Pakistani Urdu accent, soft ambient background sound.`:' Audio: soft ambient background sound matching the scene, no music with lyrics.';
+  if(v.target==='flow') return base+snd+(v.hint?`\nScene context: ${v.hint}`:'');
+  return base+snd;
+}
+function readVid(){return {motion:$('vMotion').value,audio:$('vAudio').value,cam:VID.cam,strength:+$('vStr').value,dur:VID.dur,ar:VID.ar,target:$('vTarget').value,rules:$('vRules').checked,hint:VID.prompt};}
+$('vMake').onclick=()=>{$('vOut').textContent=buildVideoPrompt(readVid());$('vStatus').textContent=VID.src?'Prompt tayyar. Start image bhi Flow/WanGP mein upload karein.':'Prompt tayyar. Behtar nateeje ke liye start image chunein.';};
+$('vEnh').onclick=async()=>{STATUS_EL='vStatus';if(!brainReady()){bs('Brain ke liye Settings mein Gemini key ya FCC chahiye.');return;}$('vEnh').disabled=true;
+  try{bs('Brain video prompt behtar kar raha hai...');const base=buildVideoPrompt(readVid());const p=await enhance(base,'video');$('vOut').textContent=p+($('vTarget').value==='wan'?'\n\n'+base.split('\n\n').slice(1).join('\n\n'):'');bs('Behtar prompt tayyar.');}catch(e){bs('Masla: '+e.message);}
+  $('vEnh').disabled=false;};
+$('vCopy').onclick=()=>{copyText($('vOut').textContent);toast('Copy ho gaya.');};
+function setVideoSrc(src,prompt){VID.src=src;VID.prompt=prompt||'';$('vThumb').src=src;$('vThumb').classList.remove('hide');kbImg=null;loadImg(src).then(i=>{kbImg=i;kbDrawFrame(0);}).catch(()=>{$('vStatus').textContent='Tasveer canvas par load nahi hui.';});}
+$('vPick').onclick=()=>openPicker(it=>setVideoSrc(it.src,it.prompt));
+$('vFile').onchange=async()=>{const f=$('vFile').files[0];if(f)setVideoSrc(await fileToDataURL(f),'');};
+/* Ken Burns */
+let kbImg=null,kbAnim=0;
+function ease(t){return 0.5-0.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));}
+function kbTransform(move,t,strength){
+  const k=0.06+(strength||5)*0.025;const e=ease(t);const o=k/2;let s=1+k,x=0,y=0,r=0;
+  switch(move){
+    case 'zoom-in':s=1+k*e;break;
+    case 'zoom-out':s=1+k*(1-e);break;
+    case 'pan-left':x=-o+2*o*e;break;
+    case 'pan-right':x=o-2*o*e;break;
+    case 'tilt-up':y=-o+2*o*e;break;
+    case 'tilt-down':y=o-2*o*e;break;
+    case 'orbit-left':x=-o+2*o*e;r=-0.03*k*4*(e-0.5);s=1+k+0.03*Math.sin(Math.PI*e);break;
+    case 'orbit-right':x=o-2*o*e;r=0.03*k*4*(e-0.5);s=1+k+0.03*Math.sin(Math.PI*e);break;
+    case 'dolly-in':s=1+k*0.2+k*1.2*e;y=-0.02*e;break;
+    default:s=1.02+0.01*Math.sin(Math.PI*2*t);
+  }
+  return {s,x,y,r};
+}
+function kbSize(){const c=$('kbCanvas');const m={'16:9':[960,540],'9:16':[540,960],'1:1':[720,720]}[VID.ar];c.width=m[0];c.height=m[1];}
+function kbDrawFrame(t){
+  const c=$('kbCanvas');const ctx=c.getContext&&c.getContext('2d');if(!ctx) return;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,c.width,c.height);
+  if(!kbImg){ctx.fillStyle='#777';ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText('Start image chunein',c.width/2,c.height/2);return;}
+  const tr=kbTransform(VID.cam,t,+$('vStr').value);
+  const sc=Math.max(c.width/kbImg.naturalWidth,c.height/kbImg.naturalHeight);
+  const w=kbImg.naturalWidth*sc,h=kbImg.naturalHeight*sc;
+  ctx.save();ctx.translate(c.width/2+tr.x*c.width,c.height/2+tr.y*c.height);ctx.rotate(tr.r);ctx.scale(tr.s,tr.s);ctx.drawImage(kbImg,-w/2,-h/2,w,h);ctx.restore();
+}
+function kbPlay(onEnd){cancelAnimationFrame(kbAnim);const d=VID.dur*1000;const t0=performance.now();
+  const step=now=>{const t=(now-t0)/d;kbDrawFrame(Math.min(1,t));if(t<1)kbAnim=requestAnimationFrame(step);else if(onEnd)onEnd();};kbAnim=requestAnimationFrame(step);}
+$('kbPlay').onclick=()=>{if(!kbImg){$('vStatus').textContent='Pehle start image chunein.';return;}kbPlay();};
+$('kbRec').onclick=()=>{
+  if(!kbImg){$('vStatus').textContent='Pehle start image chunein.';return;}
+  const c=$('kbCanvas');if(!c.captureStream||!window.MediaRecorder){$('vStatus').textContent='Yeh browser recording support nahi karta (Chrome/Edge/Firefox istemal karein).';return;}
+  const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(c.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:5e6}:undefined);const parts=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
+  rec.onstop=()=>{const b=new Blob(parts,{type:'video/webm'});const u=URL.createObjectURL(b);$('kbDl').href=u;$('kbDl').classList.remove('hide');$('kbVid').src=u;$('kbVid').classList.remove('hide');$('kbRec').disabled=false;$('vStatus').textContent='WebM tayyar ('+Math.round(b.size/1024)+' KB).';};
+  $('kbRec').disabled=true;$('vStatus').textContent='Record ho raha hai...';rec.start(200);kbPlay(()=>setTimeout(()=>rec.stop(),150));
+};
+ON_ENTER.video=()=>kbDrawFrame(0);
+
+/* ---------- canvas editor ---------- */
+const CV={tool:'brush',drawing:false,last:null,hist:[],crop:null,cropStart:null};
+chips($('toolChips'),[['brush','Brush'],['eraser','Eraser'],['text','Text'],['crop','Crop']],CV.tool,v=>{CV.tool=v;$('cropBox').classList.toggle('hide',v!=='crop'||!CV.crop);});
+$('cvSize').oninput=()=>$('cvSizeVal').textContent=$('cvSize').value;
+function cvFilter(){return `brightness(${$('fb').value}%) contrast(${$('fc').value}%) saturate(${$('fsat').value}%)`;}
+[['fb','fbV'],['fc','fcV'],['fsat','fsV']].forEach(([i,v])=>{$(i).oninput=()=>{$(v).textContent=$(i).value;$('cvBase').style.filter=cvFilter();};});
+async function cvLoad(src){
+  try{const img=await loadImg(src);const b=$('cvBase'),d=$('cvDraw');b.width=d.width=img.naturalWidth;b.height=d.height=img.naturalHeight;b.getContext('2d').drawImage(img,0,0);d.getContext('2d').clearRect(0,0,d.width,d.height);CV.hist=[];CV.crop=null;$('cropBox').classList.add('hide');$('cvStatus').textContent=`Tasveer: ${img.naturalWidth}x${img.naturalHeight}`;}
+  catch(e){$('cvStatus').textContent='Load nahi hui: '+e.message;}
+}
+$('cvPick').onclick=()=>openPicker(it=>cvLoad(it.src));
+$('cvFile').onchange=async()=>{const f=$('cvFile').files[0];if(f)cvLoad(await fileToDataURL(f));};
+function cvPos(e){const d=$('cvDraw');const r=d.getBoundingClientRect();return {x:(e.clientX-r.left)*d.width/(r.width||1),y:(e.clientY-r.top)*d.height/(r.height||1)};}
+function cvPush(){const d=$('cvDraw');try{CV.hist.push(d.getContext('2d').getImageData(0,0,d.width,d.height));if(CV.hist.length>25)CV.hist.shift();}catch(e){}}
+const cvD=$('cvDraw');
+cvD.addEventListener('pointerdown',e=>{
+  const p=cvPos(e);const ctx=cvD.getContext('2d');
+  if(CV.tool==='text'){const t=$('cvText').value.trim();if(!t) {$('cvStatus').textContent='Pehle text likhein.';return;}cvPush();const sz=Math.max(12,+$('cvSize').value*2);ctx.globalCompositeOperation='source-over';ctx.font=`bold ${sz}px system-ui,Arial`;ctx.fillStyle=$('cvColor').value;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=Math.max(2,sz/12);ctx.strokeText(t,p.x,p.y);ctx.fillText(t,p.x,p.y);return;}
+  if(CV.tool==='crop'){CV.cropStart=p;CV.crop={x:p.x,y:p.y,w:0,h:0};CV.drawing=true;try{cvD.setPointerCapture(e.pointerId);}catch(_){}return;}
+  cvPush();CV.drawing=true;CV.last=p;try{cvD.setPointerCapture(e.pointerId);}catch(_){}
+  ctx.globalCompositeOperation=CV.tool==='eraser'?'destination-out':'source-over';ctx.fillStyle=$('cvColor').value;ctx.beginPath();ctx.arc(p.x,p.y,+$('cvSize').value/2,0,Math.PI*2);ctx.fill();
+});
+cvD.addEventListener('pointermove',e=>{
+  if(!CV.drawing) return;const p=cvPos(e);
+  if(CV.tool==='crop'){const s=CV.cropStart;CV.crop={x:Math.min(s.x,p.x),y:Math.min(s.y,p.y),w:Math.abs(p.x-s.x),h:Math.abs(p.y-s.y)};showCrop();return;}
+  const ctx=cvD.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=+$('cvSize').value;ctx.strokeStyle=$('cvColor').value;
+  ctx.beginPath();ctx.moveTo(CV.last.x,CV.last.y);ctx.lineTo(p.x,p.y);ctx.stroke();CV.last=p;
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>cvD.addEventListener(ev,()=>{CV.drawing=false;}));
+function showCrop(){const c=CV.crop,d=$('cvDraw');const box=$('cropBox');if(!c){box.classList.add('hide');return;}const r=d.getBoundingClientRect(),k=(r.width||d.width)/d.width;box.style.left=c.x*k+'px';box.style.top=c.y*k+'px';box.style.width=c.w*k+'px';box.style.height=c.h*k+'px';box.classList.remove('hide');}
+function cvTransform(fn){
+  const b=$('cvBase'),d=$('cvDraw');const nb=document.createElement('canvas'),nd=document.createElement('canvas');
+  const r=fn(b,d,nb,nd);if(r===false) return;
+  b.width=nb.width;b.height=nb.height;b.getContext('2d').drawImage(nb,0,0);d.width=nd.width;d.height=nd.height;d.getContext('2d').drawImage(nd,0,0);CV.hist=[];CV.crop=null;$('cropBox').classList.add('hide');$('cvStatus').textContent=`Size: ${b.width}x${b.height}`;
+}
+$('cvCropApply').onclick=()=>{const c=CV.crop;if(!c||c.w<4||c.h<4){$('cvStatus').textContent='Crop tool se pehle hissa chunein.';return;}
+  cvTransform((b,d,nb,nd)=>{[ [b,nb],[d,nd] ].forEach(([s,t])=>{t.width=Math.round(c.w);t.height=Math.round(c.h);t.getContext('2d').drawImage(s,c.x,c.y,c.w,c.h,0,0,c.w,c.h);});});};
+function cvRotate(dir){cvTransform((b,d,nb,nd)=>{[[b,nb],[d,nd]].forEach(([s,t])=>{t.width=s.height;t.height=s.width;const x=t.getContext('2d');x.translate(t.width/2,t.height/2);x.rotate(dir*Math.PI/2);x.drawImage(s,-s.width/2,-s.height/2);});});}
+$('cvRotL').onclick=()=>cvRotate(-1);$('cvRotR').onclick=()=>cvRotate(1);
+$('cvUndo').onclick=()=>{const h=CV.hist.pop();if(h)$('cvDraw').getContext('2d').putImageData(h,0,0);};
+$('cvClearDraw').onclick=()=>{cvPush();const d=$('cvDraw');d.getContext('2d').clearRect(0,0,d.width,d.height);};
+function cvComposite(){const b=$('cvBase'),d=$('cvDraw');const o=document.createElement('canvas');o.width=b.width;o.height=b.height;const x=o.getContext('2d');x.filter=cvFilter();x.drawImage(b,0,0);x.filter='none';x.drawImage(d,0,0);return o;}
+$('cvExport').onclick=()=>{try{dlHref('faheem-canvas.png',cvComposite().toDataURL('image/png'));}catch(e){$('cvStatus').textContent='Export nahi hua: '+e.message;}};
+$('cvSave').onclick=()=>{try{const o=cvComposite();addItem({prompt:'Canvas edit',src:o.toDataURL('image/png'),kind:'edit',w:o.width,h:o.height});toast('Library mein save.');}catch(e){$('cvStatus').textContent='Save nahi hua: '+e.message;}};
+
+/* ---------- upscaler ---------- */
+const UP={factor:2,src:null,out:null};
+chips($('upChips'),[[2,'2x'],[4,'4x']],UP.factor,v=>UP.factor=+v);
+$('upAmt').oninput=()=>$('upAmtV').textContent=$('upAmt').value;
+function setUpSrc(src){UP.src=src;UP.out=null;$('upBefore').src=src;$('upAfter').removeAttribute('src');$('upDl').disabled=$('upSave').disabled=true;$('upStatus').textContent='Scale chunein aur Upscale dabayein.';}
+$('upPick').onclick=()=>openPicker(it=>setUpSrc(it.src));
+$('upFile').onchange=async()=>{const f=$('upFile').files[0];if(f)setUpSrc(await fileToDataURL(f));};
+$('upSlide').oninput=()=>{$('upAfterWrap').style.clipPath=`inset(0 0 0 ${$('upSlide').value}%)`;};
+$('upAfterWrap').style.clipPath='inset(0 0 0 50%)';
+function boxBlur(src,w,h){
+  const tmp=new Float32Array(src.length),out=new Float32Array(src.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;for(let c=0;c<3;c++){const l=x>0?src[i-4+c]:src[i+c],r=x<w-1?src[i+4+c]:src[i+c];tmp[i+c]=(l+src[i+c]+r)/3;}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;for(let c=0;c<3;c++){const u=y>0?tmp[i-w*4+c]:tmp[i+c],d=y<h-1?tmp[i+w*4+c]:tmp[i+c];out[i+c]=(u+tmp[i+c]+d)/3;}}
+  return out;
+}
+function sharpenPixels(data,w,h,amount){
+  if(!amount) return data;const b=boxBlur(data,w,h);
+  for(let i=0;i<data.length;i+=4){for(let c=0;c<3;c++){const v=data[i+c]+amount*(data[i+c]-b[i+c]);data[i+c]=v<0?0:v>255?255:v;}}
+  return data;
+}
+function upscaleCanvas(img,factor,amount){
+  let c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;c.getContext('2d').drawImage(img,0,0);
+  const target=[c.width*factor,c.height*factor];let sharpened=false;
+  while(c.width<target[0]){
+    const n=document.createElement('canvas');n.width=Math.min(target[0],c.width*2);n.height=Math.min(target[1],c.height*2);
+    const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,0,0,n.width,n.height);c=n;
+    const last=c.width>=target[0];
+    if(amount&&!sharpened&&(last?c.width*c.height<=16e6:c.width*2*c.height*2>16e6)){const x2=c.getContext('2d');const id=x2.getImageData(0,0,c.width,c.height);sharpenPixels(id.data,c.width,c.height,amount);x2.putImageData(id,0,0);sharpened=true;}
+  }
+  return c;
+}
+$('upGo').onclick=async()=>{
+  if(!UP.src){$('upStatus').textContent='Pehle tasveer chunein.';return;}
+  $('upGo').disabled=true;$('upStatus').textContent='Upscale ho raha hai...';await sleep(30);
+  try{const img=await loadImg(UP.src);const c=upscaleCanvas(img,UP.factor,+$('upAmt').value);UP.out=c.toDataURL('image/png');UP.w=c.width;UP.h=c.height;$('upAfter').src=UP.out;$('upDl').disabled=$('upSave').disabled=false;$('upStatus').textContent=`Tayyar: ${img.naturalWidth}x${img.naturalHeight} se ${c.width}x${c.height}.`;}
+  catch(e){$('upStatus').textContent='Masla: '+e.message;}
+  $('upGo').disabled=false;
+};
+$('upDl').onclick=()=>{if(UP.out)dlHref(`faheem-upscale-${UP.factor}x.png`,UP.out);};
+$('upSave').onclick=()=>{if(UP.out){addItem({prompt:'Upscale '+UP.factor+'x',src:UP.out,kind:'upscale',w:UP.w,h:UP.h});toast('Library mein save.');}};
+
+/* ---------- realtime ---------- */
+let rtTimer=0,rtLast=null;
+function rtOpts(){const ar=$('rtAr').value;const d=dims(ar,512);return {prompt:$('rtPrompt').value.trim(),preset:$('rtPreset').value,contrast:'medium',rules:$('rulesOn').checked,w:d.w,h:d.h,ar,seed:+$('rtSeed').value||1234,model:$('imgModel').value||FREE_MODELS[0]};}
+function rtRun(){
+  const o=rtOpts();if(!o.prompt) return;
+  Q.cancel(j=>j.rt);const full=buildPrompt(o);const key=polKey();const url=buildUrl(full,o.w,o.h,o.seed,o.model,key);
+  $('rtStatus').textContent='Ban raha hai...';
+  Q.add({rt:true,url,key,onState:s=>$('rtStatus').textContent=s,onError:m=>$('rtStatus').textContent='Masla: '+m,
+    onDone:src=>{$('rtImg').src=src;$('rtImg').style.display='block';rtLast={prompt:o.prompt,full,model:o.model,preset:o.preset,ar:o.ar,w:o.w,h:o.h,seed:o.seed,src,kind:'rt'};$('rtSave').disabled=false;$('rtStatus').textContent='Tayyar. Likhte rahein, preview badalta rahega.';}});
+}
+$('rtPrompt').addEventListener('input',()=>{clearTimeout(rtTimer);$('rtStatus').textContent='Likh rahe hain...';rtTimer=setTimeout(rtRun,800);});
+['rtPreset','rtSeed','rtAr'].forEach(id=>$(id).addEventListener('change',()=>{clearTimeout(rtTimer);rtTimer=setTimeout(rtRun,800);}));
+$('rtSave').onclick=()=>{if(rtLast){addItem(Object.assign({},rtLast));toast('Library mein save.');$('rtSave').disabled=true;}};
+
+/* ---------- flow state ---------- */
+const FS_OPTS={fsVibe:['Dreamy','Playful','Epic','Calm','Mysterious','Joyful'],fsLight:['Golden hour','Soft daylight','Moonlight','Studio lighting','Warm lantern light','Rainy overcast'],fsShot:['Close-up','Wide shot','Aerial view','Portrait','Low angle','Over the shoulder'],fsColor:['Pastel','Warm','Cool','Vibrant','Earthy','Monochrome']};
+Object.keys(FS_OPTS).forEach(id=>{$(id).innerHTML='<option value="">Random</option>'+FS_OPTS[id].map(v=>`<option>${v}</option>`).join('');});
+const FS={prompt:'',busy:0,count:0,obs:null};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function fsStyle(){const s={};Object.keys(FS_OPTS).forEach(id=>{s[id]=$(id).value||pick(FS_OPTS[id]);});return s;}
+function fsBatch(n){
+  if(!FS.prompt) return;n=n||4;const key=polKey();const model=$('imgModel').value||FREE_MODELS[0];
+  for(let i=0;i<n;i++){
+    const st=fsStyle();const seed=randSeed();const d=dims('1:1',512);
+    const o={prompt:`${FS.prompt}, ${st.fsVibe.toLowerCase()} vibe, ${st.fsLight.toLowerCase()}, ${st.fsShot.toLowerCase()}, ${st.fsColor.toLowerCase()} color palette`,preset:'none',contrast:'medium',rules:$('rulesOn').checked};
+    const full=buildPrompt(o);const pid='fs'+uid();FS.busy++;FS.count++;
+    const div=document.createElement('div');div.innerHTML=pendingTile(pid,1,1);$('fsGrid').appendChild(div.firstChild);
+    Q.add({fs:true,url:buildUrl(full,d.w,d.h,seed,model,key),key,
+      onState:s=>{const t=$(pid);const sp=t&&t.querySelector('.st span');if(sp)sp.textContent=s;},
+      onError:m=>{FS.busy--;const t=$(pid);if(t)t.innerHTML=`<div class="st">${escH(m)}</div>`;},
+      onDone:src=>{FS.busy--;const t=$(pid);if(!t) return;const meta={prompt:o.prompt,full,model,preset:'none',ar:'1:1',w:d.w,h:d.h,seed,src,kind:'flow',style:st};
+        t.innerHTML=`<img src="${escH(src)}" alt=""><div class="acts"><button data-fs="save">Save</button><button data-fs="more">More like this</button></div>`;t.fsMeta=meta;}});
+  }
+  $('fsStatus').textContent=key?'Variations ban rahi hain.':'Free engine: har ~45 second mein 1 variation. Key se tez.';
+}
+$('fsStart').onclick=()=>{const p=$('fsPrompt').value.trim();if(!p){$('fsStatus').textContent='Idea likhein.';return;}Q.cancel(j=>j.fs);FS.busy=0;FS.prompt=p;$('fsGrid').innerHTML='';fsBatch(4);};
+$('fsMore').onclick=()=>fsBatch(4);
+$('fsGrid').addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t||!t.fsMeta) return;const b=e.target.closest('[data-fs]');
+  if(b&&b.dataset.fs==='more'){const st=t.fsMeta.style;Object.keys(st).forEach(id=>$(id).value=st[id]);FS.prompt=$('fsPrompt').value.trim()||FS.prompt;fsBatch(4);toast('Isi andaaz ki 4 aur.');return;}
+  if(t.dataset.saved) return;addItem(Object.assign({},t.fsMeta));t.dataset.saved='1';const s=t.querySelector('[data-fs="save"]');if(s)s.textContent='Saved';toast('Library mein save.');
+});
+if(window.IntersectionObserver){FS.obs=new IntersectionObserver(en=>{if(en.some(x=>x.isIntersecting)&&CUR==='flow'&&$('fsAuto').checked&&FS.prompt&&FS.busy<2)fsBatch(4);});FS.obs.observe($('fsSentinel'));}
+
+/* ---------- models page ---------- */
+async function loadModels(){
+  if(F){
+    try{const r=await F('https://image.pollinations.ai/models');const j=await r.json();if(Array.isArray(j)&&j.length)FREE_MODELS=j.map(String);}catch(e){FREE_MODELS=['sana','flux'];}
+    try{const r=await F('https://gen.pollinations.ai/image/models');const j=await r.json();if(Array.isArray(j))KEY_MODELS=j.filter(m=>m&&(m.output_modalities||[]).includes('image')&&!m.community);}catch(e){}
+  }
+  fillModelSelect();renderModels();
+}
+function renderModels(){
+  $('mFree').innerHTML=FREE_MODELS.map(m=>`<div class="mcard"><div><b>${escH(m)}</b><br><small>${escH(MODEL_INFO[m]||'Pollinations free model.')}</small></div><button class="sm" data-usemodel="${escH(m)}">Use</button></div>`).join('');
+  $('mBrain').innerHTML=qa('option',$('model')).map(o=>`<div class="mcard"><div><b>${escH(o.value)}</b><br><small>${escH(o.textContent)}. Gemini free key se: prompt enhance, episode, reference bayan.</small></div><button class="sm" data-usebrain="${escH(o.value)}">Use</button></div>`).join('')+
+    `<div class="mcard"><div><b>free-claude-code</b><br><small>Laptop par Kimi / Ollama; na chale to Gemini par fallback. Tasveer bayan sirf Gemini.</small></div><button class="sm" data-usebrain="fcc">Use</button></div>`;
+  $('mKey').innerHTML=KEY_MODELS.length?KEY_MODELS.map(m=>`<div class="mcard"><div><b>${escH(m.title||m.name)}</b> <small>${escH(m.name)}${m.paid_only?' · paid only':''}</small><br><small>${escH(m.description||'')}</small></div><button class="sm" data-usemodel="${escH(m.name)}" ${polKey()?'':'disabled title="Pehle Settings mein key"'}>Use</button></div>`).join(''):'<small>List nahi mili (offline?).</small>';
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-usemodel]');if(m){if(!qa('option',$('imgModel')).some(o=>o.value===m.dataset.usemodel)){toast('Yeh model is engine par nahi.');return;}$('imgModel').value=m.dataset.usemodel;localStorage.setItem(LS+'imgModel',m.dataset.usemodel);go('image');toast('Model: '+m.dataset.usemodel);}
+  const bb=e.target.closest('[data-usebrain]');if(bb){if(bb.dataset.usebrain==='fcc'){$('brain').value='fcc';}else{$('brain').value='gemini';$('model').value=bb.dataset.usebrain;localStorage.setItem(LS+'model',$('model').value);}localStorage.setItem(LS+'brain',$('brain').value);toast('Brain set.');}
+});
+ON_ENTER.models=renderModels;
+
+/* ---------- prompt store ---------- */
+function renderMyPrompts(){const l=jGet('myprompts',[]);$('myPrompts').innerHTML=l.length?l.map((p,i)=>`<div class="mcard"><div style="flex:1"><small>${escH(p)}</small></div><div class="flex"><button class="sm" data-myuse="${i}">Use</button><button class="sm" data-mydel="${i}">Hatao</button></div></div>`).join(''):'<small>Abhi koi nahi.</small>';}
+$('myPromptAdd').onclick=()=>{const p=$('myPrompt').value.trim();if(!p) return;const l=jGet('myprompts',[]);l.unshift(p);jSet('myprompts',l.slice(0,100));$('myPrompt').value='';renderMyPrompts();};
+$('myPrompts').onclick=e=>{const u=e.target.dataset.myuse,d=e.target.dataset.mydel;const l=jGet('myprompts',[]);if(u!==undefined){$('imgPrompt').value=l[+u];go('image');}if(d!==undefined){l.splice(+d,1);jSet('myprompts',l);renderMyPrompts();}};
+ON_ENTER.store=renderMyPrompts;
+
+/* ---------- Kids Episode Studio (original logic kept) ---------- */
+let EP=null;
 $('go').onclick=async()=>{
+  STATUS_EL='status';
   const total=+$('dur').value, topic=$('topic').value.trim();
   if(!topic){$('status').textContent='Mauzoo likhein.';return;}
   $('go').disabled=true;
@@ -209,32 +1398,35 @@ function guessVoice(c,i,used){
   else if(age>=60){pitch='-10%';speed='-10%';}
   return {voice,pitch,speed};
 }
-document.addEventListener('change',e=>{const n=e.target.dataset.vn; if(!n) return; const m=voiceMap(); const k=decodeURIComponent(n); m[k]=m[k]||{voice:VOICES[0],pitch:'0%',speed:'0%'}; m[k][e.target.dataset.f]=e.target.value; saveVoiceMap(m);});
+document.addEventListener('change',e=>{const n=e.target.dataset&&e.target.dataset.vn; if(!n) return; const m=voiceMap(); const k=decodeURIComponent(n); m[k]=m[k]||{voice:VOICES[0],pitch:'0%',speed:'0%'}; m[k][e.target.dataset.f]=e.target.value; saveVoiceMap(m);});
 function voiceOf(name){const v=voiceMap()[name]; return v?`[${v.voice.split(' ')[0]}, pitch ${v.pitch}, speed ${v.speed}]`:'';}
 function box(label,text,urdu){
   const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  return `<div class="k">${label}</div><div class="v ${urdu?'urdu':''}">${esc(text)||'<small>—</small>'}<button class="cp sec" data-c="${encodeURIComponent(text||'')}">Copy</button></div>`;
+  return `<div class="k">${label}</div><div class="v ${urdu?'urdu':''}">${esc(text)||'<small>-</small>'}<button class="cp sm" data-c="${encodeURIComponent(text||'')}">Copy</button></div>`;
 }
 function render(){
   $('out').classList.remove('hide');
   $('epTitle').textContent=EP.title||'Episode';
-  $('t-scenes').innerHTML=EP.scenes.map(s=>`<div class="scene"><h3>Scene ${s.n} · ${s.location||''}</h3><div>${s.action||''}</div>${box('Dialogue ('+(s.speaker||'-')+')',s.dialogue_roman)}${box('Urdu (Speechma)',s.dialogue_urdu,1)}${box('Image prompt',s.image_prompt)}${box('Video prompt (6 s)',s.video_prompt)}</div>`).join('');
+  $('t-scenes').innerHTML=EP.scenes.map(s=>`<div class="scene"><h3>Scene ${s.n} · ${escH(s.location||'')}</h3><div>${escH(s.action||'')}</div>${box('Dialogue ('+escH(s.speaker||'-')+')',s.dialogue_roman)}${box('Urdu (Speechma)',s.dialogue_urdu,1)}${box('Image prompt',s.image_prompt)}${box('Video prompt (6 s)',s.video_prompt)}<div class="flex" style="margin-top:8px"><button class="sm" data-toimg="${encodeURIComponent(s.image_prompt||'')}">Image banao</button><button class="sm" data-tovid="${encodeURIComponent(s.video_prompt||'')}">Motion page</button></div></div>`).join('');
   const VS=voiceMap(); (EP.characters||[]).forEach((c,i)=>{if(!VS[c.name]) VS[c.name]=guessVoice(c,i,Object.values(VS).map(v=>v.voice));}); saveVoiceMap(VS);
   $('t-chars').innerHTML='<small>Har kirdar ki apni awaaz (Speechma). Yeh yaad rehti hai, agli episode mein bhi wahi.</small>'+(EP.characters||[]).map(c=>{const v=VS[c.name];
-    return `<div class="scene"><h3>${c.name}</h3><div class="vrow">
+    return `<div class="scene"><h3>${escH(c.name)}</h3><div class="vrow">
       <label>Awaaz <select data-vn="${encodeURIComponent(c.name)}" data-f="voice">${VOICES.map(o=>`<option ${o===v.voice?'selected':''}>${o}</option>`).join('')}</select></label>
       <label>Pitch <select data-vn="${encodeURIComponent(c.name)}" data-f="pitch">${PITCH.map(o=>`<option ${o===v.pitch?'selected':''}>${o}</option>`).join('')}</select></label>
       <label>Speed <select data-vn="${encodeURIComponent(c.name)}" data-f="speed">${SPEED.map(o=>`<option ${o===v.speed?'selected':''}>${o}</option>`).join('')}</select></label>
-    </div>${box('Character block',c.block)}</div>`;}).join('');
+    </div>${box('Character block',c.block)}<div class="flex" style="margin-top:8px"><button class="sm" data-toimg="${encodeURIComponent('character turnaround sheet, front, side and back view, plain white background: '+(c.block||c.name))}">Character sheet banao</button></div></div>`;}).join('');
   const seo=EP.seo||{};
-  $('t-seo').innerHTML=`<div class="scene">${box('Titles',(seo.titles||[]).join('\n'))}${box('Description',seo.description)}${box('Hashtags',(seo.hashtags||[]).join(' '))}${box('Thumbnail prompt',seo.thumbnail_prompt)}</div>`;
+  $('t-seo').innerHTML=`<div class="scene">${box('Titles',(seo.titles||[]).join('\n'))}${box('Description',seo.description)}${box('Hashtags',(seo.hashtags||[]).join(' '))}${box('Thumbnail prompt',seo.thumbnail_prompt)}<div class="flex" style="margin-top:8px"><button class="sm" data-toimg="${encodeURIComponent(seo.thumbnail_prompt||'')}">Thumbnail banao</button></div></div>`;
 }
 document.addEventListener('click',e=>{
-  if(e.target.classList.contains('cp')){navigator.clipboard.writeText(decodeURIComponent(e.target.dataset.c));e.target.textContent='✓';setTimeout(()=>e.target.textContent='Copy',900);}
-  if(e.target.dataset.t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===e.target));['scenes','chars','seo'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==e.target.dataset.t));}
+  const t=e.target;if(!t||!t.dataset) {const g0=t&&t.closest&&t.closest('[data-go]');if(g0)go(g0.dataset.go);return;}
+  if(t.classList.contains('cp')){copyText(decodeURIComponent(t.dataset.c));t.textContent='Copied';setTimeout(()=>t.textContent='Copy',900);}
+  if(t.dataset.t){qa('.tabs button').forEach(b=>b.classList.toggle('on',b===t));['scenes','chars','seo'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t.dataset.t));}
+  if(t.dataset.toimg!==undefined){$('imgPrompt').value=decodeURIComponent(t.dataset.toimg);IMG.preset='none';setChip($('presetChips'),'none');IMG.ar='16:9';setChip($('arChips'),'16:9');syncDims();$('rulesOn').checked=true;go('image');toast('Prompt Image page par. Generate dabayein.');}
+  if(t.dataset.tovid!==undefined){$('vMotion').value=decodeURIComponent(t.dataset.tovid);go('video');toast('Start image chunein, phir Video prompt banao.');}
+  const g=t.closest&&t.closest('[data-go]');if(g&&!g.closest('#nav')){go(g.dataset.go);}
 });
-function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();}
-const slug=()=>(EP?.title||'episode').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
+const slug=()=>((EP&&EP.title)||'episode').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
 $('dlJson').onclick=()=>dl(slug()+'.json',JSON.stringify(EP,null,2));
 $('dlVoice').onclick=()=>{
   const lines=EP.scenes.filter(s=>(s.dialogue_urdu||'').trim());
@@ -247,11 +1439,428 @@ $('dlVoice').onclick=()=>{
 $('dlImg').onclick=()=>dl(slug()+'-image-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.image_prompt}\n`).join('\n'));
 $('dlVid').onclick=()=>dl(slug()+'-video-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.video_prompt}\n`).join('\n'));
 function savedList(){return JSON.parse(localStorage.getItem(LS+'eps')||'[]');}
-function showSaved(){const l=savedList();$('saved').innerHTML=l.length?l.map((e,i)=>`<button class="sec" data-open="${i}">${e.title} (${e.scenes.length})</button>`).join(''):'<small>Abhi koi nahi.</small>';}
+function showSaved(){const l=savedList();$('saved').innerHTML=l.length?l.map((e,i)=>`<button data-open="${i}">${escH(e.title)} (${e.scenes.length})</button>`).join(''):'<small>Abhi koi nahi.</small>';}
 $('save').onclick=()=>{const l=savedList().filter(e=>e.title!==EP.title);l.unshift(EP);localStorage.setItem(LS+'eps',JSON.stringify(l.slice(0,20)));showSaved();$('status').textContent='Mehfooz ho gaya.';};
 $('saved').onclick=e=>{if(e.target.dataset.open){EP=savedList()[+e.target.dataset.open];render();}};
 $('loadEx').onclick=()=>{$('topic').value='Pyaase kutte ko paani pilana: janwaron par reham (frame story: Dada Jan bachon ko kahani sunate hain, Musafir ka chehra wazeh, koi Nabi nahi)';$('ref').value='Bukhari 2363 / Muslim 2244';$('chars').value='Dada Jan — 70 saal, safed daadhi, gol chashma, brown kurta, safed topi, shafeeq muskurahat\nAhmed — 8 saal, chhote kaale baal, neeli qameez, safed shalwar, hans-mukh\nZainab — 6 saal, gulabi hijab, peeli qameez, badi aankhein, mutajassis\nMusafir — 30 saal, halki daadhi, mitti rang ka kurta, pagri, thaka hua magar naram dil\nKutta — patla bhura kutta, pyaas se zubaan bahar';$('dur').value='20';};
 showSaved();
+
+/* ---------- boot ---------- */
+fillCollSelects();fillModelSelect();renderMyPrompts();kbSize();
+(async()=>{await DB.init();LIB=(await DB.all()).sort((a,b)=>(b.created||0)-(a.created||0));refreshLibViews();
+  const recent=LIB.filter(x=>x.kind==='gen').slice(0,8);if(recent.length)$('imgResults').innerHTML=`<div class="group"><div class="ghead"><p class="mut">Pichli creations</p></div><div class="grid">${recent.map(it=>tileHTML(it)).join('')}</div></div>`;
+  loadModels();})();
+go((location.hash||'#home').slice(1));
+window.FAS={buildPrompt,buildUrl,dims,planGeneration,readImgOpts,generate,buildVideoPrompt,kbTransform,sharpenPixels,guessVoice,voiceOf,render,go,applyBlueprint,Q,get LIB(){return LIB;},addItem,setEP:e=>{EP=e;}};
 </script>
+
+<script>
+(()=>{
+'use strict';
+ICONS.nexus='<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5l4 4M17.5 6.5l-4 4M6.5 17.5l4-4M17.5 17.5l-4-4"/>';
+SECS.nexus='Nexus Studio';
+const navNexus=document.createElement('a');navNexus.dataset.sec='nexus';navNexus.dataset.ic='nexus';navNexus.innerHTML='<svg viewBox="0 0 24 24">'+ICONS.nexus+'</svg><span>Nexus Studio</span><b style="margin-left:auto;font:9px JetBrains Mono,monospace;color:var(--acc)">NEW</b>';
+$('nav').insertBefore(navNexus,$('nav').children[2]);
+const homeNew=document.createElement('button');homeNew.className='mode';homeNew.dataset.go='nexus';homeNew.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>Nexus · NEW';
+const homeModes=document.querySelector('#sec-home .modes');if(homeModes)homeModes.prepend(homeNew);
+const cmdTop=document.createElement('button');cmdTop.className='sm';cmdTop.textContent='⌘K';cmdTop.title='Open command bar (Ctrl/Cmd + K)';document.querySelector('#top .sp').after(cmdTop);
+
+const palettes=[['#c6f432','#163b38'],['#38d9c5','#18334a'],['#ffbf47','#4b2622'],['#ff7f66','#302443'],['#8cd8ff','#203459'],['#d7ff7a','#29351c']];
+const NX={scenes:[],sel:0,undo:[],playing:false,playFrom:0,playStart:0,raf:0,imgCache:{},view:'preview',recording:false,recorder:null,recStop:false,hooks:[],saveTimer:0,voiceQueue:false};
+window.NX=NX;
+const topicEl=$('nxTopic');
+const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function totalDur(){return NX.scenes.reduce((a,s)=>a+(+s.duration||5),0);}
+function selected(){return NX.scenes[NX.sel]||NX.scenes[0];}
+function beatText(i,count,topic,lang){
+  const t=topic.replace(/[.?]+$/,'');
+  const roman=[
+    `Kya aapko pata hai ke “${t}” ke peechay ek simple idea chhupa hai? Agle chand second mein isko dekhiye.`,
+    `Isko ratta se nahi, ek asli manzar se samajhte hain. Dhyan se dekhein kaun si cheez badal rahi hai.`,
+    `Pehle base saaf karte hain. “${t}” ko samajhne ke liye sirf ek choti misaal kaafi hai.`,
+    `Ab hum ek qadam aagay barh kar do hisson ko compare karte hain — farq aankhon ke saamne hai.`,
+    `Ruko, aksar log yahin ghalti karte hain. Is dafa sawal ko ultah rakh kar check karein ke kya badla.`,
+    `Chhota quiz: is naye frame mein sab se ahem change kya aaya? Jawab ke liye ek pal rukein.`,
+    `Ab classroom se bahar sochiye: “${t}” ka yeh rule roz ki zindagi mein kahan kaam aata hai?`,
+    `Aaj ka rule teen steps mein: dekhiye, compare kijiye, phir yaqeen kijiye.`,
+    `Aapki baari: “${t}” par ek nayi misaal sochiye aur usey dost ko sunayein.`,
+    `Mushkil topic bhi tab aasaan lagta hai jab uski misaal saaf ho. Apna agla sawal comments mein likhein.`
+  ];
+  const en=[
+    `There is one simple idea hiding inside “${t}”. Give me a few seconds and it will click.`,
+    `Skip memorising for a moment. Watch a real example and notice what changes.`,
+    `Start with the base idea. One small example makes “${t}” much easier to see.`,
+    `Now compare two parts side by side. The difference should be visible, not assumed.`,
+    `Here is the common trap. Reverse the question and check what happens to the answer.`,
+    `Quick check: what is the most important change in this new frame? Pause and decide.`,
+    `Take the idea beyond the classroom: where could “${t}” show up in everyday life?`,
+    `Three steps to remember: observe, compare, then verify.`,
+    `Your turn: invent one fresh example of “${t}” and explain it to someone.`,
+    `A hard topic becomes easier when the example is clear. Leave your next question in the comments.`
+  ];
+  const arr=lang==='english'?en:roman;return arr[i%arr.length];
+}
+function sceneVisual(topic,i,beat){
+  const shots=['an extreme close-up of the key object with a surprising visual detail','an overhead tabletop setup with clean negative space for demonstration','a friendly teacher character gesturing toward a simple physical model','a split-screen comparison showing before and after states','two contrasting 3D props arranged with a clear visual relationship','a classroom demonstration table with question marks represented only as shapes, no text','a real-world Pakistani environment connecting the idea to daily life','three simple symbolic objects arranged as a memorable visual recap','a student character testing an example with a confident gesture','a clean hero composition summarising the whole concept'];
+  return `${topic}. ${shots[i%shots.length]}, bright educational 3D animation style, cohesive character design, Pakistani context, crisp soft studio lighting, uncluttered background, no written words, no logos, safe composition`;
+}
+function motionFor(i){return ['slow push-in with a 4% scale and subtle parallax','gentle lateral drift from left to right with shallow depth layers','locked camera, subject performs one clear action then pauses','smooth rack-focus feel and a gentle pull-back reveal','orbit 15 degrees around the main object with natural movement'][i%5]+', smooth 30fps motion, no flicker';}
+function makeScenes(topic,count,format,lang){
+  const factor=format==='shorts'?3.5:format==='kids'?6:format==='long'?7:5;
+  const labels=['HOOK','SPARK','EXPLAIN','BUILD','TWIST','CHECK','REAL LIFE','RECAP','PRACTICE','PAYOFF'];
+  return Array.from({length:count},(_,i)=>({id:uid(),n:i+1,title:labels[i%labels.length]+' · '+(i===0?'Stop the scroll':i===count-1?'Final takeaway':'Step '+(i+1)),narration:beatText(i,count,topic,lang),visual:sceneVisual(topic,i,beatText(i,count,topic,lang)),motion:motionFor(i),duration:clamp(factor+(i%3===2?1:0),2,20),src:'',locked:false,palette:i%palettes.length}));
+}
+function makeHooks(topic,lang,alt){
+  alt=alt||0;const en=alt%2?[
+    `If “${topic}” still confuses you, this visual will fix it.`,
+    `I tested three explanations. Only this example stayed simple.`,
+    `Watch the frame change — that is the whole answer.`
+  ]:[
+    `You have seen “${topic}” the hard way. Try this once.`,
+    `One slice. One rule. “${topic}” explained in seconds.`,
+    `Do not answer yet. What do you notice in this frame?`
+  ],rm=alt%2?[
+    `Agar “${topic}” abhi bhi uljhan deta hai, yeh manzar dekhiye.`,
+    `Teen tareeqay try kiye — sab se aasan yeh wala nikla.`,
+    `Bas frame ka change dekhiye, poora jawab yahin hai.`
+  ]:[
+    `“${topic}” mushkil nahi, sirf tareeqa pehle wrong tha — dekhein.`,
+    `Sirf ek misaal, ek rule: ${topic} chand second mein khul jaye.`,
+    `Abhi jawab na diyein. Is frame mein sab se pehle kya nazar aya?`
+  ];return lang==='english'?en:rm;
+}
+function nxSave(){clearTimeout(NX.saveTimer);NX.saveTimer=setTimeout(()=>{const data={topic:topicEl.value,site:$('nxSite').value,format:$('nxFormat').value,lang:$('nxLanguage').value,ratio:$('nxRatio').value,scenes:NX.scenes.map(s=>Object.assign({},s,{src:/^https?:/.test(s.src)?s.src:''}))};jSet('nx_project',data);$('nxSaveState').textContent='saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});},450);}
+function nxHistory(){NX.undo.push(JSON.stringify({scenes:NX.scenes,sel:NX.sel}));if(NX.undo.length>30)NX.undo.shift();}
+function nxGeneratePlan(){
+  const topic=clean(topicEl.value);if(!topic){topicEl.focus();toast('Pehle topic likhein.');return;}
+  nxHistory();const n=+$('nxCount').value||6;NX.scenes=makeScenes(topic,n,$('nxFormat').value,$('nxLanguage').value);NX.sel=0;
+  NX.hooks=makeHooks(topic,$('nxLanguage').value);nxRenderAll();nxShowView('preview');nxDrawAt(0);nxSave();
+  $('nxStatus').textContent='Instant storyboard tayyar — koi API call nahi hui.';markNodes([0]);toast(n+' scenes foran tayyar.');
+}
+function markNodes(done){qa('.nx-node').forEach((b,i)=>{b.classList.toggle('done',done.includes(i));});}
+function nxRenderList(){
+  $('nxSceneCount').textContent=NX.scenes.length+' SCENES';
+  $('nxSceneList').innerHTML=NX.scenes.map((s,i)=>`<button class="nx-scene ${i===NX.sel?'on':''}" data-nx-select="${i}"><span class="num">${String(i+1).padStart(2,'0')}</span><span><b>${escH(s.title)}</b><small>${s.src?'<span class="ready">● visual ready</span> · ':''}${escH(s.narration)}</small></span><span class="dur">${s.duration}s${s.locked?' · LOCK':''}</span></button>`).join('');
+  $('nxVariants').innerHTML=(NX.hooks||[]).map((h,i)=>`<button class="nx-hook" data-nx-hook="${i}">${escH(h)}</button>`).join('');
+}
+function nxRenderMetrics(){
+  const t=totalDur(),words=NX.scenes.reduce((a,s)=>a+(s.narration||'').trim().split(/\s+/).filter(Boolean).length,0);
+  $('nxMTime').textContent=(Math.round(t*10)/10)+'s';$('nxMVisual').textContent=NX.scenes.filter(s=>s.src).length;$('nxMWords').textContent=words;
+  $('nxMRate').textContent=t?Math.round(words/(t/60)):0;$('nxTimelineTotal').textContent=t.toFixed(t%1?1:0)+'s';$('nxTime').textContent=nxClock(NX.playFrom)+' / '+nxClock(t);
+  const tot=Math.max(1,t);$('nxTimeline').innerHTML=NX.scenes.map((s,i)=>`<button class="nx-clip ${i===NX.sel?'on':''}" data-nx-clip="${i}" style="flex:${s.duration/tot}" title="${escH(s.title)}">${String(i+1).padStart(2,'0')}</button>`).join('');
+}
+function nxRenderInspector(){const s=selected();if(!s)return;$('nxSelectedLabel').textContent='S'+String(NX.sel+1).padStart(2,'0');$('nxToggleLock').textContent=s.locked?'Unlock scene':'Lock scene';$('nxScTitle').value=s.title;$('nxScNarration').value=s.narration;$('nxScVisual').value=s.visual;$('nxScMotion').value=s.motion;$('nxScDuration').value=s.duration;$('nxDurValue').textContent=s.duration;}
+function nxRenderAll(){nxRenderList();nxRenderMetrics();nxRenderInspector();}
+function nxClock(sec){sec=Math.max(0,Math.floor(sec||0));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+function nxSelect(i,fromUser=true){NX.sel=clamp(+i||0,0,Math.max(0,NX.scenes.length-1));NX.playFrom=NX.scenes.slice(0,NX.sel).reduce((a,s)=>a+(+s.duration||0),0);nxRenderList();nxRenderMetrics();nxRenderInspector();nxDrawAt(NX.playFrom);if(fromUser&&NX.view!=='preview')nxShowView('preview');}
+function fullScript(){return NX.scenes.map(s=>`SCENE ${String(s.n).padStart(2,'0')} · ${s.title} (${s.duration}s)\nNARRATION: ${s.narration}\nVISUAL: ${s.visual}\nMOTION: ${s.motion}`).join('\n\n');}
+function seoPack(site){
+  const topic=clean(topicEl.value),short=topic.length>58?topic.slice(0,55)+'...':topic;
+  const tags=['study', 'education', 'learning', 'Roman Urdu', 'students', topic.split(' ').slice(0,3).join(' '), 'Pakistan', 'home study'];
+  return {site,title:short+' | '+site,titles:[short+' | Easy Explainer',topic+' — Sirf '+totalDur().toFixed(0)+' Seconds Mein',topic+' ki asaan samajh | '+site],description:`${topic} ko simple misaalon aur clear visuals ke saath samjhein. Yeh lesson ${site} ke students ke liye banaya gaya hai.\n\nIs lesson mein: ${NX.scenes.slice(0,3).map(s=>s.title.split('·').pop().trim()).join(', ')}.\n\n#Study #Learning #Students`,tags,hashtags:['#Study','#Learning','#Students'],chapters:NX.scenes.map(s=>{const start=NX.scenes.slice(0,NX.scenes.indexOf(s)).reduce((a,x)=>a+(+x.duration),0);return nxClock(start)+' '+s.title;}).join('\n'),pinned:'Aapko is topic ka sab se mushkil point kaunsa lagta hai? Comment mein likhein — agli video wahin se shuru hogi.'};
+}
+function seoText(){const p=seoPack($('nxSite').value);return `TITLE OPTIONS\n${p.titles.map((t,i)=>(i+1)+'. '+t).join('\n')}\n\nDESCRIPTION\n${p.description}\n\nTAGS\n${p.tags.join(', ')}\n\nCHAPTERS\n${p.chapters}\n\nPINNED COMMENT\n${p.pinned}`;}
+function nxShowView(v){
+  NX.view=v;qa('[data-nx-view]').forEach(b=>b.classList.toggle('on',b.dataset.nxView===v));
+  $('nxCanvasWrap').style.display=v==='preview'?'flex':'none';
+  const out=$('nxOutput');out.parentElement.style.maxHeight=v==='preview'?'235px':'390px';out.style.maxHeight=v==='preview'?'180px':'340px';
+  if(v==='script'){$('nxOutputTitle').textContent='Full production script';out.textContent=fullScript();}
+  else if(v==='seo'){$('nxOutputTitle').textContent='SEO · description · chapters';out.textContent=seoText();}
+  else{$('nxOutputTitle').textContent='Selected scene · motion DNA';const s=selected();out.textContent=s?`${s.title}\n\n${s.narration}\n\nVISUAL: ${s.visual}\nMOTION: ${s.motion}`:'';nxDrawAt(NX.playFrom);}
+}
+function sizeCanvas(){const ar=$('nxRatio').value,c=$('nxCanvas'),dims=ar==='9:16'?[540,960]:ar==='1:1'?[720,720]:[960,540];if(c.width!==dims[0]){c.width=dims[0];c.height=dims[1];}}
+function nxGetImage(src){if(!src)return null;if(NX.imgCache[src])return NX.imgCache[src];const p=loadImg(src).then(im=>{im._loaded=true;return im;}).catch(()=>null);NX.imgCache[src]=p;return p;}
+function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function wrapCanvas(ctx,text,maxWidth){const words=String(text||'').split(/\s+/),lines=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=w;}else line=test;}if(line)lines.push(line);return lines;}
+function nxDrawAt(time){
+  sizeCanvas();const c=$('nxCanvas'),ctx=c.getContext('2d'),t=Math.max(0,time||0),total=totalDur()||1;let cursor=0,idx=NX.sel,local=0;
+  for(let i=0;i<NX.scenes.length;i++){const d=+NX.scenes[i].duration||5;if(t<cursor+d){idx=i;local=t-cursor;break;}cursor+=d;if(i===NX.scenes.length-1){idx=i;local=d;}}
+  const s=NX.scenes[idx];if(!s)return;const pal=palettes[s.palette%palettes.length],w=c.width,h=c.height,p=clamp(local/(+s.duration||5),0,1);
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,pal[1]);g.addColorStop(1,'#080d10');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.globalAlpha=.15;ctx.fillStyle=pal[0];for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(w*(.2+i*.14),h*(.2+.12*Math.sin(i+p*2)),w*(.07+i*.006),0,Math.PI*2);ctx.fill();}ctx.restore();
+  const imPromise=NX.imgCache[s.src];const im=imPromise&&imPromise._loaded?imPromise:(s.src?NX.imgCache[s.src]:null);
+  if(s.src){if(!NX.imgCache[s.src])NX.imgCache[s.src]=loadImg(s.src).then(img=>{img._loaded=true;NX.imgCache[s.src]=img;return img;}).catch(()=>null);const live=NX.imgCache[s.src];if(live&&live._loaded){const zoom=1.05+p*.1,k=Math.max(w/live.width,h/live.height)*zoom,dw=live.width*k,dh=live.height*k;ctx.globalAlpha=.76;ctx.drawImage(live,(w-dw)/2+(p-.5)*w*.035,(h-dh)/2,dw,dh);ctx.globalAlpha=1;const shade=ctx.createLinearGradient(0,h*.2,0,h);shade.addColorStop(0,'rgba(5,8,10,.12)');shade.addColorStop(1,'rgba(5,8,10,.9)');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);}}
+  ctx.fillStyle=pal[0];ctx.globalAlpha=.13;ctx.font=`700 ${Math.round(w*.23)}px DM Sans, sans-serif`;ctx.fillText(String(idx+1).padStart(2,'0'),w*.04,h*.27);ctx.globalAlpha=1;
+  const pad=w*.06;ctx.fillStyle=pal[0];ctx.fillRect(pad,pad,w*.045,3);ctx.font=`600 ${Math.round(w*.016)}px JetBrains Mono, monospace`;ctx.fillStyle='#eef4eb';ctx.fillText($('nxSite').value.toUpperCase().slice(0,30)+'  /  '+s.title.split('·')[0].trim(),pad,pad+Math.round(w*.035));
+  if($('nxCaptions').checked){ctx.font=`700 ${Math.round(w*.038)}px DM Sans, sans-serif`;const lines=wrapCanvas(ctx,s.narration,w-pad*2).slice(-4),lh=w*.052,boxH=lines.length*lh+pad*.75;ctx.fillStyle='rgba(7,10,12,.78)';rounded(ctx,pad*.55,h-pad*.65-boxH,w-pad*1.1,boxH,12);ctx.fill();ctx.fillStyle='#f4f6ef';lines.forEach((line,i)=>ctx.fillText(line,pad,h-pad*.55-boxH+(i+1)*lh-pad*.12));}
+  ctx.fillStyle=pal[0];ctx.fillRect(0,h-5,w*p,5);
+  $('nxTime').textContent=nxClock(t)+' / '+nxClock(totalDur());
+}
+function nxStopPlay(){NX.playing=false;cancelAnimationFrame(NX.raf);$('nxPlay').textContent='▶ Play';}
+function nxPlayToggle(){
+  if(NX.playing){nxStopPlay();return;}if(!NX.scenes.length)return;
+  nxShowView('preview');NX.playing=true;$('nxPlay').textContent='❚❚ Pause';NX.playStart=performance.now();const startFrom=NX.playFrom>=totalDur()-.1?0:NX.playFrom,NXStart=startFrom;
+  NX.playFrom=NXStart;const step=now=>{if(!NX.playing)return;const t=NXStart+(now-NX.playStart)/1000;if(t>=totalDur()){NX.playFrom=totalDur();nxStopPlay();nxDrawAt(0);NX.playFrom=0;return;}NX.playFrom=t;nxDrawAt(t);NX.raf=requestAnimationFrame(step);};NX.raf=requestAnimationFrame(step);
+}
+function srtTime(sec){const ms=Math.round(sec*1000),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),r=ms%1000;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(r).padStart(3,'0')}`;}
+function nxSrt(){let t=0;return NX.scenes.map((s,i)=>{const a=t;t+=(+s.duration||5);return `${i+1}\n${srtTime(a)} --> ${srtTime(t)}\n${s.narration}\n`;}).join('\n');}
+function videoPrompt(s){return `Animate the start image. ${s.motion}. Scene action: ${s.visual}. Preserve exact character identity, clothes and color palette. Duration ${s.duration} seconds, ${$('nxRatio').value}. Smooth natural motion, stable face and hands, no flicker, no morphing. Audio: clear Pakistani Urdu voice saying “${s.narration}”, soft natural ambience, no music with lyrics.`;}
+function nxCopyPrompts(){copyText(NX.scenes.map((s,i)=>`#${String(i+1).padStart(3,'0')} ${s.title}\n${videoPrompt(s)}`).join('\n\n'));toast('Saare video prompts copy ho gaye.');}
+function speakScenes(list){
+  if(!('speechSynthesis' in window)){toast('Is browser mein speechSynthesis nahi hai.');return;}
+  speechSynthesis.cancel();const voices=speechSynthesis.getVoices();let idx=0;NX.voiceQueue=true;
+  const next=()=>{if(!NX.voiceQueue||idx>=list.length){NX.voiceQueue=false;$('nxStatus').textContent='Voice preview mukammal.';return;}const s=list[idx++],u=new SpeechSynthesisUtterance(s.narration),v=voices.find(v=>/^ur/i.test(v.lang))||voices.find(v=>/^hi/i.test(v.lang));if(v)u.voice=v;u.lang=v?v.lang:($('nxLanguage').value==='english'?'en-US':'ur-PK');u.rate=$('nxLanguage').value==='english'?1.02:.94;u.onend=next;u.onerror=()=>{NX.voiceQueue=false;$('nxStatus').textContent='Browser ne voice preview rok diya.';};$('nxStatus').textContent='Voice scene '+s.n+' bole raha hai...';speechSynthesis.speak(u);};next();
+  $('nxVisualNode').classList.remove('active');
+}
+function nxGenVisuals(one){
+  const list=(one?[selected()]:NX.scenes).filter(s=>s&&!s.locked&&(one||!s.src));if(!list.length){$('nxStatus').textContent=one?'Scene locked hai — pehle lock change karein.':'Tamam unlocked scenes mein visual maujood hain.';return;}
+  nxGenVisuals.pending=(nxGenVisuals.pending||0)+list.length;$('nxCancelVisual').disabled=false;let done=0;
+  const w=$('nxRatio').value==='9:16'?512:$('nxRatio').value==='1:1'?640:768,h=$('nxRatio').value==='9:16'?896:$('nxRatio').value==='1:1'?640:432,model=$('imgModel').value||FREE_MODELS[0],key=polKey();
+  list.forEach(s=>{const full=buildPrompt({prompt:s.visual,preset:'kids',contrast:'medium',rules:true}),url=buildUrl(full,w,h,randSeed(),model,key);Q.add({nxVisual:true,url,key,
+    onState:msg=>$('nxStatus').textContent=`Visual ${done}/${list.length} · ${msg}`,
+    onError:msg=>{done++;$('nxStatus').textContent='Visual error: '+msg;},
+    onDone:src=>{done++;s.src=src;addItem({prompt:topicEl.value+' — '+s.title,full,model,preset:'kids',ar:$('nxRatio').value,w,h,src,kind:'gen'});NX.imgCache={};nxRenderList();nxRenderMetrics();nxDrawAt(NX.playFrom);nxSave();$('nxStatus').textContent=`Visuals ready: ${done}/${list.length}.`;if(done===list.length){$('nxCancelVisual').disabled=true;markNodes([0,1]);}}
+  });});
+  $('nxStatus').textContent=polKey()?list.length+' visuals key engine par queue mein.':list.length+' visuals free queue mein — free limit ki wajah se line se banenge.';
+}
+function nxRecord(){
+  if(NX.recording){NX.recStop=true;return;}
+  const c=$('nxCanvas');if(!c.captureStream||!window.MediaRecorder){toast('Is browser mein WebM recording support nahi.');return;}
+  nxStopPlay();NX.recStop=false;NX.recording=true;const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(c.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:6000000}:undefined);NX.recorder=rec;const parts=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
+  rec.onstop=()=>{NX.recording=false;NX.recorder=null;const b=new Blob(parts,{type:'video/webm'}),u=URL.createObjectURL(b);$('nxWebmLink').href=u;$('nxWebmLink').classList.remove('hide');$('nxVideo').src=u;$('nxVideo').classList.remove('hide');$('nxRecord').textContent='● Record WebM';$('nxRecordStatus').textContent='WebM tayyar · '+Math.round(b.size/1024)+' KB · download ya preview karein.';$('nxRecord').disabled=false;};
+  $('nxRecord').textContent='■ Stop & save';$('nxRecordStatus').textContent='Real-time render chal raha hai...';rec.start(200);const start=performance.now(),total=totalDur()*1000;
+  const frame=now=>{if(!NX.recording)return;const t=now-start;if(t>=total||NX.recStop){NX.recStop=true;rec.stop();nxDrawAt(0);return;}nxDrawAt(t/1000);requestAnimationFrame(frame);};requestAnimationFrame(frame);
+}
+function embedCode(){const raw=$('nxVideoUrl').value.trim(),title=clean(topicEl.value).replace(/"/g,'');if(!raw)return '<!-- Pehle video upload kar ke upar link paste karein -->';const yt=raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);return yt?`<iframe src="https://www.youtube.com/embed/${yt[1]}" title="${title}" loading="lazy" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe>`:`<video controls playsinline preload="metadata" src="${escH(raw)}" style="width:100%;border-radius:12px;background:#000"></video>`;}
+function siteExport(site){
+  const p=seoPack(site),raw=$('nxVideoUrl').value.trim(),embed=raw?embedCode():'<div style="padding:40px 20px;background:#151b1e;border-radius:12px;text-align:center;color:#b7c4c2">Video link paste karne ke baad yahan video aa jayega.<br>Filhaal neeche poora lesson text available hai.</div>';
+  const html=`<!doctype html><html lang="ur"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escH(p.title)}</title><meta name="description" content="${escH(p.description.slice(0,155))}"><style>body{margin:0;background:#0c1012;color:#eef2eb;font-family:system-ui,sans-serif;line-height:1.7}main{max-width:900px;margin:auto;padding:32px 18px}.tag{color:#c6f432;font:12px monospace}h1{font-size:clamp(28px,5vw,48px);line-height:1.15}article{background:#131a1d;border:1px solid #263237;border-radius:14px;padding:20px;margin-top:22px}.scene{border-top:1px solid #2a373b;padding:16px 0}.scene b{color:#c6f432}</style></head><body><main><div class="tag">${escH(site.toUpperCase())} · HOME STUDY LESSON</div><h1>${escH(p.titles[0])}</h1>${embed}<article><h2>Lesson script</h2>${NX.scenes.map(s=>`<div class="scene"><b>Scene ${s.n} · ${escH(s.title)}</b><p>${escH(s.narration)}</p></div>`).join('')}<h2>Description</h2><p>${escH(p.description).replace(/\n/g,'<br>')}</p></article></main></body></html>`;
+  dl(clean(topicEl.value).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30)+'-'+site.toLowerCase().replace(/\s+/g,'-')+'.html',html);toast(site+' ka lesson HTML download ho gaya.');
+}
+async function nxBrainPolish(){
+  if(!brainReady()){toast('Pehle Settings mein Gemini key daalein (ya FCC chunein).');go('settings');return;}
+  $('nxAiPolish').disabled=true;$('nxStatus').textContent='Gemini Brain narration aur prompts polish kar raha hai...';
+  try{const current=NX.scenes.map((s,i)=>({n:i+1,title:s.title,narration:s.narration,visual:s.visual,motion:s.motion,duration:s.duration}));
+    const j=await gemini(`Improve this educational video storyboard. Topic: ${topicEl.value}. Destination: ${$('nxSite').value}. Format: ${$('nxFormat').value}. Narration language: ${$('nxLanguage').value==='english'?'simple English':'natural Roman Urdu'}. Keep ${current.length} scenes and same order. Make narration concrete, non-repetitive and suitable for students. Keep visual prompts detailed in English with no written text. Return ONLY JSON {"scenes":[{"title":"","narration":"","visual":"","motion":"","duration":5}]}. Current scenes: ${JSON.stringify(current)}`);
+    if(!j||!Array.isArray(j.scenes)||!j.scenes.length)throw new Error('Brain se scenes nahi mile.');nxHistory();
+    NX.scenes=j.scenes.slice(0,12).map((s,i)=>Object.assign({},NX.scenes[i]||{src:'',palette:i%6,locked:false},s,{n:i+1,duration:clamp(+s.duration||5,2,20),src:(NX.scenes[i]||{}).src||''}));NX.sel=0;nxRenderAll();nxDrawAt(0);nxShowView('preview');nxSave();$('nxStatus').textContent='Gemini polish apply ho gaya.';toast('Brain polish mukammal.');
+  }catch(e){$('nxStatus').textContent='Brain error: '+e.message;toast('Polish nahi hua: '+e.message);}$('nxAiPolish').disabled=false;
+}
+/* Inspector binding */
+const fieldMap={nxScTitle:'title',nxScNarration:'narration',nxScVisual:'visual',nxScMotion:'motion'};
+Object.keys(fieldMap).forEach(id=>$(id).addEventListener('input',()=>{const s=selected();if(!s)return;s[fieldMap[id]]=$(id).value;nxSave();if(NX.view!=='preview')nxShowView(NX.view);else nxDrawAt(NX.playFrom);}));
+Object.values(fieldMap).forEach(()=>{});
+Object.keys(fieldMap).forEach(id=>$(id).addEventListener('change',()=>{nxRenderList();nxRenderMetrics();nxSave();}));
+$('nxScDuration').addEventListener('input',()=>{const s=selected();if(!s)return;s.duration=+$('nxScDuration').value;$('nxDurValue').textContent=s.duration;nxRenderMetrics();nxSave();});
+$('nxScDuration').addEventListener('change',nxRenderList);
+$('nxPlanBtn').onclick=nxGeneratePlan;$('nxSurprise').onclick=()=>{const ideas=['Brahmand mein suraj se sab se qareeb planet Mercury ki khaas baat','Fractions: 1/2 aur 1/4 mein farq bina formula samjhein','Photosynthesis ko patti ki kitchen jaisa samjhein','Time zones: jab Pakistan mein din ho to London mein kya?','Bachon ke liye sabr aur zidd mein kya farq hai'];topicEl.value=ideas[Math.floor(Math.random()*ideas.length)];nxGeneratePlan();};
+qa('[data-nx-topic]').forEach(b=>b.onclick=()=>{topicEl.value=b.dataset.nxTopic;nxGeneratePlan();});
+qa('[data-nx-run]').forEach(b=>b.onclick=()=>{const a=b.dataset.nxRun;if(a==='script')nxGeneratePlan();if(a==='visual')nxGenVisuals(false);if(a==='voice'){speakScenes(NX.scenes);markNodes([0,1,2]);}if(a==='motion')nxPlayToggle();if(a==='package'){dl('nexus-project-package.json',JSON.stringify({project:{topic:topicEl.value,site:$('nxSite').value,format:$('nxFormat').value},scenes:NX.scenes,seo:seoPack($('nxSite').value)},null,2));nxShowView('seo');markNodes([0,1,2,3,4]);toast('Multi-site project package download ho gaya.');}b.classList.add('active');setTimeout(()=>b.classList.remove('active'),900);});
+$('nxSceneList').onclick=e=>{const b=e.target.closest('[data-nx-select]');if(b)nxSelect(b.dataset.nxSelect);};
+$('nxTimeline').onclick=e=>{const b=e.target.closest('[data-nx-clip]');if(b)nxSelect(b.dataset.nxClip);};
+$('nxVariants').onclick=e=>{const b=e.target.closest('[data-nx-hook]');if(!b)return;const s=selected();s.narration=NX.hooks[+b.dataset.nxHook];s.title='HOOK · new variation';nxRenderAll();nxDrawAt(0);nxSave();toast('Hook apply ho gaya.');};
+NX.hookAlt=0;$('nxHooks').onclick=()=>{NX.hookAlt++;NX.hooks=makeHooks(clean(topicEl.value),$('nxLanguage').value,NX.hookAlt);nxRenderList();toast('3 naye hook angles ready.');};
+$('nxAddScene').onclick=()=>{nxHistory();const s=Object.assign({},makeScenes(topicEl.value,1,'study',$('nxLanguage').value)[0],{n:NX.scenes.length+1,title:'NEW BEAT · custom'});NX.scenes.splice(NX.sel+1,0,s);NX.scenes.forEach((x,i)=>x.n=i+1);NX.sel++;nxRenderAll();nxSave();};
+$('nxUndo').onclick=()=>{const h=NX.undo.pop();if(!h){toast('Undo stack khaali hai.');return;}const d=JSON.parse(h);NX.scenes=d.scenes;NX.sel=d.sel;nxRenderAll();nxDrawAt(0);nxSave();toast('Undo ho gaya.');};
+$('nxReverse').onclick=()=>{nxHistory();NX.scenes.reverse();NX.scenes.forEach((s,i)=>s.n=i+1);NX.sel=0;nxRenderAll();nxDrawAt(0);nxSave();toast('Timeline ulta — ending ab hook hai. Undo available hai.');};
+$('nxPrev').onclick=()=>nxSelect(NX.sel-1);$('nxNext').onclick=()=>nxSelect(NX.sel+1);$('nxPlay').onclick=nxPlayToggle;
+$('nxDuplicate').onclick=()=>{nxHistory();const copy=JSON.parse(JSON.stringify(selected()));copy.id=uid();NX.scenes.splice(NX.sel+1,0,copy);NX.scenes.forEach((s,i)=>s.n=i+1);NX.sel++;nxRenderAll();nxSave();toast('Scene duplicate ho gaya.');};
+$('nxMoveUp').onclick=()=>{if(NX.sel===0){toast('Yeh scene pehle se sab se upar hai.');return;}nxHistory();const a=NX.scenes;[a[NX.sel-1],a[NX.sel]]=[a[NX.sel],a[NX.sel-1]];NX.sel--;a.forEach((s,i)=>s.n=i+1);nxRenderAll();nxSave();};
+$('nxDelete').onclick=()=>{if(NX.scenes.length<=1){toast('Kam az kam ek scene rakhna zaroori hai.');return;}nxHistory();NX.scenes.splice(NX.sel,1);NX.scenes.forEach((s,i)=>s.n=i+1);NX.sel=clamp(NX.sel,0,NX.scenes.length-1);nxRenderAll();nxDrawAt(0);nxSave();};
+$('nxToggleLock').onclick=()=>{const s=selected();s.locked=!s.locked;$('nxToggleLock').textContent=s.locked?'Unlock scene':'Lock scene';$('nxStatus').textContent=s.locked?'Scene locked — batch visual queue isko skip karega.':'Scene unlocked.';nxRenderList();nxSave();};
+$('nxSpeakOne').onclick=()=>speakScenes([selected()]);$('nxStopVoice').onclick=()=>{NX.voiceQueue=false;if('speechSynthesis' in window)speechSynthesis.cancel();$('nxStatus').textContent='Voice preview band.';};
+$('nxGenOne').onclick=()=>nxGenVisuals(true);$('nxGenAll').onclick=()=>nxGenVisuals(false);$('nxCancelVisual').onclick=()=>{Q.cancel(j=>j.nxVisual);$('nxCancelVisual').disabled=true;$('nxStatus').textContent='Visual queue cancel. Jo render complete ho chuka woh save rahega.';};
+$('nxEnhPrompt').onclick=()=>{const s=selected();s.visual=s.visual.replace(/,?\s*(cinematic, )?no written words, no logos, 16:9 safe composition/i,'')+`, ${$('nxRatio').value} framing, layered foreground and background depth, controlled color contrast, crisp silhouette, filmic soft key light, expressive pose, clean areas for subtitles, no typography, no watermark`;s.motion=motionFor(NX.sel).replace('smooth 30fps','director-level camera choreography, smooth 30fps');nxRenderInspector();nxRenderList();nxSave();toast('Turbo prompt locally upgrade ho gaya.');};
+$('nxViewTabs').onclick=e=>{const b=e.target.closest('[data-nx-view]');if(b)nxShowView(b.dataset.nxView);};
+$('nxCopyOutput').onclick=()=>{copyText($('nxOutput').textContent);toast('Output copy ho gaya.');};
+$('nxRatio').onchange=()=>{sizeCanvas();nxDrawAt(NX.playFrom);nxSave();};
+$('nxCaptions').onchange=()=>nxDrawAt(NX.playFrom);$('nxRecord').onclick=nxRecord;
+$('nxCopyPrompts').onclick=nxCopyPrompts;$('nxDlSrt').onclick=()=>{dl('nexus-captions.srt',nxSrt());toast('SRT download ho gaya.');};
+$('nxDlVoice').onclick=()=>{dl('nexus-voice-script.txt',NX.scenes.map((s,i)=>`#${String(i+1).padStart(3,'0')} (${s.duration}s)\n${s.narration}`).join('\n\n'));toast('Voice script download ho gaya.');};
+$('nxDlJson').onclick=()=>dl('nexus-project.json',JSON.stringify({topic:topicEl.value,site:$('nxSite').value,format:$('nxFormat').value,ratio:$('nxRatio').value,scenes:NX.scenes.map(s=>Object.assign({},s,{src:''}))},null,2));
+$('nxDlSeo').onclick=()=>{dl('nexus-seo-pack.txt',seoText());toast('SEO pack download ho gaya.');};$('nxAiPolish').onclick=nxBrainPolish;
+qa('[data-nx-site-export]').forEach(b=>b.onclick=()=>siteExport(b.dataset.nxSiteExport));
+$('nxCopyEmbed').onclick=()=>{copyText(embedCode());toast('Embed code copy ho gaya.');};
+$('nxSite').onchange=()=>{nxDrawAt(NX.playFrom);nxSave();};$('nxFormat').onchange=nxSave;$('nxLanguage').onchange=nxSave;
+$('nxFocus').onclick=()=>{document.body.classList.toggle('nx-focus');$('nxFocus').textContent=document.body.classList.contains('nx-focus')?'Exit focus':'Focus mode';setTimeout(()=>nxDrawAt(NX.playFrom),50);};
+
+/* Command bar */
+const commands=[
+  {label:'Nexus Studio kholo',group:'Navigate',run:()=>go('nexus')},
+  {label:'Instant storyboard banao (topic se)',group:'Nexus',run:()=>{go('nexus');nxGeneratePlan();}},
+  {label:'Gemini Brain se current script polish karo',group:'AI · key required',run:()=>{go('nexus');nxBrainPolish();}},
+  {label:'SRT captions download karo',group:'Export',run:()=>{dl('nexus-captions.srt',nxSrt());}},
+  {label:'SEO + YouTube pack download karo',group:'Export',run:()=>{dl('nexus-seo-pack.txt',seoText());}},
+  {label:'Tamam missing scene visuals generate karo',group:'Visual engine',run:()=>{go('nexus');nxGenVisuals(false);}},
+  {label:'Voice script export karo',group:'Voice lab',run:()=>{dl('nexus-voice-script.txt',NX.scenes.map(s=>s.narration).join('\n\n'));}}
+];
+Object.entries(SECS).filter(([k])=>k!=='nexus').forEach(([k,v])=>commands.push({label:v,group:'Open page',run:()=>go(k)}));
+function nxRenderCommands(q){q=(q||'').toLowerCase().trim();const list=commands.filter(c=>(c.label+' '+c.group).toLowerCase().includes(q));$('nxCommandList').innerHTML=list.length?list.map((c,i)=>`<button class="nx-cmd" data-nx-cmd="${commands.indexOf(c)}"><span>${escH(c.label)}</span><small>${escH(c.group)}</small></button>`).join(''):'<div style="padding:20px;color:var(--mut)">Koi command nahi mila.</div>';}
+function nxOpenCmd(){ $('nxCommandModal').classList.remove('hide');$('nxCommandInput').value='';nxRenderCommands('');setTimeout(()=>$('nxCommandInput').focus(),20);}
+function nxCloseCmd(){$('nxCommandModal').classList.add('hide');}
+$('nxOpenCommand').onclick=nxOpenCmd;cmdTop.onclick=nxOpenCmd;$('nxCommandClose').onclick=nxCloseCmd;$('nxCommandInput').oninput=e=>nxRenderCommands(e.target.value);
+$('nxCommandList').onclick=e=>{const b=e.target.closest('[data-nx-cmd]');if(!b)return;nxCloseCmd();commands[+b.dataset.nxCmd].run();};
+$('nxCommandModal').addEventListener('click',e=>{if(e.target===$('nxCommandModal'))nxCloseCmd();});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('nxCommandModal').classList.contains('hide')?nxOpenCmd():nxCloseCmd();}if(e.key==='Escape'){nxCloseCmd();if(document.body.classList.contains('nx-focus')){$('nxFocus').click();}}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&CUR==='nexus'){e.preventDefault();nxGeneratePlan();}});
+$('nxCommandInput').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=document.querySelector('#nxCommandList .nx-cmd');if(b)b.click();}});
+$('picker').addEventListener('click',e=>{if(e.target===$('picker'))$('picker').classList.add('hide');});
+$('collModal').addEventListener('click',e=>{if(e.target===$('collModal'))$('collModal').classList.add('hide');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('picker').classList.add('hide');$('collModal').classList.add('hide');}});
+
+ON_ENTER.nexus=()=>{sizeCanvas();nxDrawAt(NX.playFrom);};
+const saved=jGet('nx_project',null);
+if(saved&&Array.isArray(saved.scenes)&&saved.scenes.length){topicEl.value=saved.topic||topicEl.value;$('nxSite').value=saved.site||$('nxSite').value;$('nxFormat').value=saved.format||'study';$('nxLanguage').value=saved.lang||'roman';$('nxRatio').value=saved.ratio||'16:9';NX.scenes=saved.scenes;NX.hooks=makeHooks(saved.topic||topicEl.value,$('nxLanguage').value);}
+else NX.scenes=makeScenes(topicEl.value,6,'study','roman');
+NX.hooks=makeHooks(topicEl.value,$('nxLanguage').value);nxRenderAll();sizeCanvas();nxDrawAt(0);nxShowView('preview');
+go('nexus');window.FAS.nexus={plan:nxGeneratePlan,srt:nxSrt,get scenes(){return NX.scenes;}};
+})();
+</script>
+
+<script>
+/* ===== AI Brain: poore dashboard ka control (Kimi / Gemini / FCC) ===== */
+(()=>{
+'use strict';
+ICONS.brain='<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V3z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V3z"/>';
+SECS.brain='AI Brain';
+const nav=document.createElement('a');nav.dataset.sec='brain';nav.dataset.ic='brain';
+nav.innerHTML='<svg viewBox="0 0 24 24">'+ICONS.brain+'</svg><span>AI Brain</span><b style="margin-left:auto;font:9px JetBrains Mono,monospace;color:var(--acc)">KIMI</b>';
+$('nav').insertBefore(nav,$('nav').children[1]);
+const sec=document.createElement('section');sec.className='sec';sec.id='sec-brain';
+sec.innerHTML=`<div class="card">
+  <h2>🧠 AI Brain · poora dashboard control</h2>
+  <small>Urdu, Roman Urdu ya English mein hukam dein. Brain khud page kholega, fields bharega, buttons dabayega, episode banayega, scenes badlega, save aur download karega.<br>
+  Misaal: "sach bolne par 3 minute ki kids episode banao, Ahmed aur Ammi ke saath, phir save karo aur video prompts download karo" · "Image page par barish mein masjid ki 16:9 tasveer banao" · "Nexus mein 'paani bachao' ka storyboard banao" · "scene 4 ka dialogue chhota karo".</small>
+  <div id="aiBrainInfo" style="margin-top:8px"></div>
+  <div id="aiLog" style="max-height:420px;overflow:auto;margin-top:10px"></div>
+  <textarea id="aiIn" placeholder="Brain ko hukam likhein... (Ctrl+Enter se bhejein)"></textarea>
+  <div class="genbar"><button class="pri" id="aiGo">Bhejo</button><button id="aiStop">Roko</button><button id="aiClear">Baat saaf karo</button>
+  <label style="display:inline-flex;gap:6px;align-items:center;width:auto;margin:0"><input type="checkbox" id="aiAuto" checked style="width:auto"> Actions khud chalao</label></div>
+</div>`;
+document.querySelector('#main').insertBefore(sec,$('sec-home'));
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=t=>String(t==null?'':t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function log(who,text){const d=document.createElement('div');d.className='card';d.style.margin='8px 0';d.style.padding='10px';
+  const col=who==='Aap'?'var(--warn)':who==='Dashboard'?'var(--mut)':'#c9b6ff';
+  d.innerHTML=`<b style="color:${col}">${who}:</b> <span style="white-space:pre-wrap">${esc(text)}</span>`;$('aiLog').appendChild(d);$('aiLog').scrollTop=1e9;}
+function info(){const b=$('brain').value;const ok=b==='kimi'?!!$('kimiKey').value.trim():b==='gemini'?!!$('key').value.trim():true;
+  $('aiBrainInfo').innerHTML=`<small>Brain: <b>${b==='kimi'?'Kimi ('+$('kimiModel').value+')':b==='fcc'?'free-claude-code':'Gemini ('+$('model').value+')'}</b> · ${ok?'tayyar':'<span style="color:var(--warn)">key nahi — <a href="#settings">Settings</a> mein daalein</span>'}</small>`;}
+ON_ENTER.brain=info;
+
+/* ---- dashboard ka naqsha brain ke liye ---- */
+let AUTO=0;
+function labelOf(el){
+  const l=el.id&&document.querySelector(`label[for="${el.id}"]`); if(l) return l.textContent.trim();
+  const p=el.closest('div,label'); const lb=p&&(p.tagName==='LABEL'?p:p.querySelector('label'));
+  return ((lb&&lb.textContent)||el.placeholder||el.title||'').trim().slice(0,80);
+}
+function controls(secId){
+  const root=$('sec-'+secId); if(!root) return [];
+  const out=[];
+  qa('input,select,textarea,button',root).forEach(el=>{
+    if(out.length>=140) return;
+    if(el.type==='password'||el.type==='file'||el.type==='hidden') return;
+    if(el.closest('.hide')&&el.tagName!=='BUTTON') return;
+    if(!el.id){ el.id='ai_'+secId+'_'+(++AUTO); }
+    if(el.tagName==='BUTTON'){ const t=(el.textContent||el.title||'').trim().replace(/\s+/g,' ').slice(0,50); if(!t) return; out.push({id:el.id,type:'button',text:t,disabled:el.disabled||undefined}); return; }
+    const c={id:el.id,type:el.tagName==='SELECT'?'select':el.type||el.tagName.toLowerCase(),label:labelOf(el)};
+    if(el.type==='checkbox'||el.type==='radio') c.checked=el.checked; else c.value=String(el.value||'').slice(0,300);
+    if(el.tagName==='SELECT') c.options=qa('option',el).slice(0,40).map(o=>o.value);
+    if(el.type==='range'||el.type==='number'){c.min=el.min;c.max=el.max;}
+    out.push(c);
+  });
+  return out;
+}
+function state(){
+  const st={current_page:CUR,pages:SECS,controls_on_current_page:controls(CUR),
+    brain:$('brain').value,keys_set:{gemini:!!$('key').value.trim(),kimi:!!$('kimiKey').value.trim()},
+    library_images:(typeof LIB!=='undefined'?LIB.length:0)};
+  try{ st.saved_episodes=savedList().map((e,i)=>({index:i,title:e.title,scenes:e.scenes.length})); }catch(e){}
+  try{ st.voices=voiceMap(); st.voice_options=VOICES; st.pitch_options=PITCH; st.speed_options=SPEED; }catch(e){}
+  try{ if(EP){ const full=JSON.stringify(EP); st.kids_episode=full.length<50000?EP:{title:EP.title,characters:EP.characters,seo:EP.seo,scenes:EP.scenes.map(s=>({n:s.n,location:s.location,action:s.action,speaker:s.speaker,dialogue_roman:s.dialogue_roman}))}; } }catch(e){}
+  try{ if(window.NX&&NX.scenes&&NX.scenes.length) st.nexus_scenes=NX.scenes.map((s,i)=>({n:i+1,title:s.title,narration:String(s.narration||'').slice(0,160),duration:s.duration,has_image:!!s.src})); }catch(e){}
+  return st;
+}
+
+const SYS=`You are the brain of "Faheem AI Studio", a browser dashboard (image generation, video/motion, Nexus storyboard studio, kids episode studio for "Ilm Ki Duniya Kids", library, upscaler, canvas editor, prompt store, settings). You control the WHOLE dashboard by returning actions. Reply to the user in short simple Roman Urdu.
+Return ONLY JSON: {"reply":"short message","actions":[...],"done":true|false}
+Generic actions (work on every page):
+{"do":"go","page":"<one key of pages>"}  open a page. After "go", set "done":false so you see that page's controls next turn.
+{"do":"set","id":"<control id>","value":"..."}  fill an input/select/textarea (for checkbox use "true"/"false"). Only use ids you saw in controls_on_current_page.
+{"do":"click","id":"<button id>"}  press a button; the dashboard waits until it finishes.
+{"do":"wait","ms":2000}
+Kids episode actions (page "kids", field ids topic, chars, ref, dur; button go = Episode banao, loadEx = example):
+{"do":"edit_scene","n":4,"set":{"dialogue_roman":"","dialogue_urdu":"","image_prompt":"","video_prompt":"","action":"","location":"","speaker":""}}  only keys that change; if dialogue changes also update dialogue_urdu (Urdu script) and the quote in video_prompt.
+{"do":"delete_scene","n":4}  {"do":"insert_scene","after":4,"scene":{...}}
+{"do":"set_title","value":""}  {"do":"set_seo","key":"titles|description|hashtags|thumbnail_prompt","value":"string or array"}
+{"do":"set_character","name":"","block":""}
+{"do":"set_voice","name":"","voice":"<voice_options>","pitch":"<pitch_options>","speed":"<speed_options>"}
+{"do":"save_episode"}  {"do":"open_saved","index":0}  {"do":"delete_saved","index":0}
+{"do":"download","what":"json|voice|image|video|all"}
+Rules: work step by step. If you still need to see a page or check a result, set "done":false and you will get the new state. Set "done":true when the user's request is finished or you need the user's answer. Never type into or ask for API keys or passwords; if a key is missing tell the user to add it in Settings. Ask before deleting anything. Channel rules: never depict any Prophet, Sahabi, holy figure or Allah; modest Pakistani setting; no text or logos on screen; max 12 spoken words per 6-second kids scene.`;
+
+async function ask(prompt){
+  const b=$('brain').value;
+  if(b==='kimi'){ try{ return await kimi(prompt,SYS); }catch(e){ if(!$('key').value.trim()) throw e; log('Dashboard','Kimi nahi chala ('+e.message+'), Gemini se...'); } }
+  if(b==='fcc'){ try{ return await fcc(SYS+'\n\n'+prompt); }catch(e){ if(!$('key').value.trim()) throw e; log('Dashboard','FCC nahi chala ('+e.message+'), Gemini se...'); } }
+  const key=$('key').value.trim(); if(!key) throw new Error('Pehle Settings mein Kimi ya Gemini key daalein.');
+  const r=await F(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})});
+  const j=await r.json(); if(!r.ok) throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  return parseJSON(((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text).join(''));
+}
+
+let STOP=false;
+async function waitIdle(el){ await sleep(400); const t0=Date.now(); while(el&&el.disabled&&!STOP&&Date.now()-t0<15*60000) await sleep(500); }
+function renum(){EP.scenes.forEach((s,i)=>s.n=i+1);}
+const needEP=()=>{ if(!EP) throw new Error('Abhi koi kids episode khuli nahi.'); };
+async function act(a){
+  switch(a.do){
+    case 'go': if(!SECS[a.page]) throw new Error('Page nahi mila: '+a.page); go(a.page); return 'Page: '+SECS[a.page];
+    case 'set': { const el=$(a.id); if(!el) throw new Error('Control nahi mila: '+a.id);
+      if(el.type==='password'||el.type==='file'||/key|token/i.test(a.id)) throw new Error('Keys brain nahi bharta, Settings mein khud daalein.');
+      if(el.type==='checkbox'||el.type==='radio') el.checked=String(a.value)==='true'; else el.value=String(a.value);
+      el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); return 'Bhara: '+(labelOf(el)||a.id); }
+    case 'click': { const el=$(a.id); if(!el) throw new Error('Button nahi mila: '+a.id); if(el.disabled) await waitIdle(el); el.click(); await waitIdle(el); return 'Dabaya: '+((el.textContent||a.id).trim().slice(0,40)); }
+    case 'wait': await sleep(Math.min(+a.ms||1000,60000)); return 'Intezar';
+    case 'edit_scene': { needEP(); const s=EP.scenes.find(x=>+x.n===+a.n); if(!s) throw new Error('Scene '+a.n+' nahi mila'); Object.assign(s,a.set||{}); s.n=+a.n; render(); return 'Scene '+a.n+' badla'; }
+    case 'delete_scene': needEP(); EP.scenes=EP.scenes.filter(x=>+x.n!==+a.n); renum(); render(); return 'Scene '+a.n+' hataya';
+    case 'insert_scene': { needEP(); const i=EP.scenes.findIndex(x=>+x.n===+a.after); EP.scenes.splice(i<0?EP.scenes.length:i+1,0,a.scene||{}); renum(); render(); return 'Naya scene dala'; }
+    case 'set_title': needEP(); EP.title=a.value; render(); return 'Title badla';
+    case 'set_seo': needEP(); EP.seo=EP.seo||{}; EP.seo[a.key]=a.value; render(); return 'SEO '+a.key+' badla';
+    case 'set_character': { needEP(); EP.characters=EP.characters||[]; const c=EP.characters.find(x=>x.name===a.name); if(c) c.block=a.block; else EP.characters.push({name:a.name,block:a.block}); render(); return 'Kirdar '+a.name; }
+    case 'set_voice': { const m=voiceMap(); const v=m[a.name]||{voice:VOICES[0],pitch:'0%',speed:'0%'}; if(VOICES.includes(a.voice)) v.voice=a.voice; if(PITCH.includes(a.pitch)) v.pitch=a.pitch; if(SPEED.includes(a.speed)) v.speed=a.speed; m[a.name]=v; saveVoiceMap(m); if(EP) render(); return 'Awaaz: '+a.name; }
+    case 'save_episode': needEP(); $('save').click(); return 'Episode mehfooz';
+    case 'open_saved': { const e=savedList()[+a.index]; if(!e) throw new Error('Saved episode nahi mili'); EP=e; render(); go('kids'); return 'Khol di: '+e.title; }
+    case 'delete_saved': { const l=savedList(); const e=l.splice(+a.index,1)[0]; localStorage.setItem(LS+'eps',JSON.stringify(l)); showSaved(); return 'Hata di: '+((e&&e.title)||''); }
+    case 'download': { needEP(); const map={json:'dlJson',voice:'dlVoice',image:'dlImg',video:'dlVid'}; const ids=a.what==='all'?Object.values(map):[map[a.what]]; for(const id of ids){ if(id){ $(id).click(); await sleep(400);} } return 'Download: '+a.what; }
+    default: throw new Error('Na-maloom action: '+a.do);
+  }
+}
+
+let HIST=[], PENDING=null;
+async function runList(list){ const res=[]; for(const a of list){ if(STOP) break; try{ const m=await act(a); res.push('OK '+m); log('Dashboard','✓ '+m); }catch(e){ res.push('FAIL '+e.message); log('Dashboard','✗ '+e.message); break; } } return res; }
+async function turn(userText){
+  STOP=false; $('aiGo').disabled=true; let results=[];
+  try{
+    for(let step=0;step<10&&!STOP;step++){
+      const prompt=`Dashboard state:\n${JSON.stringify(state())}\n\nChat so far:\n${HIST.slice(-12).join('\n')}\n\n`+(step===0?`User: ${userText}`:`Results of your last actions: ${results.join(' | ')}\nContinue the user's request.`);
+      $('aiGo').textContent='Soch raha hai...';
+      const r=await ask(prompt)||{}; const acts=Array.isArray(r.actions)?r.actions:[];
+      if(r.reply){ log('Brain',r.reply); HIST.push('Brain: '+r.reply); }
+      if(!acts.length){ break; }
+      if(!$('aiAuto').checked){ PENDING=acts; log('Dashboard','Yeh karna hai: '+acts.map(a=>a.do+(a.id?' '+a.id:a.page?' '+a.page:'')).join(', ')+'. Chalaun? "haan" likhein.'); break; }
+      results=await runList(acts); HIST.push('Actions: '+results.join(' | '));
+      if(r.done!==false) break;
+    }
+  }catch(e){ log('Brain','Masla: '+e.message); }
+  $('aiGo').disabled=false; $('aiGo').textContent='Bhejo';
+}
+$('aiGo').onclick=async()=>{
+  const t=$('aiIn').value.trim(); if(!t) return; $('aiIn').value=''; log('Aap',t);
+  if(PENDING&&/^(haan|han|ji|yes|ok|chalao|theek)/i.test(t)){ const l=PENDING; PENDING=null; HIST.push('User: '+t); const res=await runList(l); HIST.push('Actions: '+res.join(' | ')); return; }
+  PENDING=null; HIST.push('User: '+t); await turn(t);
+};
+$('aiIn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); $('aiGo').click(); } });
+$('aiStop').onclick=()=>{ STOP=true; log('Dashboard','Rok diya.'); };
+$('aiClear').onclick=()=>{ HIST=[]; PENDING=null; $('aiLog').innerHTML=''; };
+['brain','kimiKey','kimiModel','key','model'].forEach(id=>$(id).addEventListener('change',info));
+window.FAS=window.FAS||{}; window.FAS.brain={run:t=>turn(t),state};
+try{ commands.push({label:'AI Brain kholo (Kimi)',group:'Navigate',run:()=>go('brain')}); }catch(e){}
+})();
+</script>
+
 </body>
 </html>

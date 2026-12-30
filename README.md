@@ -18,6 +18,17 @@
 | 5. Jorna | `pipeline/make_episode.py` (ffmpeg) ya OpenCut / CapCut | Free |
 | Coding helper | **free-claude-code** | Claude Code app free models ke saath — [docs/01-free-claude-code.md](docs/01-free-claude-code.md) |
 
+## AI Brain (Kimi) · poora dashboard control
+
+Dashboard mein **AI Brain** page (sidebar mein sab se upar). Urdu/Roman Urdu mein hukam likhein, brain khud page kholta hai, fields bharta hai, buttons dabata hai, kids episode banata/badalta hai, awaaz set karta hai, save aur download karta hai.
+
+1. **Settings** mein **Brain** = "Kimi API" chunein, **Kimi API key** daalein (platform.kimi.ai → API Keys). Model: `kimi-k3.2-flash` (sasta) ya `kimi-k3.1-pro` (behtar).
+2. Kimi API free nahi: kam az kam $1 recharge chahiye. Gemini key bhi daal dein: Kimi na chale to brain khud Gemini par chala jata hai.
+3. **AI Brain** page par likhein, masalan: "sach bolne par 3 minute ki kids episode banao, phir save karo aur video prompts download karo".
+4. "Actions khud chalao" band karein to brain pehle bataye ga kya karna hai, aap "haan" likhein to chalega. **Roko** se beech mein rok sakte hain.
+
+Keys sirf aap ke browser (localStorage) mein rehti hain; brain keys na parhta hai na bharta hai. Purana saada dashboard: `classic.html`.
+
 ## Dashboard istemal
 
 1. https://aistudio.google.com/apikey se free Gemini key banayein (Google account se).
@@ -49,7 +60,8 @@ Master prompt: [prompts/master-prompt.md](prompts/master-prompt.md)
 ## Folder
 
 ```
-index.html              Dashboard (GitHub Pages)
+index.html              Faheem AI Studio (Nexus + AI Brain), GitHub Pages
+classic.html            Purana saada episode dashboard
 prompts/master-prompt.md
 pipeline/make_episode.py   clips + awaaz + music -> episode.mp4
 pipeline/wangp_batch.py    episode.json -> WanGP prompts + checklist
