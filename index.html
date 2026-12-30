@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Faheem AI Studio</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Faheem Studio">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#0c0c13;--side:#11111a;--panel:#16161f;--panel2:#1d1d29;--line:#2a2a3b;--txt:#ececf3;--mut:#9b9bb2;--acc:#8b5cf6;--acc2:#c026d3;--ok:#22c55e;--warn:#f5a524;--bad:#ef4444;--r:12px}
 *{box-sizing:border-box}
@@ -1862,5 +1868,17 @@ try{ commands.push({label:'AI Brain kholo (Kimi)',group:'Navigate',run:()=>go('b
 })();
 </script>
 
+<script>
+/* ===== App install (PWA) ===== */
+(()=>{
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+let DEFER=null; const b=document.createElement('button'); b.className='sm'; b.textContent='📲 App install karo'; b.style.display='none';
+const sp=document.querySelector('#top .sp'); if(sp) sp.after(b);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(!standalone())b.style.display='';});
+b.onclick=async()=>{ if(DEFER){DEFER.prompt();const r=await DEFER.userChoice;DEFER=null;b.style.display='none';if(r.outcome==='accepted'&&typeof toast==='function')toast('App install ho gayi!');} else if(typeof toast==='function') toast('Browser menu (⋮) mein "Install app" ya "Add to Home screen" dabayein.'); };
+window.addEventListener('appinstalled',()=>{b.style.display='none';});
+})();
+</script>
 </body>
 </html>
