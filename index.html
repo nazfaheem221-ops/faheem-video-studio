@@ -828,16 +828,16 @@ async function gemini(prompt,parts){
   if(!parts && window.BRAINS && BRAINS.handles($('brain').value)) return await BRAINS.chat(prompt);
   if($('brain').value==='kimi'&&!parts){
     try{ bs('Kimi brain se likh raha hai...'); return await kimi(prompt); }
-    catch(e){ if(!$('key').value.trim()) throw e; bs('Kimi nahi chala ('+e.message+'). Gemini par chal raha hai...'); }
+    catch(e){ if(window.BRAINS){ bs('Kimi nahi chala ('+e.message+'). Doosra free brain...'); return await BRAINS.chat(prompt,null,['kimi']); } if(!$('key').value.trim()) throw e; bs('Kimi nahi chala ('+e.message+'). Gemini par chal raha hai...'); }
   }
   if($('brain').value==='fcc'&&!parts){
     try{ bs('FCC brain se likh raha hai...'); return await fcc(prompt); }
     catch(e){ if(!$('key').value.trim()) throw e; bs('FCC nahi chala ('+e.message+'). Gemini par chal raha hai...'); }
   }
-  const key=$('key').value.trim(); if(!key) throw new Error('Pehle Settings mein Gemini API key daalein.');
+  const key=$('key').value.trim(); if(!key){ if(!parts&&window.BRAINS&&!window._noFb){ bs('Gemini nahi chala, doosra free brain chala raha hoon...'); return await BRAINS.chat(prompt,null,['gemini']); } throw new Error('Pehle Settings mein Gemini API key daalein.'); }
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`;
   const r=await F(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}].concat(parts||[])}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
-  const j=await r.json(); if(!r.ok) throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const j=await r.json().catch(()=>({})); if(!r.ok){ if(!parts&&window.BRAINS&&!window._noFb){ bs('Gemini nahi chala, doosra free brain chala raha hoon...'); return await BRAINS.chat(prompt,null,['gemini']); } throw new Error((j.error&&j.error.message)||('HTTP '+r.status)); }
   const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text).join('');
   return parseJSON(t);
 }
@@ -1806,11 +1806,11 @@ Rules: work step by step. If you still need to see a page or check a result, set
 async function ask(prompt){
   const b=$('brain').value;
   if(window.BRAINS&&BRAINS.handles(b)) return await BRAINS.chat(prompt,SYS);
-  if(b==='kimi'){ try{ return await kimi(prompt,SYS); }catch(e){ if(!$('key').value.trim()) throw e; log('Dashboard','Kimi nahi chala ('+e.message+'), Gemini se...'); } }
+  if(b==='kimi'){ try{ return await kimi(prompt,SYS); }catch(e){ if(window.BRAINS){ log('Dashboard','Kimi nahi chala ('+e.message+'), doosra free brain...'); return await BRAINS.chat(prompt,SYS,['kimi','gemini']); } log('Dashboard','Kimi nahi chala ('+e.message+'), Gemini se...'); } }
   if(b==='fcc'){ try{ return await fcc(SYS+'\n\n'+prompt); }catch(e){ if(!$('key').value.trim()) throw e; log('Dashboard','FCC nahi chala ('+e.message+'), Gemini se...'); } }
-  const key=$('key').value.trim(); if(!key) throw new Error('Pehle Settings mein Kimi ya Gemini key daalein.');
+  const key=$('key').value.trim(); if(!key){ if(window.BRAINS) return await BRAINS.chat(prompt,SYS,['gemini']); throw new Error('Pehle Settings mein brain set karein.'); }
   const r=await F(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})});
-  const j=await r.json(); if(!r.ok) throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const j=await r.json().catch(()=>({})); if(!r.ok){ if(window.BRAINS){ log('Dashboard','Gemini nahi chala, doosra free brain...'); return await BRAINS.chat(prompt,SYS,['gemini']); } throw new Error((j.error&&j.error.message)||('HTTP '+r.status)); }
   return parseJSON(((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text).join(''));
 }
 
@@ -1997,6 +1997,7 @@ Object.keys(P).forEach(id=>{
 const bsel=$('brain');
 [['auto','Auto (sab free brains, ek ke baad ek)'],['ollama','Ollama (laptop, offline)'],['pollinations','Pollinations (bina key)'],['openrouter','OpenRouter free'],['groq','Groq free'],['cerebras','Cerebras free'],['mistral','Mistral free']].reverse().forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;bsel.prepend(o);});
 bsel.value=localStorage.getItem(LS+'brain')||'auto'; if(!bsel.value) bsel.value='auto';
+if(!localStorage.getItem(LS+'brainV2')){ if(['gemini','kimi'].includes(bsel.value)){ bsel.value='auto'; localStorage.setItem(LS+'brain','auto'); } localStorage.setItem(LS+'brainV2','1'); }
 
 const st=(id,m,c)=>{const e=$('st_'+id);if(e){e.textContent=m;e.style.color=c==='ok'?'var(--ok)':c==='bad'?'var(--bad)':'var(--mut)';}};
 async function listModels(id){
@@ -2022,7 +2023,7 @@ function why(id,e){const m=String(e&&e.message||e);
   return m;}
 
 async function chatOne(id,prompt,system){
-  if(id==='gemini'){ const b=$('brain').value; $('brain').value='gemini'; try{ return await gemini((system?system+'\n\n':'')+prompt); } finally{ $('brain').value=b; } }
+  if(id==='gemini'){ const b=$('brain').value; $('brain').value='gemini'; window._noFb=true; try{ return await gemini((system?system+'\n\n':'')+prompt); } finally{ $('brain').value=b; window._noFb=false; } }
   if(id==='kimi') return kimi(prompt,system);
   if(id==='fcc') return fcc((system?system+'\n\n':'')+prompt);
   const p=P[id]; if(p.key&&!k(id)) throw new Error('key nahi');
@@ -2036,8 +2037,9 @@ async function chatOne(id,prompt,system){
   const c=j.choices&&j.choices[0]&&j.choices[0].message; return parseJSON((c&&(c.content||c.reasoning_content))||'');
 }
 const usable=id=>id==='pollinations'||(id==='ollama'&&!!mdl('ollama'))||(P[id]&&P[id].key&&!!k(id)&&!!mdl(id))||(id==='gemini'&&!!$('key').value.trim())||(id==='kimi'&&!!$('kimiKey').value.trim());
-async function chat(prompt,system){
-  const b=$('brain').value; const chain=b==='auto'?ORDER.filter(usable):[b].concat(['pollinations'].filter(x=>x!==b));
+async function chat(prompt,system,exclude){
+  exclude=exclude||[]; const b=$('brain').value; const auto=b==='auto'||exclude.includes(b)||!P[b];
+  const chain=(auto?ORDER.filter(usable):[b].concat(ORDER.filter(x=>x!==b&&usable(x)))).filter(x=>!exclude.includes(x));
   let last=null;
   for(const id of chain){ try{ if(typeof bs==='function') bs((P[id]?P[id].name:id)+' se likh raha hai...'); const out=await chatOne(id,prompt,system); BRAINS.last=id; return out; }
     catch(e){ last=(P[id]?P[id].name:id)+': '+why(id,e); if(typeof bs==='function') bs(last+' — agla brain...'); } }
