@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faheem Video Studio</title>
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#24323f;--txt:#e8eef3;--mut:#93a4b3;--acc:#2bb3a3;--warn:#e7a23b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header span{color:var(--mut);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0c131a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+button{background:var(--acc);color:#05201d;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;margin:8px 8px 0 0}
+button.sec{background:#24323f;color:var(--txt)}
+button:disabled{opacity:.5;cursor:wait}
+.scene{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#121c26}
+.scene h3{margin:0 0 6px;font-size:14px;color:var(--acc)}
+.k{font-size:12px;color:var(--mut);margin-top:8px}
+.v{white-space:pre-wrap;font-size:13.5px;background:#0c131a;border-radius:6px;padding:8px;position:relative}
+.urdu{direction:rtl;font-size:17px;font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif}
+.cp{position:absolute;top:4px;right:4px;margin:0;padding:3px 8px;font-size:11px}
+.urdu .cp{right:auto;left:4px}
+#status{color:var(--warn);font-size:13px;min-height:18px}
+.tabs button{background:#24323f;color:var(--txt)}.tabs button.on{background:var(--acc);color:#05201d}
+.hide{display:none}
+small{color:var(--mut)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>🎬 Faheem Video Studio</h1><span>Ilm Ki Duniya Kids · kahani se prompts, awaaz aur SEO tak, bilkul free</span></header>
+<main>
+
+<div class="card">
+  <h2>1. Settings</h2>
+  <div class="row">
+    <div><label>Gemini API key (free, aistudio.google.com se)</label><input id="key" type="password" placeholder="AIza..."></div>
+    <div><label>Model</label>
+      <select id="model">
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (zyada free requests)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (behtar, kam requests)</option>
+        <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+      </select></div>
+  </div>
+  <small>Key sirf aap ke browser mein (localStorage) rehti hai. Yeh page apne liye istemal karein, key kisi ko na dein.</small>
+</div>
+
+<div class="card">
+  <h2>2. Nayi Episode</h2>
+  <div class="row">
+    <div><label>Kahani ka mauzoo / sabaq</label><input id="topic" placeholder="Masalan: pyaase kutte ko paani pilana, janwaron par reham"></div>
+    <div><label>Doraniya</label>
+      <select id="dur"><option value="20">2 minute (20 clips)</option><option value="30" selected>3 minute (30 clips)</option><option value="50">5 minute (50 clips)</option><option value="200">20 minute (200 clips)</option></select></div>
+  </div>
+  <label>Kirdar (har line par ek: naam, umar, baal, libaas, khaas nishani)</label>
+  <textarea id="chars" placeholder="Ahmed — 8 saal, chhote kaale baal, neeli qameez, safed shalwar, hans-mukh&#10;Dada Jan — 70 saal, safed daadhi, chashma, brown kurta, topi, shafeeq"></textarea>
+  <label>Hadees / Quran hawala (agar ho)</label><input id="ref" placeholder="Masalan: Bukhari 2363">
+  <button id="go">✨ Episode banao</button>
+  <button class="sec" id="loadEx">Misaal bharo</button>
+  <div id="status"></div>
+</div>
+
+<div class="card hide" id="out">
+  <h2 id="epTitle">Episode</h2>
+  <div class="tabs">
+    <button data-t="scenes" class="on">Scenes</button><button data-t="chars">Kirdar</button><button data-t="seo">SEO</button>
+  </div>
+  <div id="t-scenes"></div>
+  <div id="t-chars" class="hide"></div>
+  <div id="t-seo" class="hide"></div>
+  <h2 style="margin-top:16px">Download</h2>
+  <button id="dlJson">episode.json</button>
+  <button id="dlVoice">Awaaz ki lines (Speechma)</button>
+  <button id="dlImg">Image prompts (Leonardo/Flow)</button>
+  <button id="dlVid">Video prompts (Flow/WanGP)</button>
+  <button class="sec" id="save">Mehfooz karo</button>
+</div>
+
+<div class="card">
+  <h2>Mehfooz Episodes</h2><div id="saved"><small>Abhi koi nahi.</small></div>
+</div>
+
+<div class="card">
+  <h2>Agla qadam</h2>
+  <small>1) Image prompts se Leonardo.ai mein kirdar aur scenes ki tasveerein · 2) Video prompts aur tasveerein Google Flow (ya WanGP) mein · 3) Urdu lines Speechma (Hina/Bilal) se MP3 · 4) Sab clips aur awaaz <code>pipeline/make_episode.py</code> ya OpenCut/CapCut mein jor dein. Tafseel: <a href="https://github.com/nazfaheem221-ops/faheem-video-studio">README</a></small>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS='fvs_';
+$('key').value=localStorage.getItem(LS+'key')||'';
+$('model').value=localStorage.getItem(LS+'model')||'gemini-3.5-flash-lite';
+$('key').onchange=()=>localStorage.setItem(LS+'key',$('key').value.trim());
+$('model').onchange=()=>localStorage.setItem(LS+'model',$('model').value);
+let EP=null;
+
+const RULES=`You write episodes for "Ilm Ki Duniya Kids", a Pakistani Urdu Islamic kids cartoon channel (ages 4-8).
+Rules:
+- Dialogues in simple Roman Urdu, plus the same line in Urdu script (Nastaliq letters) for text-to-speech.
+- Image and video prompts in detailed English paragraphs.
+- Setting: Pakistani Muslim life (home, masjid, school, park, bazaar, village). Modest clothes: shalwar kameez, topi, hijab.
+- Style: 3D animated kids cartoon, Pixar-like quality, bright warm colors, 16:9, no text, no logos, no subtitles on screen.
+- Values: truth, manners, salah, obeying parents, kindness, forgiveness. Lesson spoken by a character, never a lecture.
+- NEVER depict any Prophet, Companion (Sahabi) or holy figure, and never depict Allah. Refer to them only in speech.
+- Story arc: Hook, Conflict, Turn, Resolution, Lesson.
+- Each scene is one 6-second clip with at most 12 spoken words in total (one line, or two short lines). Some scenes may be action-only (empty dialogue).
+- Create one fixed CHARACTER BLOCK per character (age, hair, face, clothes with colors, special mark) and paste it word for word inside every image_prompt and video_prompt where that character appears.
+- video_prompt must describe character movement, background movement, camera movement, emotion, and audio: who speaks, voice type (child, elder), Pakistani Urdu accent, background sound, with the Roman Urdu dialogue in quotes.
+Return ONLY valid JSON, no markdown, matching:
+{"title":"","title_options":["",""],"characters":[{"name":"","block":""}],"scenes":[{"n":1,"location":"","action":"","speaker":"","dialogue_roman":"","dialogue_urdu":"","image_prompt":"","video_prompt":""}],"seo":{"titles":["","","","",""],"description":"","hashtags":["","","","",""],"thumbnail_prompt":""}}`;
+
+async function gemini(prompt){
+  const key=$('key').value.trim(); if(!key) throw new Error('Pehle Gemini API key daalein.');
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`;
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
+  const j=await r.json(); if(!r.ok) throw new Error(j.error?.message||('HTTP '+r.status));
+  const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+  return JSON.parse(t.replace(/^```json|```$/g,'').trim());
+}
+
+$('go').onclick=async()=>{
+  const total=+$('dur').value, topic=$('topic').value.trim();
+  if(!topic){$('status').textContent='Mauzoo likhein.';return;}
+  $('go').disabled=true;
+  try{
+    const base=`${RULES}\n\nTopic/lesson: ${topic}\nReference: ${$('ref').value||'none'}\nCharacters given by user:\n${$('chars').value||'(create suitable characters)'}`;
+    const batch=25; let ep=null;
+    for(let start=1;start<=total;start+=batch){
+      const end=Math.min(total,start+batch-1);
+      $('status').textContent=`Scenes ${start}-${end} of ${total} ban rahe hain...`;
+      if(!ep){
+        ep=await gemini(`${base}\n\nThe full episode has exactly ${total} scenes. Write the overall story plan in your head, then return the JSON with title, title_options, characters, seo and ONLY scenes 1 to ${end}.`);
+      }else{
+        const so_far=ep.scenes.map(s=>`${s.n}. ${s.action} | ${s.dialogue_roman}`).join('\n');
+        const more=await gemini(`${base}\n\nCharacters (reuse these blocks exactly): ${JSON.stringify(ep.characters)}\nEpisode title: ${ep.title}\nTotal scenes: ${total}. Scenes so far:\n${so_far}\n\nContinue the same story. Return JSON {"scenes":[...]} with ONLY scenes ${start} to ${end}${end===total?', ending with the resolution and lesson':''}.`);
+        ep.scenes=ep.scenes.concat(more.scenes||[]);
+      }
+    }
+    EP=ep; render(); $('status').textContent=`Tayyar: ${EP.scenes.length} scenes.`;
+  }catch(e){$('status').textContent='Masla: '+e.message;}
+  $('go').disabled=false;
+};
+
+function box(label,text,urdu){
+  const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  return `<div class="k">${label}</div><div class="v ${urdu?'urdu':''}">${esc(text)||'<small>—</small>'}<button class="cp sec" data-c="${encodeURIComponent(text||'')}">Copy</button></div>`;
+}
+function render(){
+  $('out').classList.remove('hide');
+  $('epTitle').textContent=EP.title||'Episode';
+  $('t-scenes').innerHTML=EP.scenes.map(s=>`<div class="scene"><h3>Scene ${s.n} · ${s.location||''}</h3><div>${s.action||''}</div>${box('Dialogue ('+(s.speaker||'-')+')',s.dialogue_roman)}${box('Urdu (Speechma)',s.dialogue_urdu,1)}${box('Image prompt',s.image_prompt)}${box('Video prompt (6 s)',s.video_prompt)}</div>`).join('');
+  $('t-chars').innerHTML=(EP.characters||[]).map(c=>`<div class="scene"><h3>${c.name}</h3>${box('Character block',c.block)}</div>`).join('');
+  const seo=EP.seo||{};
+  $('t-seo').innerHTML=`<div class="scene">${box('Titles',(seo.titles||[]).join('\n'))}${box('Description',seo.description)}${box('Hashtags',(seo.hashtags||[]).join(' '))}${box('Thumbnail prompt',seo.thumbnail_prompt)}</div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('cp')){navigator.clipboard.writeText(decodeURIComponent(e.target.dataset.c));e.target.textContent='✓';setTimeout(()=>e.target.textContent='Copy',900);}
+  if(e.target.dataset.t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===e.target));['scenes','chars','seo'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==e.target.dataset.t));}
+});
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();}
+const slug=()=>(EP?.title||'episode').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);
+$('dlJson').onclick=()=>dl(slug()+'.json',JSON.stringify(EP,null,2));
+$('dlVoice').onclick=()=>dl(slug()+'-voice.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')} ${s.speaker||''}\n${s.dialogue_urdu||'(khamoshi)'}\n`).join('\n'));
+$('dlImg').onclick=()=>dl(slug()+'-image-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.image_prompt}\n`).join('\n'));
+$('dlVid').onclick=()=>dl(slug()+'-video-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.video_prompt}\n`).join('\n'));
+function savedList(){return JSON.parse(localStorage.getItem(LS+'eps')||'[]');}
+function showSaved(){const l=savedList();$('saved').innerHTML=l.length?l.map((e,i)=>`<button class="sec" data-open="${i}">${e.title} (${e.scenes.length})</button>`).join(''):'<small>Abhi koi nahi.</small>';}
+$('save').onclick=()=>{const l=savedList().filter(e=>e.title!==EP.title);l.unshift(EP);localStorage.setItem(LS+'eps',JSON.stringify(l.slice(0,20)));showSaved();$('status').textContent='Mehfooz ho gaya.';};
+$('saved').onclick=e=>{if(e.target.dataset.open){EP=savedList()[+e.target.dataset.open];render();}};
+$('loadEx').onclick=()=>{$('topic').value='Pyaase kutte ko paani pilana: janwaron par reham (frame story: Dada Jan bachon ko kahani sunate hain, Musafir ka chehra wazeh, koi Nabi nahi)';$('ref').value='Bukhari 2363 / Muslim 2244';$('chars').value='Dada Jan — 70 saal, safed daadhi, gol chashma, brown kurta, safed topi, shafeeq muskurahat\nAhmed — 8 saal, chhote kaale baal, neeli qameez, safed shalwar, hans-mukh\nZainab — 6 saal, gulabi hijab, peeli qameez, badi aankhein, mutajassis\nMusafir — 30 saal, halki daadhi, mitti rang ka kurta, pagri, thaka hua magar naram dil\nKutta — patla bhura kutta, pyaas se zubaan bahar';$('dur').value='20';};
+showSaved();
+</script>
+</body>
+</html>
