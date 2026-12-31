@@ -34,6 +34,8 @@ python pipeline\cinematic_episode.py project.json
 
 Ya seedha **cinematic.bat** double-click: Downloads ki sab se nayi project.json utha kar sab khud karta hai (ffmpeg aur edge-tts bhi install kar deta hai).
 
+**Background awaaz:** music bilkul nahi. Har scene ke mutabiq halki qudrati awaaz (hawa, registan, barish, toofan, samundar, darya, aag, ghaar, raat, shehar, parinde) ffmpeg khud banata hai. Band karni ho: `cinematic.bat --ambience none`. Ek hi awaaz poori video mein: `--ambience wind`. Halki/tez: `--ambience-volume 0.06`.
+
 **Library:** isi page par sab 25 Anbiya, Quran ke waqiat, Qiyamat ki nishaniyan aur Seerat ki 55 kahaniyan, hawalon ke saath. Har ek par **▶ Video banao**: script + scenes ban kar project.json khud download, phir cinematic.bat.
 
 Script khud: Pollinations se tasveerein (free, bina key), Microsoft Edge ki Urdu awaaz (`ur-PK-AsadNeural`, ya `--voice ur-PK-UzmaNeural`), har tasveer par zoom/pan, aur `music.mp3` ho to halki music, aakhir mein 1080p MP4. Ruk jaye to dobara chalayein, wahin se shuru. Apni behtar tasveerein (Leonardo/Flow) ya Speechma awaaz `images/001.jpg`, `voice/001.mp3` naam se rakh dein to woh lagengi.

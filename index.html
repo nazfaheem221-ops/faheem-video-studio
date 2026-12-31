@@ -2242,7 +2242,7 @@ sec.innerHTML=`<div class="card">
     <button id="cDlSeo">SEO + thumbnail</button>
     <button id="cSave">Mehfooz karo</button>
   </div>
-  <small style="display:block;margin-top:8px">Laptop par: <code>pip install edge-tts</code> aur <code>winget install ffmpeg</code>, phir <code>python pipeline\\cinematic_episode.py project.json</code> (ya sirf <code>cinematic.bat</code> double-click: Downloads ki nayi project.json khud utha leta hai). Tasveerein (Pollinations free), Urdu awaaz (Microsoft Edge, free) aur zoom/pan wali video khud ban jati hai. Ruk jaye to dobara chalayein, jahan ruka wahin se shuru.</small>
+  <small style="display:block;margin-top:8px">Laptop par: <code>pip install edge-tts</code> aur <code>winget install ffmpeg</code>, phir <code>python pipeline\\cinematic_episode.py project.json</code> (ya sirf <code>cinematic.bat</code> double-click: Downloads ki nayi project.json khud utha leta hai). Tasveerein (Pollinations free), Urdu awaaz (Microsoft Edge, free), har scene ke mutabiq qudrati awaaz (hawa, registan, barish, samundar, aag, ghaar, raat; music bilkul nahi) aur zoom/pan wali video khud ban jati hai. Ruk jaye to dobara chalayein, jahan ruka wahin se shuru.</small>
   <h2 style="margin-top:14px">Scenes</h2>
   <div id="cScenes"></div>
 </div>
@@ -2297,8 +2297,8 @@ Story: ${P.title}. Full outline: ${P.parts.map(p=>p.n+'. '+p.name+': '+p.summary
 VISUAL BIBLE (paste word for word when that character/place appears):
 ${bible}
 Now write ${want} consecutive scenes for part ${pi+1} "${part.name}" (${part.summary})${chunk?', continuing from where the previous scenes stopped':''}. Previous narration ended: "${prevTail||'(start of video)'}".
-Each scene = one image on screen for about 9 seconds = 20 to 26 narrated words. Vary shots: wide establishing, close-up, aerial, silhouette, detail shots. Keep continuity.
-JSON: {"scenes":[{"narration_urdu":"","narration_roman":"","image_prompt":"","motion":"zoom-in|zoom-out|pan-left|pan-right","ref":""}]}`);
+Each scene = one image on screen for about 9 seconds = 20 to 26 narrated words. Vary shots: wide establishing, close-up, aerial, silhouette, detail shots. Keep continuity. For each scene pick a natural background sound (no music ever): wind, desert, rain, storm, sea, river, fire, cave, night, city, birds, or none for very serious moments.
+JSON: {"scenes":[{"narration_urdu":"","narration_roman":"","image_prompt":"","motion":"zoom-in|zoom-out|pan-left|pan-right","ambience":"wind","ref":""}]}`);
         (r.scenes||[]).forEach(s=>{s.n=P.scenes.length+1;s.part=pi+1;P.scenes.push(s);});
         bar(P.scenes.length/total); show();
         try{localStorage.setItem(LSK+'last',JSON.stringify(P));}catch(e){}
