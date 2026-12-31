@@ -16,20 +16,56 @@ Yeh khud karta hai (har qadam resume hota hai, ruk jaye to dobara chalayein):
   2. voice/001.mp3 ...    Microsoft Edge ki free Urdu awaaz (ur-PK-AsadNeural mard, ur-PK-UzmaNeural aurat)
                           Speechma ki MP3 isi naam se rakh dein to woh istemal hogi.
   3. har tasveer par dheema zoom/pan (Ken Burns), halki vignette, voice ki lambai jitna
-  4. music.mp3 (ikhtiyari, project folder mein) halki background mein
+  4. Har scene ke peeche halki qudrati awaaz (hawa, registan, barish, samundar, aag, ghaar, raat...),
+     ffmpeg khud banata hai, koi music nahi. Band: --ambience none. Music sirf agar music.mp3 khud rakhein.
   5. <naam>.mp4  (1920x1080, 30 fps)
 
 Options:
-  --voice ur-PK-UzmaNeural   --rate -5%   --music music.mp3   --music-volume 0.10
+  --voice ur-PK-UzmaNeural   --rate -5%   --ambience auto|none|wind|desert|rain|sea|fire|cave|night
+  --ambience-volume 0.10   --music music.mp3 (ikhtiyari)   --music-volume 0.10
   --size 1280x720 (tez render)   --only images|voice|video   --pol-key sk_... (tez tasveerein)
 
 Zaroorat: Python 3.9+, ffmpeg, edge-tts (pip). Internet sirf tasveer/awaaz ke liye.
 """
-import argparse, asyncio, json, os, random, shutil, subprocess, sys, time, urllib.parse, urllib.request
+import argparse, asyncio, re, json, os, random, shutil, subprocess, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 STYLE_SAFE = ("never show the face of any Prophet, Companion or holy figure, only distant silhouettes in light, "
               "no text, no letters, no logo, no watermark")
+
+
+# Qudrati awaazein: ffmpeg ke noise generator se, koi download/licence nahi, koi music nahi
+AMB = {
+    "wind":   "anoisesrc=c=brown:r=44100:a=0.6,lowpass=f=600,highpass=f=60,tremolo=f=0.15:d=0.7",
+    "desert": "anoisesrc=c=pink:r=44100:a=0.45,bandpass=f=900:width_type=h:w=900,tremolo=f=0.22:d=0.8",
+    "storm":  "anoisesrc=c=brown:r=44100:a=0.9,lowpass=f=900,tremolo=f=0.35:d=0.9",
+    "rain":   "anoisesrc=c=pink:r=44100:a=0.5,highpass=f=900,lowpass=f=9000",
+    "sea":    "anoisesrc=c=brown:r=44100:a=0.8,lowpass=f=500,tremolo=f=0.1:d=0.95",
+    "river":  "anoisesrc=c=pink:r=44100:a=0.35,bandpass=f=1500:width_type=h:w=1800,tremolo=f=1.5:d=0.25",
+    "fire":   "anoisesrc=c=pink:r=44100:a=0.4,bandpass=f=1800:width_type=h:w=1500,tremolo=f=9:d=0.6,lowpass=f=5000",
+    "cave":   "anoisesrc=c=brown:r=44100:a=0.5,lowpass=f=250,aecho=0.8:0.7:400|900:0.35|0.2",
+    "night":  "anoisesrc=c=pink:r=44100:a=0.12,highpass=f=3500,tremolo=f=6:d=0.5",
+    "city":   "anoisesrc=c=brown:r=44100:a=0.4,bandpass=f=400:width_type=h:w=500",
+    "birds":  "anoisesrc=c=white:r=44100:a=0.06,highpass=f=4000,tremolo=f=11:d=0.9",
+}
+AMB_WORDS = [("storm", "storm toofan thunder lightning flood sailaab"), ("rain", "rain barish"),
+             ("sea", "sea ocean samundar waves kashti ship boat whale machhli"), ("river", "river darya nile nehar stream"),
+             ("fire", "fire aag flame torch furnace"), ("cave", "cave caves ghaar tunnel"), ("night", "night raat stars moon"),
+             ("desert", "desert registan sand dunes"), ("city", "city market bazaar palace crowd shehar"),
+             ("birds", "garden baagh birds parinde forest"), ("wind", "")]
+
+
+def ambience_for(s, mode):
+    if mode != "auto":
+        return None if mode == "none" else mode
+    k = str(s.get("ambience") or "").strip().lower()
+    if k in AMB or k == "none":
+        return None if k == "none" else k
+    t = (str(s.get("image_prompt", "")) + " " + str(s.get("narration_roman", ""))).lower()
+    for name, words in AMB_WORDS:
+        if any(re.search(r"\b" + w + r"\b", t) for w in words.split()):
+            return name
+    return "wind"
 
 
 def run(cmd):
@@ -94,6 +130,8 @@ def main():
     ap.add_argument("--rate", default="-5%")
     ap.add_argument("--size", default="1920x1080")
     ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--ambience", default="auto", choices=["auto", "none"] + list(AMB))
+    ap.add_argument("--ambience-volume", type=float, default=0.10)
     ap.add_argument("--music", default=None)
     ap.add_argument("--music-volume", type=float, default=0.10)
     ap.add_argument("--pol-key", default=os.environ.get("POLLINATIONS_KEY", ""))
@@ -176,12 +214,20 @@ def main():
                 motion = s.get("motion") or random.choice(["zoom-in", "zoom-out", "pan-left", "pan-right"])
                 silent = root / "parts" / f"{n:03d}_v.mp4"
                 kenburns(img, secs, motion, silent, w, h, a.fps)
-                if v:
-                    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(v), "-af", "apad",
-                         "-t", f"{secs:.2f}", "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", str(part)])
+                amb = ambience_for(s, a.ambience)
+                voice_in = ["-i", str(v)] if v else ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+                if amb:
+                    fo = max(secs - 0.6, 0)
+                    fc = (f"[1:a]aresample=44100,aformat=channel_layouts=stereo,apad[vo];"
+                          f"{AMB[amb]},aformat=channel_layouts=stereo,volume={a.ambience_volume},"
+                          f"afade=t=in:d=0.6,afade=t=out:st={fo:.2f}:d=0.6[am];"
+                          f"[vo][am]amix=inputs=2:duration=shortest:normalize=0[a]")
+                    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), *voice_in, "-filter_complex", fc,
+                         "-map", "0:v", "-map", "[a]", "-t", f"{secs:.2f}", "-c:v", "copy", "-c:a", "aac",
+                         "-ar", "44100", "-ac", "2", str(part)])
                 else:
-                    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-f", "lavfi", "-i",
-                         "anullsrc=r=44100:cl=stereo", "-t", f"{secs:.2f}", "-c:v", "copy", "-c:a", "aac", str(part)])
+                    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), *voice_in, "-af", "apad",
+                         "-t", f"{secs:.2f}", "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", str(part)])
                 silent.unlink(missing_ok=True)
             lst.append(part)
         if not lst:
