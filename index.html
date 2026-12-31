@@ -2346,7 +2346,7 @@ upd();
 <script>
 /* ===== Naya version popup (version.json har 5 minute check) ===== */
 (()=>{
-const APP_VERSION='3.2.0';
+const APP_VERSION='3.3.0';
 window.APP_VERSION=APP_VERSION;
 const box=document.createElement('div');
 box.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;max-width:min(520px,92vw);display:none;padding:14px 16px;border-radius:16px;background:#151822;border:2px solid var(--acc,#7c5cff);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px;color:#e8e8ee';
@@ -2535,15 +2535,15 @@ try{commands.push({label:'Cinematic Islamic History kholo',group:'Navigate',run:
 /* ===== Islamic kahaniyon ki library (Cinematic Islamic ke saath) ===== */
 (()=>{
 'use strict';
-const A='Anbiya (AS)', Q='Quran ke waqiat', K='Qiyamat ki nishaniyan', S='Seerat ﷺ', H='Islami tareekh';
+const A='Anbiya (AS)', Q='Quran ke waqiat', K='Qiyamat ki nishaniyan', S='Seerat ﷺ', H='Islami tareekh', E='Ahl-e-Bait aur Sahabiyat';
 // [naam, category, hawale, kahani ka khaka (brain ke liye)]
 const STORIES=[
 ['Hazrat Adam (AS): pehla insaan aur Iblees ka inkaar',A,'Al-Baqarah 2:30-39, Al-A\'raf 7:11-27, Taha 20:115-123','Farishton ko sajde ka hukm, Iblees ka takabbur, Jannat, darakht, zameen par utarna, tauba qabool'],
 ['Hazrat Idris (AS)',A,'Maryam 19:56-57, Al-Anbiya 21:85-86','Sachche Nabi, sabr walon mein, buland maqam; tafseel kam hai, sirf sahih baatein'],
 ['Hazrat Nooh (AS): kashti aur toofan',A,'Hud 11:25-49, Surah Nooh 71, Al-Mu\'minun 23:23-30, Ash-Shu\'ara 26:105-122','950 saal dawat, qaum ka mazaq, kashti banana, beta jo na bacha, toofan, Judi pahar'],
 ['Hazrat Hood (AS) aur qaum-e-Aad',A,'Hud 11:50-60, Al-Ahqaf 46:21-26, Al-Haqqah 69:6-8, Al-Fajr 89:6-8','Iram ke unche sutoon, taqat ka ghuroor, baadal jo azaab tha, 7 raat 8 din ki aandhi'],
-['Hazrat Saleh (AS) aur Allah ki untni',A,'Hud 11:61-68, Al-A\'raf 7:73-79, Ash-Shams 91:11-15','Qaum-e-Samood, pahar kaat kar ghar, chattan se untni, paani ki baari, untni ka qatl, cheekh ka azaab'],
-['Hazrat Ibrahim (AS): aag gulzar ban gayi',A,'Al-Anbiya 21:51-70, As-Saffat 37:83-98, Al-An\'am 6:74-83','Buton ko torna, Namrood se mukalma, aag mein phenkna, "Ya naru kooni bardan wa salaman"'],
+['Hazrat Saleh (AS) aur Allah ki untni',A,'Hud 11:61-68, Al-A\'raf 7:73-79, Ash-Shams 91:11-15','Qaum-e-Samood, pahar kaat kar ghar, chattan se untni, paani ki baari, untni ka qatl, cheekh ka azaab','Cold open: teesri subah, chehre rang badal chuke hain, aur qaum ke paas sirf aik raat bachi hai. Zaviya: aik untni jo poori qaum ka imtihan ban gayi.'],
+['Hazrat Ibrahim (AS): aag gulzar ban gayi',A,'Al-Anbiya 21:51-70, As-Saffat 37:83-98, Al-An\'am 6:74-83','Buton ko torna, Namrood se mukalma, aag mein phenkna, "Ya naru kooni bardan wa salaman"','Cold open: aag ka pahar, aur aik jawan ki zubaan par sirf "Hasbunallahu wa ni\'mal wakeel" (Bukhari 4563). Zaviya: akela insaan poori saltanat ke saamne.'],
 ['Hazrat Ibrahim aur Ismail (AS): qurbani aur Kaaba',A,'As-Saffat 37:99-111, Al-Baqarah 2:124-129, Ibrahim 14:37','Khwab, beta raazi, dumba, Hajra aur Zamzam (Bukhari 3364), Kaaba ki deewarein uthana'],
 ['Hazrat Loot (AS) aur ulti basti',A,'Hud 11:77-83, Al-Hijr 15:57-77, Al-A\'raf 7:80-84','Farishte mehmaan, qaum ki burai, raat ko nikalna, biwi peeche reh gayi, basti ulat di gayi aur pathar barse (sharam wala hissa ishare se)'],
 ['Hazrat Ishaq aur Yaqoob (AS)',A,'Hud 11:69-73, As-Saffat 37:112-113, Al-Baqarah 2:132-133','Budhape mein bete ki khushkhabri, Yaqoob ki wasiyat: "mere baad kis ki ibadat karoge"'],
@@ -2556,9 +2556,9 @@ const STORIES=[
 ['Hazrat Musa aur Khizr (AS)',A,'Al-Kahf 18:60-82, Bukhari 122','Do daryaon ka milap, machhli, kashti mein surakh, larka, girti deewar, raaz ka khulna'],
 ['Hazrat Zul-Kifl aur Al-Yasa (AS)',A,'Al-Anbiya 21:85-86, Sad 38:48, Al-An\'am 6:86','Sabr aur neki walon mein; Quran mein mukhtasar zikr, tafseel ke bajaye sabaq'],
 ['Hazrat Dawood (AS): Jaloot ka qatl aur zuboor',A,'Al-Baqarah 2:246-251, Sad 38:17-26, Saba 34:10-11','Talut ka lashkar, nehar ka imtihaan, chhoti fauj, Jaloot ka qatl, pahar aur parinde tasbeeh, lohe ki zirah'],
-['Hazrat Sulaiman (AS): jinn, hawa aur cheenti',A,'An-Naml 27:15-44, Saba 34:12-14, Sad 38:30-40','Parindon ki boli, cheentiyon ki wadi, hud-hud, Malika Saba ka takht, sheeshe ka farsh, asa par wafaat'],
-['Hazrat Ilyas (AS) aur Baal ka but',A,'As-Saffat 37:123-132, Al-An\'am 6:85','Qaum ka Baal ko poojna, dawat, jhutlana; sirf Quran wali baatein'],
-['Hazrat Younus (AS): machhli ka pait',A,'As-Saffat 37:139-148, Al-Anbiya 21:87-88, Yunus 10:98, Al-Qalam 68:48-50','Qaum chhor kar jana, kashti, qura, machhli, andheron mein dua "La ilaha illa anta subhanaka", kaddu ki bel, poori qaum ka imaan'],
+['Hazrat Sulaiman (AS): jinn, hawa aur cheenti',A,'An-Naml 27:15-44, Saba 34:12-14, Sad 38:30-40','Parindon ki boli, cheentiyon ki wadi, hud-hud, Malika Saba ka takht, sheeshe ka farsh, asa par wafaat','Cold open: jinnat saal bhar kaam karte rahe, aur unhein pata hi na chala ke badshah kab ka duniya se ja chuka hai. Zaviya: sab se bari saltanat, aur ghaib ka ilm sirf Allah ke paas.'],
+['Hazrat Ilyas (AS) aur Baal ka but',A,'As-Saffat 37:123-132, Al-An\'am 6:85','Qaum ka Baal ko poojna, dawat, jhutlana; sirf Quran wali baatein','Cold open: aik shehar jo sone ke but ke aage jhukta hai, aur aik awaaz jo poochti hai "kya tum Baal ko pukarte ho?" (As-Saffat 37:125). Zaviya: akeli sachai banam bheer.'],
+['Hazrat Younus (AS): machhli ka pait',A,'As-Saffat 37:139-148, Al-Anbiya 21:87-88, Yunus 10:98, Al-Qalam 68:48-50','Qaum chhor kar jana, kashti, qura, machhli, andheron mein dua "La ilaha illa anta subhanaka", kaddu ki bel, poori qaum ka imaan','Cold open: teen andhere: raat, samundar aur machhli ka pait, aur aik dua jo aaj bhi har museebat ki chaabi hai. Zaviya: ghalti, pachtawa aur wapsi.'],
 ['Hazrat Zakariya aur Yahya (AS)',A,'Maryam 19:2-15, Aal-Imran 3:37-41, Al-Anbiya 21:89-90','Mehraab mein Maryam ka rizq, budhape ki khamosh dua, 3 din chup, Yahya ki paidaish aur naram dil'],
 ['Hazrat Maryam aur Isa (AS) ki paidaish',A,'Maryam 19:16-36, Aal-Imran 3:35-47','Imran ki biwi ki nazar, mehraab, farishta, khajoor ka darakht aur chashma, palne mein bolna'],
 ['Hazrat Isa (AS): mojize aur aasman par uthaya jana',A,'Aal-Imran 3:45-55, Al-Ma\'idah 5:110-118, An-Nisa 4:157-158','Mitti ke parinde, andhe aur korhi shifa, Ma\'idah, sazish, na qatl hue na sooli, Allah ne utha liya'],
@@ -2580,7 +2580,7 @@ const STORIES=[
 ['Haroot aur Maroot: Babil ka jadu',Q,'Al-Baqarah 2:102','Babil, do farishte, azmaish, jadu kufr hai; sirf ayat wali baat, kahaniyan nahi'],
 ['Firaun ki laash: aakhri nishani',Q,'Yunus 10:90-92','Doobte waqt imaan, "aaj hum tera badan bachayenge", aane walon ke liye nishani'],
 ['Yajooj Majooj: qayamat ki bari nishani',K,'Al-Kahf 18:94-99, Al-Anbiya 21:96-97, Sahih Muslim 2937','Deewar ke peeche qaum, roz khodna, In sha Allah, Isa (AS) ke zamane mein nikalna, Tabariya ka paani, halakat'],
-['Dajjal: sab se bara fitna',K,'Sahih Muslim 2937, Bukhari 7131, Muslim 2942 (Tameem Dari)','Kana, "kaf fa ra", jannat aur aag ulti, 40 din, Makkah Madinah mein dakhil nahi, Surah Kahf ki pehli 10 ayat, Bab-e-Lud'],
+['Dajjal: sab se bara fitna',K,'Sahih Muslim 2937, Bukhari 7131, Muslim 2942 (Tameem Dari)','Kana, "kaf fa ra", jannat aur aag ulti, 40 din, Makkah Madinah mein dakhil nahi, Surah Kahf ki pehli 10 ayat, Bab-e-Lud','Cold open: aik shakhs jis ke paas jannat bhi hai aur aag bhi, magar dono ulti. Zaviya: aaj ke fitnon se pehchaan aur bachao ke sahih tareeqe.'],
 ['Imam Mahdi ka zahoor',K,'Abu Dawud 4282-4286, Tirmidhi 2230','Nabi ﷺ ki nasl se, naam Muhammad, zameen adl se bhar degi; ehtiyaat: sirf sahih/hasan riwayat'],
 ['Hazrat Isa (AS) ka nuzool',K,'Bukhari 3448, Muslim 155, Muslim 2937','Damishq ke safed minaar ke paas, Dajjal ka qatl, saleeb torna, adl'],
 ['Dabbat-ul-Ard aur suraj maghrib se',K,'An-Naml 27:82, Al-An\'am 6:158, Bukhari 4635, Muslim 2941','Zameen se janwar, logon se baat, suraj maghrib se, tauba ka darwaza band'],
@@ -2592,7 +2592,17 @@ const STORIES=[
 ['Ghazwa-e-Uhud ka sabaq',S,'Aal-Imran 3:121-175, Bukhari 4043','Teer andazon ka pahar, hukm chhorna, nuqsan, sabr aur ita\'at ka sabaq'],
 ['Ghazwa-e-Khandaq',S,'Al-Ahzab 33:9-27, Bukhari 4101','Khandaq khodna, sardi aur bhook, chattan par teen zarbein, aandhi, lashkar bhaag gaye'],
 ['Fath-e-Makkah: maafi ka din',S,'An-Nasr 110, Al-Isra 17:81, Bukhari 4287','10,000 ka lashkar, bina khoon dakhil, buton ka girna, "aaj tum par koi malamat nahi"'],
-['Hazrat Bilal (RA) ka sabr: Ahad Ahad',S,'Seerat Ibn Hisham; Ibn Majah 150','Garam ret, pathar, "Ahad Ahad", Abu Bakr (RA) ne azaad kiya, pehli azaan (chehra na dikhayein)'],
+['Hazrat Bilal (RA) ka sabr: Ahad Ahad',S,'Seerat Ibn Hisham; Ibn Majah 150','Garam ret, pathar, "Ahad Ahad", Abu Bakr (RA) ne azaad kiya, pehli azaan (chehra na dikhayein)','Cold open: dopahar ki jalti ret, seene par pathar, aur sirf aik lafz: Ahad. Zaviya: jis ghulam ki awaaz ko Allah ne pehli azaan bana diya.'],
+['Khadija (RA): jab sab ne jhutlaya, unhon ne kaha "Allah aap ko kabhi ruswa nahi karega"',E,'Bukhari 3, 3818-3821; Muslim 2432-2435','Ghaar-e-Hira se kaanpte laut-na, Khadija ki tasalli, Waraqa bin Naufal, maal aur jaan qurban, Shi\'b-e-Abi Talib ka muhasira, Aam-ul-Huzn (chehre nahi)','Cold open: kaanpta hua dil, aik ghar, aur aik biwi jo kehti hai "Allah aap ko kabhi ruswa nahi karega". Zaviya: Islam ki pehli momin aur sab se wafadar saathi.'],
+['Fatima Zahra (RA): Nabi ﷺ ka tukra',E,'Bukhari 3714, 3623-3624, 3113; Muslim 2449-2450','Bachpan mein Makkah ke zulm, waalid ki khidmat, saadi shadi, chakki aur Tasbeeh-e-Fatima, aakhri bimari mein raaz ki baat, 6 maah baad wafaat (chehra nahi)','Cold open: Nabi ﷺ ne kaan mein kuch kaha, wo roin; phir kuch aur kaha, wo muskurain. Raaz kya tha? Zaviya: beti, maa aur sabr ki misaal.'],
+['Ali (RA) aur Fatima (RA): chakki, tasbeeh aur aakhri raat',E,'Bukhari 3113, 3705; Bukhari 4240-4241','Saada nikah aur mahr mein zirah, haathon ke chaale, khadim ke bajaye tasbeeh ka tohfa, Nabi ﷺ ki judai, raat ki tadfeen (chehre nahi)','Cold open: thake haath, aik chakki, aur aik tohfa jo khadim se behtar tha. Zaviya: saadgi mein mohabbat, har ghar ke liye sabaq.'],
+['Ali (RA): bachpan ke imaan se Khaibar ke jhande tak',E,'Bukhari 3701-3702, 4210, 3706','Bachon mein pehle musalman, Hijrat ki raat bistar par, Badr, Khaibar ka jhanda "kal yeh jhanda us ko dunga...", ilm aur adl (chehra nahi, gore nahi)','Cold open: "kal yeh jhanda us shakhs ko dunga jis se Allah aur us ka Rasool mohabbat karte hain"; saari raat har koi sochta raha. Zaviya: bahaduri se zyada imaan.'],
+['Hamza (RA): shikaar se lautay sher ne Abu Jahl ka ghuroor tora',E,'Bukhari 4072 (Wahshi ka bayan); Seerat Ibn Hisham','Shikaar se wapsi, bhateeje ki tauheen ki khabar, Abu Jahl par kamaan, imaan, Badr, Uhud mein shahadat, Wahshi ka baad mein Islam (gore nahi)','Cold open: aik shikaari kamaan uthaye Kaaba ki taraf badhta hai; Makkah khamosh. Zaviya: Asadullah aur maafi ki kahani (Wahshi).'],
+['Umar (RA) ka Islam: talwar le kar nikle, Quran sun kar jhuk gaye',E,'Tirmidhi 3681 (dua); Seerat Ibn Hisham (tafseel par ikhtilaf bata dein)','Nabi ﷺ ki dua "Umar ke zariye Islam ko izzat de", behan ka ghar, Surah Taha, Dar-e-Arqam, khule aam namaz (chehra nahi)','Cold open: aik shakhs nangi talwar le kar nikla, iraada qatl ka tha; wapas aaya to sab se bara muhafiz ban chuka tha. Zaviya: aik dua jo poori tareekh badal gayi.'],
+['Sumayyah (RA): Islam ki pehli shaheeda',E,'Seerat Ibn Hisham; Ibn Sa\'d Tabaqat; al-Isabah (Ibn Hajar)','Yasir ka khandan, Makkah ki garmi mein azaab, "sabr karo Aal-e-Yasir, tumhara wada jannat hai", shahadat (gore nahi)','Cold open: Makkah ki tapti ret, aik boorha khandan, aur aik wada: jannat. Zaviya: kamzor samjhi jaane wali aurat ki sab se mazboot gawahi.'],
+['Asma bint Abi Bakr (RA): Hijrat ki raat ka raaz',E,'Bukhari 2979, 3905, 5224','Ghaar tak khana, kamarband ke do tukre (Dhat-un-Nitaqain), Abu Jahl ka thappar, budhape mein beta (sabr)','Cold open: andheri raat, pahar ka rasta, aik larki ke haath mein khana; peeche Quraish. Zaviya: Hijrat ki chhupi heroine.'],
+['Karbala: Imam Hussain (RA) ki qurbani aur sabaq',E,'Bukhari 3748, 3753; Tirmidhi 3768, 3775','Jannat ke jawanon ke sardar, Kufa ke khat, safar, pyaas, sabr aur haq par qayam; adab aur ittihad ka sabaq (kisi firqe ki tauheen nahi, gore nahi, sirf door ke manazir)','Cold open: Furat ka kinara, pani saamne magar pahuch se door. Zaviya: zulm ke saamne sar na jhukana; ummat ke ittihad ka sabaq.'],
+['Mansa Musa ka Hajj: sona jis ne Misr ka bazaar gira diya',H,'al-Umari Masalik al-Absar; Ibn Khaldun al-Ibar; Ibn Battuta Rihla (Mali)','Mali ki saltanat, 1324 ka Hajj qafila, Qahira mein sona baantna, qeemat girna, Timbuktu ki masjid aur madrasay','Cold open: registan mein hazaron oont, har oont par sona, aur aik badshah jo Allah ke ghar ja raha hai. Zaviya: daulat ka sahi istemal: ilm aur masjidein.'],
 ['Salman Farsi (RA): sach ki talash ka safar',H,'Musnad Ahmad 23737; Seerat Ibn Hisham','Faris ka aatish-kada, Isai rahibon ke paas safar, ghulami, Madinah ki khajoorein, nishaniyan poori hona (chehra nahi)'],
 ['Abu Bakr Siddiq (RA): sab se mushkil khilafat',H,'Bukhari 1399-1400, 3668; Tareekh al-Tabari','Nabi ﷺ ki wafaat ka sadma, "jo Muhammad ki ibadat karta tha...", murtad aur zakat ke munkir, Usama ka lashkar (chehre nahi)'],
 ['Umar (RA) ka adl: raat ki gasht',H,'Tareekh al-Tabari; Ibn Kathir al-Bidaya wan-Nihaya','Raat ko Madinah ki galiyan, bhooke bachon wali maa, aate ki bori khud uthana, khalifa ka hisaab (chehra nahi)'],
@@ -2615,7 +2625,7 @@ const box=document.createElement('div');box.className='card';box.id='cLib';
 box.innerHTML=`<h2>📚 Islamic kahaniyon ki library (${STORIES.length})</h2>
 <small>Sab 25 Anbiya, Quran ke waqiat, Qiyamat ki nishaniyan aur Seerat. Har kahani ke hawale saath hain. <b>Video banao</b> dabayein: brain poori script + scenes likhega, phir project.json khud download hogi; laptop par <code>cinematic.bat</code> par double-click se poori video ban jati hai.</small>
 <div class="row" style="margin-top:8px"><div><input id="cLibQ" placeholder="Talash: Yusuf, Dajjal, kashti, Badr..."></div>
-<div><select id="cLibCat"><option value="">Sab</option>${[A,Q,K,S,H].map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+<div><select id="cLibCat"><option value="">Sab</option>${[A,Q,K,S,H,E].map(c=>`<option>${c}</option>`).join('')}</select></div></div>
 <div id="cLibList" style="max-height:520px;overflow:auto;margin-top:8px"></div>`;
 const sec=$('sec-cine'); sec.insertBefore(box,sec.children[1]);
 const done=()=>{try{return JSON.parse(localStorage.getItem('fvs_cine_done')||'{}');}catch(e){return{};}};
@@ -2626,7 +2636,7 @@ function render(){
      <div><b>${escH(s[0])}</b> ${D[i]?'<small style="color:var(--acc)">✓ bani</small>':''}<br><small>${escH(s[1])} · ${escH(s[2])}</small></div>
      <div class="flex" style="gap:6px;flex:none"><button class="sm" data-lfill="${i}">Bharo</button><button class="sm pri" data-lgo="${i}">▶ Video banao</button></div></div>`).join('')||'<small>Kuch nahi mila.</small>';
 }
-function fill(i){const s=STORIES[i];$('cTopic').value=s[0]+'. Kahani ka khaka: '+s[3];$('cRefs').value=s[2];$('cSeries').value=s[1];window.CINE_LAST=i;}
+function fill(i){const s=STORIES[i];$('cTopic').value=s[0]+'. Kahani ka khaka: '+s[3]+(s[4]?'. HOOK/ZAVIYA (is se shuru karo, apne alfaaz mein): '+s[4]:'');$('cRefs').value=s[2];$('cSeries').value=s[1];window.CINE_LAST=i;}
 $('cLibList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lfill){fill(+b.dataset.lfill);window.scrollTo(0,0);toast('Bhar diya, ab doraniya chun kar banao');}
   if(b.dataset.lgo){const i=+b.dataset.lgo;fill(i);window.scrollTo(0,0);toast('Video ki script shuru...');
@@ -2656,7 +2666,9 @@ const CORE=[
  'RETENTION: every 2-3 minutes open a new loop ("aage jo hua, us ne sab badal diya...") and end every chapter on a small cliffhanger.',
  'STYLE: speak to the viewer ("zara sochiye..."), use sensory detail (sound of wind, heat of sand), contrast stakes (few vs many, weak vs strong) and short punchy sentences mixed with longer ones.',
  'ENDING: close with a clear lesson for today\'s life, a short dua, and a soft line asking viewers which story they want next.',
- 'TITLES: pattern "(Full Movie) <Hero/Event>: <emotional promise> | Hindi/Urdu"; thumbnail = one silhouette or symbol, high contrast, 2-4 big words, never a face of a holy figure.'];
+ 'TITLES: pattern "(Full Movie) <Hero/Event>: <emotional promise> | Hindi/Urdu" or "<Name> Ka Waqia | <contrast line, e.g. Talwar Se Nahi, Insaaf Se>"; thumbnail = one silhouette or symbol, high contrast, 2-4 big words, never a face of a holy figure.',
+ 'ANGLE: tell every story through human relationships and emotion (family, loyalty, sacrifice, betrayal, forgiveness) and a mystery question, not as a dry list of facts; the human angle gets 10x more views than plain prophet facts.',
+ 'DESCRIPTION: open with one emotional quote line from the cold open, then "Is video mein:" chapter bullets with timestamps, then sources (Quran/Hadith/books), then an AI-visuals disclaimer.'];
 window.CINE_CORE=CORE;
 window.CINE_LESSONS=()=>{const l=getL().filter(x=>!x.off);return '\nCHANNEL RULES (always follow):\n'+CORE.map(x=>'- '+x).join('\n')+(l.length?'\nLESSONS LEARNED from earlier episodes and the channel results (follow them strictly):\n'+l.map(x=>'- '+x.t).join('\n'):'');};
 function addLessons(arr,src){const L=getL();let n=0;(arr||[]).forEach(t=>{t=String(t||'').trim().slice(0,220);if(t&&!L.some(x=>x.t.toLowerCase()===t.toLowerCase())){L.unshift({t,src,at:new Date().toISOString().slice(0,10)});n++;}});setL(L);renderL();return n;}

@@ -163,7 +163,9 @@ docs/02-wangp.md
 docs/03-free-tools.md
 ```
 
-## 🤖 Auto-Pilot + Self-improvement (v3.2.0)
+## 🤖 Auto-Pilot + Self-improvement (v3.3.0)
+- **Library 82:** nayi qisam *Ahl-e-Bait aur Sahabiyat* (Khadija, Fatima Zahra, Ali-Fatima, Ali, Hamza, Umar ka Islam, Sumayyah, Asma, Karbala) + Mansa Musa. 17 kahaniyon par tayyar **cold-open hook aur zaviya** (Bharo/Video banao par khud prompt mein jata hai).
+- **Naye usool:** har kahani rishton aur jazbaat ke zaviye se; title `<Naam> Ka Waqia | <contrast line>`; description: jazbati quote, chapters, hawale, AI disclaimer.
 - **🛡️ Pakke usool (hamesha on):** apna original script, jang mein khoon/gore nahi (age-restriction se bachao), kisi group ki tauheen nahi, clickbait nahi, kamzor riwayat ho to bata dena. Upload par YouTube Studio mein "Altered or synthetic content: Yes" (SEO file mein checklist).
 - **Dilchasp pattern:** 10-15 second ka cold-open hook, har 2-3 minute naya sawal (open loop), har chapter ke aakhir mein cliffhanger, aakhir mein sabaq + dua, title `(Full Movie) ... | Hindi/Urdu`.
 - **Library 72 kahaniyan:** 17 nayi Islami tareekh (Salman Farsi, Abu Bakr, Umar ka adl, Khalid bin Waleed, Yarmouk, Qadisiyyah, Uthman, Umar bin Abdul Aziz, Tariq bin Ziyad, Muhammad bin Qasim, Imam Ahmad, Imam Bukhari, Salahuddin, Baghdad 1258, Ain Jalut, 1453, Ibn Battuta).
