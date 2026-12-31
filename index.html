@@ -2495,6 +2495,262 @@ try{commands.push({label:'Islamic kahaniyon ki library',group:'Navigate',run:()=
 })();
 </script>
 <script>
+/* ===== Kimi Chat: likh kar ya bol kar baat, files ke saath, Live baat, aur studio ke kaam (AI Brain ka executor) ===== */
+(()=>{
+'use strict';
+ICONS.chat='<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>';
+SECS.chat='Kimi Chat';
+const nav=document.createElement('a');nav.dataset.sec='chat';nav.dataset.ic='chat';
+nav.innerHTML='<svg viewBox="0 0 24 24">'+ICONS.chat+'</svg><span>Kimi Chat</span><b style="margin-left:auto;font:9px JetBrains Mono,monospace;color:var(--acc)">LIVE</b>';
+const bn=document.querySelector('#nav a[data-sec="brain"]'); if(bn) bn.after(nav); else $('nav').insertBefore(nav,$('nav').children[1]);
+const css=document.createElement('style');
+css.textContent=`.kc-log{max-height:58vh;overflow:auto;margin-top:10px;padding-right:4px}
+.kc-msg{padding:10px 12px;border-radius:12px;margin:8px 0;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.6;border:1px solid var(--line)}
+.kc-me{background:rgba(198,244,50,.07);margin-left:12%}.kc-ai{background:var(--panel2);margin-right:8%}.kc-note{color:var(--mut);font-size:12.5px;border-style:dashed}
+.kc-msg.ur{font-size:17px;line-height:2.1}.kc-who{display:block;font-size:11px;color:var(--mut);margin-bottom:2px;font-family:'JetBrains Mono',monospace}
+.kc-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.kc-bar button,.kc-bar select,.kc-att{min-height:40px}
+.kc-bar label{display:inline-flex;gap:6px;align-items:center;width:auto;margin:0;font-size:12.5px}.kc-bar label input{width:auto}
+.kc-att{display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:var(--panel2)}
+.kc-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kc-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:3px 6px 3px 10px;font-size:12px;background:#0e1315}
+.kc-chip img{height:28px;border-radius:4px}.kc-chip button{padding:0 7px;min-height:0;border-radius:12px}
+#kcIn{min-height:70px}#kcLiveBar{margin-top:8px;padding:10px;border:1px solid var(--bad);border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#kcLiveBar.hide{display:none}.kc-mic-on{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+@media (max-width:900px){.kc-me,.kc-ai{margin-left:0;margin-right:0}.kc-log{max-height:52vh}}`;
+document.head.appendChild(css);
+const sec=document.createElement('section');sec.className='sec';sec.id='sec-chat';
+sec.innerHTML=`<div class="card">
+  <h2>💬 Kimi Chat</h2>
+  <small>Roman Urdu, Urdu ya English mein likhein ya 🎤 se bolein, Kimi usi zaban mein jawab dega. 📎 se tasveer, text, markdown, JSON, CSV ya PDF bhi bhej sakte hain. Studio ka kaam bhi karwayein, masalan: "cinematic video banao Hazrat Yunus par 20 minute" ya "Image page par barish mein masjid ki tasveer banao". 🔴 Live baat: aap bolein, Kimi bol kar jawab de, phir dobara sunay.</small>
+  <div id="kcInfo" style="margin-top:6px"></div>
+  <div id="kcLog" class="kc-log"></div>
+  <div id="kcFiles" class="kc-files"></div>
+  <textarea id="kcIn" placeholder="Yahan likhein... (Enter = bhejo, Shift+Enter = nayi line)"></textarea>
+  <div class="kc-bar">
+    <button class="pri" id="kcSend">Bhejo</button>
+    <label class="kc-att" title="Tasveer, txt, md, json, csv, pdf">📎 File<input type="file" id="kcFile" multiple accept="image/*,.txt,.md,.markdown,.json,.csv,.tsv,.log,.pdf,text/*,application/json,application/pdf" style="display:none"></label>
+    <button id="kcMic" title="Bol kar likhwayein">🎤 Bolo</button>
+    <select id="kcLang" title="Bolne ki zaban" style="width:auto"><option value="ur-PK">Urdu (ur-PK)</option><option value="en-US">English (en-US)</option></select>
+    <button id="kcLive">🔴 Live baat</button>
+    <button id="kcStop">⏹ Roko</button>
+    <button id="kcClear">🗑 Chat saaf karo</button>
+    <label><input type="checkbox" id="kcActs" checked> Studio ke kaam</label>
+    <label><input type="checkbox" id="kcSpeak"> Jawab bol kar sunao</label>
+  </div>
+  <div id="kcLiveBar" class="hide">🔴 <b>Live baat</b> <span id="kcLiveSt">sun raha hoon...</span> <button class="pri" id="kcLiveStop">⏹ Live band karo</button></div>
+</div>`;
+const home=$('sec-home'); if(home) document.querySelector('#main').insertBefore(sec,home); else document.querySelector('#main').appendChild(sec);
+
+/* ---------- haalat ---------- */
+let HIST=jGet('chat_hist',[]); if(!Array.isArray(HIST)) HIST=[];
+let FILES=[], BUSY=false, ABORT=null, LIVE=false, REC=null, PENDING=null, STOPPED=false;
+const MAX_TXT=60000, MAX_ALL=120000;
+const isUr=t=>(String(t).match(/[\u0600-\u06FF]/g)||[]).length>String(t).length*0.3;
+function save(){ jSet('chat_hist',HIST.slice(-80)); }
+function bubble(role,text,files){
+  const d=document.createElement('div'); d.className='kc-msg '+(role==='user'?'kc-me':role==='note'?'kc-note':'kc-ai');
+  d.setAttribute('dir','auto'); if(isUr(text)) d.classList.add('ur');
+  const who=document.createElement('span'); who.className='kc-who'; who.textContent=role==='user'?'Aap':role==='note'?'Studio':'Kimi';
+  const body=document.createElement('span'); body.textContent=text+((files&&files.length)?'\n📎 '+files.join(', '):'');
+  d.appendChild(who); d.appendChild(body); $('kcLog').appendChild(d); $('kcLog').scrollTop=1e9; return body;
+}
+function note(t){ bubble('note',t); HIST.push({role:'note',text:t}); save(); }
+function renderAll(){ $('kcLog').innerHTML=''; HIST.forEach(m=>bubble(m.role,m.text,m.files)); if(!HIST.length) bubble('note','Assalam o Alaikum! Kuch bhi poochein ya kaam batayein. Misaal: "Hazrat Nooh ki kahani 5 line mein", ya "cinematic video banao Hazrat Yunus par 20 minute".'); }
+function info(){
+  const k=!!$('kimiKey').value.trim();
+  $('kcInfo').innerHTML=`<small>Kimi: <b>${escH($('kimiModel').value||'kimi-k3.2-flash')}</b> · ${k?'key tayyar':'<span style="color:var(--warn)">Kimi key nahi, free brains se chalega (<a href="#settings">Settings</a>)</span>'} · Kimi na chale to khud free brains (Auto) par</small>`;
+}
+ON_ENTER.chat=()=>{info();setTimeout(()=>{$('kcLog').scrollTop=1e9;},30);};
+['kimiKey','kimiModel','kimiUrl'].forEach(id=>{const e=$(id); if(e) e.addEventListener('change',info);});
+
+/* ---------- files ---------- */
+function chips(){ $('kcFiles').innerHTML=FILES.map((f,i)=>`<span class="kc-chip">${f.kind==='image'?`<img src="${f.data}" alt="">`:'📄'} ${escH(f.name)}${f.cut?' (kata hua)':''} <button data-kcx="${i}" title="Hatao">×</button></span>`).join(''); }
+$('kcFiles').addEventListener('click',e=>{const b=e.target.closest('[data-kcx]'); if(b){ FILES.splice(+b.dataset.kcx,1); chips(); }});
+async function shrinkImage(f){
+  const url=await fileToDataURL(f); if(f.size<1.5e6) return url;
+  const im=await loadImg(url); const k=Math.min(1,1600/Math.max(im.width,im.height)); const c=document.createElement('canvas');
+  c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.85);
+}
+let PDFJS=null;
+function loadPdfJs(){
+  if(PDFJS) return PDFJS;
+  PDFJS=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); }catch(e){ rej(e); } };
+    s.onerror=()=>{ PDFJS=null; rej(new Error('PDF reader load nahi hua (internet?)')); }; document.head.appendChild(s); });
+  return PDFJS;
+}
+async function pdfText(f){
+  const lib=await loadPdfJs(); const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise; let out='';
+  for(let i=1;i<=Math.min(doc.numPages,40)&&out.length<MAX_TXT;i++){ const pg=await doc.getPage(i); const tc=await pg.getTextContent(); out+=`\n--- safha ${i} ---\n`+tc.items.map(x=>x.str).join(' '); }
+  return out;
+}
+$('kcFile').addEventListener('change',async e=>{
+  for(const f of Array.from(e.target.files||[])){
+    try{
+      if(/^image\//.test(f.type)){ FILES.push({name:f.name,kind:'image',data:await shrinkImage(f)}); }
+      else if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){ toast('PDF parh raha hoon...'); let t=await pdfText(f); const cut=t.length>MAX_TXT; FILES.push({name:f.name,kind:'text',data:t.slice(0,MAX_TXT),cut}); }
+      else if(/^text\//.test(f.type)||/\.(txt|md|markdown|json|csv|tsv|log)$/i.test(f.name)||f.type==='application/json'){ const t=await f.text(); const cut=t.length>MAX_TXT; FILES.push({name:f.name,kind:'text',data:t.slice(0,MAX_TXT),cut}); }
+      else toast(f.name+': yeh file qisam abhi nahi chalti (tasveer, txt, md, json, csv, pdf chalti hain)');
+    }catch(err){ toast(f.name+': '+err.message); }
+  }
+  e.target.value=''; chips();
+});
+
+/* ---------- Kimi (stream) + free brains fallback ---------- */
+const ACT_HELP=()=>{ const S=(window.BRAIN_API&&BRAIN_API.SYS)||''; const i=S.indexOf('Generic actions'); return i>=0?S.slice(i):''; };
+function sysText(live){
+  return `You are Kimi inside "Faheem AI Studio", a free video studio for the Urdu YouTube channels "Ilm Ki Duniya Kids" and "Cinematic Islamic History". Chat naturally and helpfully.
+ALWAYS reply in the same language AND script the user used: Roman Urdu -> Roman Urdu, Urdu script -> Urdu script, English -> English.
+${live?'This is a LIVE VOICE conversation: answer in 1 to 3 short spoken sentences, no markdown, no lists, no emojis.':'Keep answers clear; use detail only when asked.'}
+When writing Islamic content: Quran and Sahih Hadith only, never invent; never depict any Prophet, Sahabi, holy figure or Allah.`+
+  ($('kcActs').checked&&window.BRAIN_API?`
+STUDIO ACTIONS: only when the user asks you to DO something in the studio (make a video, episode or image, open a page, fill a form, download...), first write your short reply, then on a NEW LINE write exactly <<ACTIONS>> followed by ONE JSON object {"actions":[...],"done":true|false}. Use "done":false when you need to see the page controls after these actions to continue. For a cinematic history video always use the single "cinematic" action. Never write <<ACTIONS>> in normal chat.
+${ACT_HELP()}`:'');
+}
+function sysJSON(live){ return sysText(live).replace(/then on a NEW LINE write exactly <<ACTIONS>> followed by ONE JSON object \{"actions":\[\.\.\.\],"done":true\|false\}/,'put them in "actions"').replace(/Never write <<ACTIONS>> in normal chat\./,'')+'\nReturn ONLY JSON: {"reply":"your answer for the user","actions":[],"done":true}'; }
+
+async function kimiStream(messages,onDelta){
+  const key=$('kimiKey').value.trim(); if(!key) throw Object.assign(new Error('Kimi key nahi'),{nokey:true});
+  if(/^sk-kimi-/i.test(key)) throw new Error('yeh Kimi Code ki key hai, browser mein nahi chalti (platform.kimi.ai ki API key chahiye)');
+  ABORT=new AbortController();
+  const r=await F(kimiBase()+'/chat/completions',{method:'POST',signal:ABORT.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+    body:JSON.stringify({model:$('kimiModel').value||'kimi-k3.2-flash',messages,stream:true,temperature:0.6})});
+  if(!r.ok){ const j=await r.json().catch(()=>({})); const m=(j.error&&j.error.message)||('HTTP '+r.status);
+    throw Object.assign(new Error('Kimi: '+(r.status===401?'key ghalat hai':r.status===429?'had se zyada requests':/balance|insufficient|recharge|quota/i.test(m)?'balance khatam (platform.kimi.ai par recharge)':m)),{status:r.status,raw:m}); }
+  const ct=r.headers.get('content-type')||'';
+  if(!r.body||!/event-stream/i.test(ct)){ const j=await r.json().catch(()=>({})); const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''; onDelta(t); return t; }
+  const rd=r.body.getReader(), dec=new TextDecoder(); let buf='', full='';
+  for(;;){ const x=await rd.read(); if(x.done) break; buf+=dec.decode(x.value,{stream:true}); let i;
+    while((i=buf.indexOf('\n'))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(!line.startsWith('data:')) continue; const d=line.slice(5).trim(); if(d==='[DONE]') return full;
+      try{ const j=JSON.parse(d); const c=j.choices&&j.choices[0]&&j.choices[0].delta; const t=c&&c.content; if(t){ full+=t; onDelta(t); } }catch(e){} } }
+  return full;
+}
+function splitActions(t){
+  t=String(t||'').replace(/<think>[\s\S]*?<\/think>/g,''); const i=t.indexOf('<<ACTIONS>>'); if(i<0) return {reply:t.trim(),actions:[],done:true};
+  let obj={}; try{ obj=parseJSON(t.slice(i+11)); }catch(e){ obj={}; }
+  return {reply:t.slice(0,i).trim(),actions:Array.isArray(obj.actions)?obj.actions:[],done:obj.done!==false};
+}
+/* ek jawab: pehle Kimi (stream), tasveer na mane to bina tasveer, Kimi na chale to free brains */
+async function askOnce(messages,live,show){
+  let shown='';
+  const onDelta=t=>{ shown+=t; const cut=shown.indexOf('<<'); show(cut>=0?shown.slice(0,cut):shown); };
+  try{ return splitActions(await kimiStream(messages,onDelta)); }
+  catch(e){
+    if(e.name==='AbortError') throw e;
+    const hasImg=messages.some(m=>Array.isArray(m.content)&&m.content.some(c=>c.type==='image_url'));
+    if(hasImg&&!e.nokey&&(e.status===400||e.status===422||/image|vision|multimodal|content/i.test(e.raw||e.message))){
+      note('Is Kimi model ne tasveer qabool nahi ki, is liye tasveer ke bagair bhej raha hoon. Tasveer samjhani ho to Settings mein vision wala Kimi model chunein.');
+      shown=''; const plain=messages.map(m=>Array.isArray(m.content)?{role:m.role,content:m.content.filter(c=>c.type==='text').map(c=>c.text).join('\n')+'\n[Tasveer bheji gayi thi magar yeh model tasveer nahi dekh sakta]'}:m);
+      try{ return splitActions(await kimiStream(plain,onDelta)); }catch(e2){ if(e2.name==='AbortError') throw e2; e=e2; }
+    }
+    if(!window.BRAINS) throw e;
+    note((e.nokey?'Kimi key nahi':'Kimi nahi chala ('+e.message+')')+', free brain (Auto) se jawab...');
+    const conv=messages.filter(m=>m.role!=='system').map(m=>(m.role==='user'?'User: ':'Assistant: ')+(Array.isArray(m.content)?m.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'):m.content)).join('\n\n');
+    const r=await BRAINS.chat('Conversation so far:\n'+conv.slice(-24000)+'\n\nReply to the last User message.',sysJSON(live),['kimi'])||{};
+    const reply=String(r.reply||r.answer||r.text||'').trim(); show(reply);
+    return {reply,actions:Array.isArray(r.actions)?r.actions:[],done:r.done!==false};
+  }
+}
+
+/* ---------- bhejo ---------- */
+function histMsgs(){ return HIST.filter(m=>m.role==='user'||m.role==='assistant').slice(-16).map(m=>({role:m.role,content:m.text+((m.files&&m.files.length)?'\n[files: '+m.files.join(', ')+']':'')})); }
+async function runActions(list){
+  if(!window.BRAIN_API) return ['FAIL AI Brain nahi mila'];
+  BRAIN_API.resetStop();
+  return await BRAIN_API.runList(list,(who,t)=>note(t),()=>STOPPED);
+}
+async function send(text,opt){
+  opt=opt||{}; text=String(text||'').trim(); if(BUSY) return ''; if(!text&&!FILES.length) return '';
+  if(PENDING&&/^(haan|han|ji|jee|yes|ok|okay|chalao|theek|kar do|karo)/i.test(text)){ const l=PENDING; PENDING=null; HIST.push({role:'user',text}); bubble('user',text); save(); await runActions(l); return ''; }
+  PENDING=null; STOPPED=false; BUSY=true; $('kcSend').disabled=true; $('kcSend').textContent='Soch raha hai...';
+  const files=FILES; FILES=[]; chips();
+  let txt=text||'(file dekhein)'; let budget=MAX_ALL;
+  files.filter(f=>f.kind==='text').forEach(f=>{ const t=f.data.slice(0,Math.max(0,budget)); budget-=t.length; txt+=`\n\n[File: ${f.name}${f.cut||t.length<f.data.length?' (sirf shuru ka hissa)':''}]\n\`\`\`\n${t}\n\`\`\``; });
+  const imgs=files.filter(f=>f.kind==='image');
+  const content=imgs.length?[{type:'text',text:txt}].concat(imgs.map(f=>({type:'image_url',image_url:{url:f.data}}))):txt;
+  const names=files.map(f=>f.name);
+  bubble('user',text,names); const msgs=[{role:'system',content:sysText(opt.live)}].concat(histMsgs()).concat([{role:'user',content}]);
+  HIST.push({role:'user',text,files:names}); save();
+  let finalReply='';
+  try{
+    for(let step=0;step<8&&!STOPPED;step++){
+      const body=bubble('assistant','…');
+      const r=await askOnce(msgs,opt.live,t=>{ body.textContent=t||'…'; body.parentNode.classList.toggle('ur',isUr(t)); $('kcLog').scrollTop=1e9; });
+      body.textContent=r.reply||(r.actions.length?'Theek hai, kar raha hoon...':'(khaali jawab)');
+      if(r.reply){ finalReply=r.reply; HIST.push({role:'assistant',text:r.reply}); save(); msgs.push({role:'assistant',content:r.reply}); }
+      if(!r.actions.length||!$('kcActs').checked) break;
+      if(!$('aiAuto').checked){ PENDING=r.actions; note('Yeh karna hai: '+r.actions.map(a=>a.do+(a.page?' '+a.page:a.id?' '+a.id:a.topic?' '+a.topic:'')).join(', ')+'. Chalaun? "haan" likhein. (AI Brain page par "Actions khud chalao" band hai)'); break; }
+      const res=await runActions(r.actions);
+      if(r.done) break;
+      let st=''; try{ st=JSON.stringify(BRAIN_API.state()).slice(0,30000); }catch(e){}
+      msgs.push({role:'user',content:`Results of your actions: ${res.join(' | ')}\nDashboard state now: ${st}\nContinue the request. Use <<ACTIONS>> again only if more actions are needed.`});
+    }
+  }catch(e){ if(e.name==='AbortError'){ note('Rok diya.'); } else note('Masla: '+e.message+' (Settings mein "Kimi check" ya "Sab brains check karo" dabayein)'); }
+  BUSY=false; $('kcSend').disabled=false; $('kcSend').textContent='Bhejo'; ABORT=null;
+  if(finalReply&&($('kcSpeak').checked||opt.live)&&!STOPPED) await speak(finalReply);
+  return finalReply;
+}
+$('kcSend').onclick=()=>{ const t=$('kcIn').value; $('kcIn').value=''; send(t); };
+$('kcIn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); $('kcSend').click(); } });
+$('kcClear').onclick=()=>{ if(!window.confirm('Poori chat mita doon?')) return; HIST=[]; PENDING=null; save(); renderAll(); };
+
+/* ---------- awaaz: sunna (SpeechRecognition) aur bolna (speechSynthesis) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(){
+  return new Promise(res=>{
+    if(!SR){ toast('Is browser mein mic se likhna nahi chalta. Chrome ya Edge istemal karein.'); res(''); return; }
+    const rec=new SR(); REC=rec; rec.lang=$('kcLang').value; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    let fin='', done=false; const base=$('kcIn').value?($('kcIn').value.trim()+' '):'';
+    $('kcMic').classList.add('kc-mic-on');
+    rec.onresult=e=>{ let inter=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=t+' '; else inter+=t; } $('kcIn').value=base+fin+inter; };
+    rec.onerror=e=>{ if(e.error==='not-allowed') toast('Mic ki ijazat nahi mili. Browser address bar mein mic Allow karein.'); else if(e.error!=='no-speech'&&e.error!=='aborted') toast('Mic: '+e.error); };
+    rec.onend=()=>{ if(done) return; done=true; REC=null; $('kcMic').classList.remove('kc-mic-on'); res(fin.trim()); };
+    try{ rec.start(); }catch(e){ done=true; $('kcMic').classList.remove('kc-mic-on'); res(''); }
+  });
+}
+$('kcMic').onclick=async()=>{ if(REC){ try{REC.stop();}catch(e){} return; } await listen(); $('kcIn').focus(); };
+function pickVoice(){
+  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  return vs.find(v=>/^ur/i.test(v.lang))||vs.find(v=>/urdu/i.test(v.name))||vs.find(v=>/^en[-_](IN|PK)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+}
+if(window.speechSynthesis){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices(); }catch(e){} }
+function speak(text){
+  return new Promise(res=>{
+    if(!window.speechSynthesis){ res(); return; }
+    const clean=String(text).replace(/```[\s\S]*?```/g,' ').replace(/[*_#>`~|]/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim();
+    const parts=(clean.match(/[^.!?۔؟\n]+[.!?۔؟]*/g)||[clean]).reduce((a,s)=>{ s=s.trim(); if(!s) return a; if(a.length&&(a[a.length-1]+' '+s).length<180) a[a.length-1]+=' '+s; else a.push(s); return a; },[]);
+    if(!parts.length){ res(); return; }
+    const v=pickVoice(); let i=0; speechSynthesis.cancel(); if(LIVE) $('kcLiveSt').textContent='bol raha hoon...';
+    const next=()=>{ if(i>=parts.length||STOPPED){ res(); return; } const u=new SpeechSynthesisUtterance(parts[i++]); if(v){ u.voice=v; u.lang=v.lang; } else u.lang=isUr(clean)?'ur-PK':'en-US'; u.rate=1; u.onend=next; u.onerror=()=>res(); speechSynthesis.speak(u); };
+    next();
+  });
+}
+/* Live baat: suno -> bhejo -> bol kar jawab -> phir suno, jab tak "Live band karo" na dabayein */
+async function liveLoop(){
+  let quiet=0;
+  while(LIVE){
+    $('kcLiveSt').textContent='sun raha hoon... bolein'; $('kcIn').value='';
+    const t=await listen(); if(!LIVE) break;
+    if(!t){ if(++quiet>=4){ note('Kuch sunai nahi diya, Live baat band kar di.'); stopLive(); break; } continue; }
+    quiet=0; $('kcIn').value=''; $('kcLiveSt').textContent='soch raha hoon...';
+    await send(t,{live:true});
+  }
+}
+function startLive(){
+  if(!SR){ toast('Live baat ke liye Chrome ya Edge chahiye (mic se likhna).'); return; }
+  if(LIVE) return; LIVE=true; STOPPED=false; $('kcLiveBar').classList.remove('hide'); $('kcLive').classList.add('kc-mic-on'); liveLoop();
+}
+function stopLive(){ LIVE=false; $('kcLiveBar').classList.add('hide'); $('kcLive').classList.remove('kc-mic-on'); try{REC&&REC.abort();}catch(e){} try{speechSynthesis.cancel();}catch(e){} }
+$('kcLive').onclick=()=>LIVE?stopLive():startLive();
+$('kcLiveStop').onclick=stopLive;
+$('kcStop').onclick=()=>{ STOPPED=true; stopLive(); try{ABORT&&ABORT.abort();}catch(e){} if(window.BRAIN_API) BRAIN_API.stop(); };
+
+renderAll(); info();
+if(window.FVS_CHAT_PROMPT){ $('kcIn').value=window.FVS_CHAT_PROMPT; toast('Extension se text aa gaya'); }
+try{ commands.push({label:'Kimi Chat kholo',group:'Navigate',run:()=>go('chat')}); }catch(e){}
+window.KIMICHAT={send,speak,listen,startLive,stopLive,addFile:f=>{FILES.push(f);chips();},get history(){return HIST;}};
+})();
+</script>
+<script>
 /* ===== App install (PWA) ===== */
 (()=>{
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
