@@ -2346,7 +2346,7 @@ upd();
 <script>
 /* ===== Naya version popup (version.json har 5 minute check) ===== */
 (()=>{
-const APP_VERSION='3.4.0';
+const APP_VERSION='3.5.0';
 window.APP_VERSION=APP_VERSION;
 const box=document.createElement('div');
 box.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;max-width:min(520px,92vw);display:none;padding:14px 16px;border-radius:16px;background:#151822;border:2px solid var(--acc,#7c5cff);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px;color:#e8e8ee';
@@ -2700,7 +2700,8 @@ const CORE=[
  'ANGLE: tell every story through human relationships and emotion (family, loyalty, sacrifice, betrayal, forgiveness) and a mystery question, not as a dry list of facts; the human angle gets 10x more views than plain prophet facts.',
  'DESCRIPTION: open with one emotional quote line from the cold open, then "Is video mein:" chapter bullets with timestamps, then sources (Quran/Hadith/books), then an AI-visuals disclaimer.',
  'LOOK (documentary): every 2-4 minutes, and whenever the story moves between places or empires, add a MAP scene: image_prompt "antique parchment map of <region and year>, glowing gold route lines and arrows, small army icons, top-down, cinematic light, no text" with ambience "map"; battles use ambience "battle" or "march" (distant rumble, never gore); give big numbers and dates on screen-worthy moments ("3,000 banam 2,00,000").',
- 'SOCIAL: every chapter must open with a self-contained 50-second mini-hook so it can be cut as a Short/Reel/TikTok on its own.'];
+ 'SOCIAL: every chapter must open with a self-contained 50-second mini-hook so it can be cut as a Short/Reel/TikTok on its own.',
+ 'NARRATOR STYLE: a calm, soft, confident storyteller talking to a friend: simple everyday Urdu/Hindustani, common English words where natural (empire, plan, secret, agent), short sentences of 8-14 words; open with a mysterious claim, then "lekin is kahani ko samajhne ke liye humein thora peeche jana hoga..."; introduce people through contrast (sakht vs narm, dost vs dushman); say the key line twice for weight; put "..." before every reveal for a natural pause; end each chapter with a bridge ("aur yahin se aik naya daur shuru hua..."). Never reuse any channel\'s exact lines.'];
 window.CINE_CORE=CORE;
 window.CINE_LESSONS=()=>{const l=getL().filter(x=>!x.off);return '\nCHANNEL RULES (always follow):\n'+CORE.map(x=>'- '+x).join('\n')+(l.length?'\nLESSONS LEARNED from earlier episodes and the channel results (follow them strictly):\n'+l.map(x=>'- '+x.t).join('\n'):'');};
 function addLessons(arr,src){const L=getL();let n=0;(arr||[]).forEach(t=>{t=String(t||'').trim().slice(0,220);if(t&&!L.some(x=>x.t.toLowerCase()===t.toLowerCase())){L.unshift({t,src,at:new Date().toISOString().slice(0,10)});n++;}});setL(L);renderL();return n;}

@@ -180,3 +180,9 @@ docs/03-free-tools.md
 - **autopilot.bat** ab video ke baad khud shorts bhi banata hai.
 - **Documentary look:** brain har 2-4 minute naqshe wala scene (purana naqsha, sunehri raaste) dalta hai; jang ke liye `battle`/`march` awaaz (door ki garaj, gore nahi).
 - **Library 112:** 30 nayi *Documentary (badi tareekh)* kahaniyan apne zaviye aur hook ke saath. Aaj ki siyasat, shiddat-pasandi aur afwah wale mauzoo jaan boojh kar nahi (YouTube safety).
+
+## 🎙️ Awaaz aur andaz (v3.5.0)
+- Script ab narm, pur-sukoon kahani-go andaz mein: chhote jumle, raaz wala aaghaz, "..." par thehrao, chapter ke aakhir mein agle daur ka pul.
+- Pipeline Urdu awaaz ko **documentary voice** banati hai (thori bhaari, garam, saaf, halki goonj, har scene ke baad saans jitna thehrao). `--voice-style soft` narm, `--voice-style plain` asal. Raftaar default `-8%`.
+- Kisi aur channel ki awaaz ya audio kabhi istemal nahi hota: Content ID pakar leta hai.
+
