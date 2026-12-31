@@ -11,7 +11,7 @@ Dashboard ke "Cinematic Islamic" page se project.json download karein, phir:
   ya Windows par cinematic.bat double-click
 
 Yeh khud karta hai (har qadam resume hota hai, ruk jaye to dobara chalayein):
-  1. images/001.jpg ...   Pollinations free engine se tasveerein (bina key, ~45 s har tasveer)
+  1. images/001.jpg ...   Pollinations free engine se tasveerein (bina key 1 tasveer har ~47 s; free key se tez)
                           Apni behtar tasveerein (Leonardo / Flow) isi naam se rakh dein to woh istemal hongi.
   2. voice/001.mp3 ...    Microsoft Edge ki free Urdu awaaz (ur-PK-AsadNeural mard, ur-PK-UzmaNeural aurat)
                           Speechma ki MP3 isi naam se rakh dein to woh istemal hogi.
@@ -79,7 +79,12 @@ def dur(f):
     return float(json.loads(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(f)]))["format"]["duration"])
 
 
+_LAST = [0.0]
+
+
 def get_image(scene, style, out, w, h, key, model):
+    """Pollinations: bina key 1 tasveer har 45 s (network par). Key ho to tez."""
+    import urllib.error
     prompt = f"{scene.get('image_prompt','')}, {style}, {STYLE_SAFE}"[:1500]
     q = urllib.parse.urlencode({"width": w, "height": h, "seed": 1000 + scene["n"], "nologo": "true", "model": model})
     if key:
@@ -89,16 +94,41 @@ def get_image(scene, style, out, w, h, key, model):
         url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?{q}"
         headers = {}
     headers["User-Agent"] = "faheem-video-studio"
-    for attempt in range(6):
+    for attempt in range(12):
+        if not key:  # free hadd: pichli request se 47 s ka faasla
+            gap = 47 - (time.time() - _LAST[0])
+            if gap > 0:
+                print(f"   free hadd: {int(gap)} s intezar...")
+                time.sleep(gap)
+        _LAST[0] = time.time()
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=180) as r:
                 data = r.read()
             if len(data) > 5000:
                 out.write_bytes(data)
                 return True
+            wait = 15
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", "ignore")
+            except Exception:
+                pass
+            m = re.search(r"Retry after (\d+)", body)
+            if e.code == 402 and m:
+                wait = int(m.group(1)) + 3
+                print(f"   tasveer {scene['n']}: free hadd, {wait} s baad dobara")
+            elif e.code in (401, 403) and key:
+                print("   Pollinations key ghalat/khatam. Bina key free mode par.")
+                return get_image(scene, style, out, w, h, "", model)
+            else:
+                wait = min(30 * (attempt + 1), 180)
+                print(f"   tasveer {scene['n']}: HTTP {e.code} (server masroof), {wait} s baad dobara")
         except Exception as e:
-            print(f"   tasveer {scene['n']}: {e}; {20*(attempt+1)} s ruk kar dobara...")
-        time.sleep(20 * (attempt + 1))
+            wait = min(30 * (attempt + 1), 180)
+            print(f"   tasveer {scene['n']}: {e}; {wait} s baad dobara")
+        time.sleep(wait)
+        _LAST[0] = 0 if wait >= 47 else _LAST[0]
     return False
 
 
@@ -177,8 +207,6 @@ def main():
             print(f"[tasveer] {s['n']}/{len(scenes)}")
             if not get_image(s, style, root / "images" / f"{s['n']:03d}.jpg", w, h, a.pol_key, a.model):
                 print(f"   {s['n']} nahi bani, baad mein dobara chalayein ya khud images/{s['n']:03d}.jpg rakhein.")
-            elif not a.pol_key:
-                time.sleep(8)
 
     if a.only in (None, "voice"):
         try:
