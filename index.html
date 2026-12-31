@@ -2057,6 +2057,121 @@ window.BRAINS={chat,handles:b=>b==='auto'||!!P[b],last:null,providers:P};
 })();
 </script>
 <script>
+/* ===== WanGP (laptop video studio) — Settings switch, default OFF ===== */
+(()=>{
+'use strict';
+const LSK='fvs_wangp_';
+const get=(k,d)=>{const v=localStorage.getItem(LSK+k);return v===null?d:v;};
+const set=(k,v)=>localStorage.setItem(LSK+k,v);
+const TOOLS=[
+ {id:'wan13',grp:'Video',name:'Wan 2.1 Text→Video 1.3B',need:'~6 GB GPU · 480p · sab se halka',menu:'Wan 2.1 → Text2Video 1.3B'},
+ {id:'wan5b',grp:'Video',name:'Wan 2.2 TI2V 5B (text/image→video)',need:'8 GB GPU + RAM offload · 720p',menu:'Wan 2.2 → TI2V 5B'},
+ {id:'fun',grp:'Video',name:'Wan Fun InP 1.3B (tasveer→video)',need:'~6 GB GPU · scene image ko chalao',menu:'Wan 2.1 → Fun InP 1.3B'},
+ {id:'vace',grp:'Video',name:'Wan VACE 1.3B (edit, pose, character same)',need:'~6–8 GB GPU',menu:'Wan 2.1 → VACE 1.3B'},
+ {id:'ltx',grp:'Video',name:'LTX Video Distilled (bohat tez)',need:'8 GB GPU + 32 GB RAM',menu:'LTX Video → Distilled'},
+ {id:'ltx2',grp:'Video',name:'LTX-2 Distilled (video + awaaz)',need:'8 GB GPU + 32 GB RAM · slow',menu:'LTX-2 → Distilled'},
+ {id:'hun15',grp:'Video',name:'Hunyuan Video 1.5',need:'8 GB GPU + 32 GB RAM offload · slow',menu:'Hunyuan Video 1.5'},
+ {id:'talk',grp:'Video',name:'InfiniteTalk / MultiTalk (bolta hua character)',need:'8 GB GPU + 32 GB RAM · slow',menu:'Wan 2.1 → InfiniteTalk'},
+ {id:'flux',grp:'Image',name:'Flux (scene tasveerein)',need:'8 GB GPU + RAM offload',menu:'Flux → Flux 1 Dev / Schnell'},
+ {id:'qwen',grp:'Image',name:'Qwen Image (tasveer + edit)',need:'8 GB GPU + 32 GB RAM',menu:'Qwen Image'},
+ {id:'mmaudio',grp:'Awaaz',name:'MMAudio (video par background awaaz)',need:'~6 GB GPU',menu:'Post Processing → MMAudio'},
+ {id:'tts',grp:'Awaaz',name:'TTS (dialogue ki awaaz)',need:'~4–6 GB GPU',menu:'TTS models'},
+ {id:'rife',grp:'Finish',name:'RIFE (video smooth, zyada fps)',need:'halka',menu:'Post Processing → Interpolation'},
+ {id:'upscale',grp:'Finish',name:'Upscaler (480p → 720p/1080p)',need:'halka–medium',menu:'Post Processing → Upscaling'},
+ {id:'deepy',grp:'Agent',name:'Deepy Prime (WanGP ka apna agent)',need:'8 GB GPU',menu:'Configuration → Deepy'}
+];
+const on=()=>get('on','0')==='1';
+const url=()=>(get('url','')||'http://localhost:7860').replace(/\/+$/,'');
+const tOn=id=>get('t_'+id,'1')==='1';
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* --- Settings card --- */
+const card=document.createElement('div');card.className='card';card.id='wangpCard';
+card.innerHTML=`<h2>🎬 WanGP · laptop video studio</h2>
+<small>Free, open source (github.com/deepbeepmeep/WanGP). Video, tasveer aur awaaz aap ke laptop par banti hai, koi key nahi. Sirf woh tools rakhe hain jo <b>8 GB GPU + 32 GB RAM</b> par chalte hain. NVIDIA (GTX 10 series ya naya) ya AMD RDNA card zaroori hai.</small>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0;width:auto;font-size:15px"><input type="checkbox" id="wgOn" style="width:auto;transform:scale(1.4)"> <b>WanGP ON / OFF</b> <span id="wgState" style="font-size:12px"></span></label>
+<div id="wgBody">
+<div class="row"><div><label>WanGP address</label><input id="wgUrl" placeholder="http://localhost:7860"></div></div>
+<div class="genbar"><button id="wgCheck">✔ Check karo</button><button id="wgOpen">WanGP kholo</button></div>
+<div id="wgOut" style="font-size:13px;white-space:pre-wrap"></div>
+<h3 style="margin-top:12px">Tools (har ek ka apna switch)</h3>
+<div id="wgTools"></div>
+<details style="margin-top:10px"><summary><b>Laptop par install kaise karein</b></summary><div style="font-size:13px;line-height:1.6;margin-top:6px">
+1. pinokio.co se Pinokio download karke install karein (free).<br>
+2. Pinokio mein "WanGP" dhoondein → Install (pehli baar kaafi GB download hota hai).<br>
+3. Start dabayein. WanGP browser mein http://localhost:7860 par khulega.<br>
+4. Yahan switch ON karein aur Check dabayein.<br>
+Ya: GitHub se WanGP download karke <code>manage.bat</code> chalayein (WanGP Manager bhi hai).<br>
+Tip: WanGP ki Configuration mein memory profile "low VRAM" wala chunein; 8 GB par 480p se shuru karein.</div></details>
+</div>`;
+const anchor=$('freeBrains')||$('brain').closest('.card'); anchor.after(card);
+
+const tools=$('wgTools');
+tools.innerHTML=['Video','Image','Awaaz','Finish','Agent'].map(g=>`<div style="margin-top:6px"><small><b>${g}</b></small>${TOOLS.filter(t=>t.grp===g).map(t=>`
+<label style="display:flex;gap:8px;align-items:flex-start;width:auto;margin:6px 0"><input type="checkbox" data-wgt="${t.id}" style="width:auto;margin-top:3px"> <span>${esc(t.name)}<br><small>${esc(t.need)}</small></span></label>`).join('')}</div>`).join('');
+tools.querySelectorAll('[data-wgt]').forEach(c=>{c.checked=tOn(c.dataset.wgt);c.onchange=()=>{set('t_'+c.dataset.wgt,c.checked?'1':'0');render();};});
+$('wgOn').checked=on(); $('wgUrl').value=get('url','');
+$('wgOn').onchange=()=>{set('on',$('wgOn').checked?'1':'0');render();if(typeof toast==='function')toast($('wgOn').checked?'WanGP ON':'WanGP OFF');};
+$('wgUrl').oninput=()=>set('url',$('wgUrl').value.trim());
+
+async function check(){
+  const o=$('wgOut'); o.textContent='Check ho raha hai '+url()+' ...';
+  try{ const c=new AbortController(); const t=setTimeout(()=>c.abort(),5000);
+    await fetch(url()+'/',{mode:'no-cors',signal:c.signal}); clearTimeout(t);
+    o.textContent='✔ WanGP chal raha hai ('+url()+'). WanGP Studio page se use karein.'; return true;
+  }catch(e){ o.textContent='✗ WanGP nahi mila. Laptop par Pinokio mein WanGP Start karein, phir dobara Check.\n(Address: '+url()+')'; return false; }
+}
+$('wgCheck').onclick=check;
+$('wgOpen').onclick=()=>window.open(url(),'_blank');
+
+/* --- Nav + page --- */
+SECS.wangp='WanGP Studio';
+const nav=document.createElement('a');nav.dataset.sec='wangp';nav.href='#wangp';
+nav.innerHTML='<svg viewBox="0 0 24 24">'+ICONS.video+'</svg><span>WanGP Studio</span><b style="margin-left:auto;font:9px JetBrains Mono,monospace;color:var(--acc)">LAPTOP</b>';
+const setNav=$('nav').querySelector('a[data-sec="settings"]'); setNav?$('nav').insertBefore(nav,setNav):$('nav').appendChild(nav);
+const sec=document.createElement('section');sec.className='sec';sec.id='sec-wangp';
+document.querySelector('#main').appendChild(sec);
+ON_ENTER.wangp=()=>render();
+
+function epPrompts(kind){ try{ if(typeof EP!=='undefined'&&EP&&EP.scenes) return EP.scenes.map(s=>(s[kind]||'').replace(/\s+/g,' ').trim()).filter(Boolean); }catch(e){} return []; }
+async function copy(t,msg){ try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();} if(typeof toast==='function')toast(msg||'Copy ho gaya'); }
+
+function render(){
+  const ok=on();
+  $('wgState').textContent=ok?'● ON':'○ OFF'; $('wgState').style.color=ok?'var(--acc)':'';
+  $('wgBody').style.opacity=ok?'1':'.55';
+  nav.style.display=ok?'':'none';
+  const kb=$('wgKids'); if(kb) kb.style.display=ok?'':'none';
+  if(!ok){ sec.innerHTML=`<div class="card"><h2>WanGP band hai</h2><small>Settings → WanGP mein switch ON karein.</small></div>`; if(CUR==='wangp') go('settings'); return; }
+  const list=TOOLS.filter(t=>tOn(t.id));
+  sec.innerHTML=`<div class="card"><h2>🎬 WanGP Studio (laptop)</h2>
+  <small>Prompt likhein ya Kids Episode se lein, tool chunein, "Copy + WanGP" dabayein. WanGP mein woh model chunein aur prompt paste karke Generate. Har line ek alag video banti hai.</small>
+  <textarea id="wgPrompt" placeholder="Video prompt yahan... (har line = ek video)"></textarea>
+  <div class="genbar"><button id="wgFromEp">Kids Episode ke video prompts lao</button><button id="wgFromImg">Episode ke image prompts lao</button><button class="pri" id="wgGo">Copy + WanGP kholo</button><button id="wgEmbed">Isi page mein kholo</button><button id="wgChk2">Check</button></div>
+  <div id="wgMsg" style="font-size:13px"></div></div>
+  <div class="card"><h2>Tools</h2>${list.length?list.map(t=>`<div class="card" style="margin:8px 0 0;padding:10px"><b>${esc(t.name)}</b> <small>· ${esc(t.grp)} · ${esc(t.need)}</small><br><small>WanGP mein: ${esc(t.menu)}</small><div class="genbar"><button class="sm" data-wguse="${t.id}">Prompt copy + WanGP</button></div></div>`).join(''):'<small>Settings mein koi tool ON karein.</small>'}</div>
+  <div class="card" id="wgFrameCard" style="display:none"><div class="flex" style="justify-content:space-between"><h2>WanGP</h2><button class="sm" id="wgClose">Band karo</button></div><iframe id="wgFrame" style="width:100%;height:80vh;border:0;border-radius:12px;background:#000" allow="clipboard-read; clipboard-write; camera; microphone"></iframe></div>`;
+  const P=()=>$('wgPrompt').value.trim();
+  $('wgFromEp').onclick=()=>{const p=epPrompts('video_prompt'); if(!p.length){$('wgMsg').textContent='Pehle Kids Episode banayein.';return;} $('wgPrompt').value=p.join('\n'); $('wgMsg').textContent=p.length+' video prompts aa gaye.';};
+  $('wgFromImg').onclick=()=>{const p=epPrompts('image_prompt'); if(!p.length){$('wgMsg').textContent='Pehle Kids Episode banayein.';return;} $('wgPrompt').value=p.join('\n'); $('wgMsg').textContent=p.length+' image prompts aa gaye (Flux/Qwen ke liye).';};
+  const goW=async(t)=>{ if(P()) await copy(P(),'Prompt copy ho gaya, WanGP mein paste karein'); if(t) $('wgMsg').textContent='WanGP mein chunein: '+t.menu; window.open(url(),'_blank'); };
+  $('wgGo').onclick=()=>goW(null);
+  sec.querySelectorAll('[data-wguse]').forEach(b=>b.onclick=()=>goW(TOOLS.find(t=>t.id===b.dataset.wguse)));
+  $('wgEmbed').onclick=async()=>{ if(P()) await copy(P(),'Prompt copy ho gaya'); $('wgFrameCard').style.display=''; $('wgFrame').src=url(); $('wgFrameCard').scrollIntoView({behavior:'smooth'}); };
+  $('wgClose').onclick=()=>{$('wgFrame').src='about:blank';$('wgFrameCard').style.display='none';};
+  $('wgChk2').onclick=async()=>{$('wgMsg').textContent='Check...'; $('wgMsg').textContent=(await check())?'✔ WanGP chal raha hai.':'✗ WanGP nahi mila. Laptop par Start karein.';};
+}
+
+/* Kids Episode page par button */
+const dv=$('dlVid'); if(dv){ const b=document.createElement('button'); b.id='wgKids'; b.className=dv.className; b.textContent='🎬 WanGP mein banao';
+  b.onclick=()=>{ const p=epPrompts('video_prompt'); go('wangp'); setTimeout(()=>{ if($('wgPrompt')&&p.length){$('wgPrompt').value=p.join('\n');$('wgMsg').textContent=p.length+' video prompts aa gaye.';} },50); };
+  dv.after(b); }
+render();
+if(location.hash==='#wangp'&&on()) go('wangp');
+window.WANGP={on,url,TOOLS,check};
+})();
+</script>
+<script>
 /* ===== App install (PWA) ===== */
 (()=>{
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
