@@ -163,7 +163,10 @@ docs/02-wangp.md
 docs/03-free-tools.md
 ```
 
-## 🤖 Auto-Pilot + Self-improvement (v3.1.0)
+## 🤖 Auto-Pilot + Self-improvement (v3.2.0)
+- **🛡️ Pakke usool (hamesha on):** apna original script, jang mein khoon/gore nahi (age-restriction se bachao), kisi group ki tauheen nahi, clickbait nahi, kamzor riwayat ho to bata dena. Upload par YouTube Studio mein "Altered or synthetic content: Yes" (SEO file mein checklist).
+- **Dilchasp pattern:** 10-15 second ka cold-open hook, har 2-3 minute naya sawal (open loop), har chapter ke aakhir mein cliffhanger, aakhir mein sabaq + dua, title `(Full Movie) ... | Hindi/Urdu`.
+- **Library 72 kahaniyan:** 17 nayi Islami tareekh (Salman Farsi, Abu Bakr, Umar ka adl, Khalid bin Waleed, Yarmouk, Qadisiyyah, Uthman, Umar bin Abdul Aziz, Tariq bin Ziyad, Muhammad bin Qasim, Imam Ahmad, Imam Bukhari, Salahuddin, Baghdad 1258, Ain Jalut, 1453, Ibn Battuta).
 - **Cinematic Islamic** page par **Auto-Pilot**: kitni episodes (1/3/5/10) aur kis hisse se chunein, **▶ Auto-Pilot chalao**. Brain (Settings mein Kimi behtar; warna Auto free brains ya Gemini) library ki agli kahaniyan khud chunta hai, poori script + scenes likhta hai, khud jaanch karta hai (Quran/Sahih hawale, muqaddas shakhsiyat ki tasveer nahi, hook, 20-26 alfaaz), 6 tak scenes theek karta hai aur project.json download karta hai.
 - **Sabaq (self-improvement):** har jaanch se naye usool yaad hote hain aur har nayi script ke prompt mein jate hain. Apne sabaq khud likhein, ✓/✕ se band/hatao.
 - **YouTube natije se seekho:** title, views, average view % likhein; brain dekhta hai kya chala aur naye sabaq + agli kahaniyan batata hai.

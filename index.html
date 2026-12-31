@@ -2346,7 +2346,7 @@ upd();
 <script>
 /* ===== Naya version popup (version.json har 5 minute check) ===== */
 (()=>{
-const APP_VERSION='3.1.0';
+const APP_VERSION='3.2.0';
 window.APP_VERSION=APP_VERSION;
 const box=document.createElement('div');
 box.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;max-width:min(520px,92vw);display:none;padding:14px 16px;border-radius:16px;background:#151822;border:2px solid var(--acc,#7c5cff);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px;color:#e8e8ee';
@@ -2520,7 +2520,7 @@ $('cDlJson').onclick=()=>P&&dl(slug()+'.json',JSON.stringify(exportP(),null,1));
 ['cVoice','cChannel'].forEach(id=>{const v=localStorage.getItem(LSK+id); if(v) $(id).value=v; $(id).addEventListener('change',()=>localStorage.setItem(LSK+id,$(id).value.trim()));});
 $('cDlNar').onclick=()=>P&&dl(slug()+'-narration.txt',P.scenes.map(s=>s.n+'\n'+s.narration_urdu).join('\n\n'));
 $('cDlImg').onclick=()=>P&&dl(slug()+'-image-prompts.txt',P.scenes.map(s=>s.n+'. '+safePrompt(s.image_prompt,STYLE,SAFE,1500)).join('\n\n'));
-$('cDlSeo').onclick=()=>{if(!P)return;const s=P.seo||{};dl(slug()+'-seo.txt',['TITLES',...(s.titles||[]),'','DESCRIPTION',s.description||'','','TAGS',(s.tags||[]).join(', '),'','HASHTAGS',(s.hashtags||[]).join(' '),'','THUMBNAIL TEXT',s.thumbnail_text||'','','THUMBNAIL PROMPT',(s.thumbnail_prompt||'')+', '+STYLE,'','HAWALE',...P.scenes.filter(x=>x.ref).map(x=>'#'+x.n+' '+x.ref)].join('\n'));};
+$('cDlSeo').onclick=()=>{if(!P)return;const s=P.seo||{};dl(slug()+'-seo.txt',['TITLES',...(s.titles||[]),'','DESCRIPTION',s.description||'','','TAGS',(s.tags||[]).join(', '),'','HASHTAGS',(s.hashtags||[]).join(' '),'','THUMBNAIL TEXT',s.thumbnail_text||'','','THUMBNAIL PROMPT',(s.thumbnail_prompt||'')+', '+STYLE,'','HAWALE',...P.scenes.filter(x=>x.ref).map(x=>'#'+x.n+' '+x.ref),'','DISCLAIMER','Yeh video taleemi maqsad ke liye hai. Manazir AI se banaye gaye tasavvurati (cinematic) manazir hain; kisi Nabi, Sahabi ya muqaddas shakhsiyat ki tasveer nahi dikhayi gayi. Hawale description mein hain.','','YOUTUBE STUDIO (upload se pehle)','- Altered or synthetic content: YES (AI visuals)','- Made for kids: NO','- Music: koi copyright music nahi (sirf qudrati awaaz)','- Category: Education'].join('\n'));};
 function savedList(){try{return JSON.parse(localStorage.getItem(LSK+'saved')||'[]');}catch(e){return[];}}
 function renderSaved(){const L=savedList();$('cSaved').innerHTML=L.length?L.map((x,i)=>`<button class="sm" data-cl="${i}">${escH(x.title)} (${x.scenes.length})</button>`).join(''):'<small>Abhi koi nahi.</small>';}
 $('cSave').onclick=()=>{if(!P)return;const L=savedList().filter(x=>x.title!==P.title);L.unshift(P);try{localStorage.setItem(LSK+'saved',JSON.stringify(L.slice(0,10)));toast('Mehfooz ho gaya');}catch(e){toast('Jagah kam hai, project.json download kar lein');}renderSaved();};
@@ -2535,7 +2535,7 @@ try{commands.push({label:'Cinematic Islamic History kholo',group:'Navigate',run:
 /* ===== Islamic kahaniyon ki library (Cinematic Islamic ke saath) ===== */
 (()=>{
 'use strict';
-const A='Anbiya (AS)', Q='Quran ke waqiat', K='Qiyamat ki nishaniyan', S='Seerat ﷺ';
+const A='Anbiya (AS)', Q='Quran ke waqiat', K='Qiyamat ki nishaniyan', S='Seerat ﷺ', H='Islami tareekh';
 // [naam, category, hawale, kahani ka khaka (brain ke liye)]
 const STORIES=[
 ['Hazrat Adam (AS): pehla insaan aur Iblees ka inkaar',A,'Al-Baqarah 2:30-39, Al-A\'raf 7:11-27, Taha 20:115-123','Farishton ko sajde ka hukm, Iblees ka takabbur, Jannat, darakht, zameen par utarna, tauba qabool'],
@@ -2593,12 +2593,29 @@ const STORIES=[
 ['Ghazwa-e-Khandaq',S,'Al-Ahzab 33:9-27, Bukhari 4101','Khandaq khodna, sardi aur bhook, chattan par teen zarbein, aandhi, lashkar bhaag gaye'],
 ['Fath-e-Makkah: maafi ka din',S,'An-Nasr 110, Al-Isra 17:81, Bukhari 4287','10,000 ka lashkar, bina khoon dakhil, buton ka girna, "aaj tum par koi malamat nahi"'],
 ['Hazrat Bilal (RA) ka sabr: Ahad Ahad',S,'Seerat Ibn Hisham; Ibn Majah 150','Garam ret, pathar, "Ahad Ahad", Abu Bakr (RA) ne azaad kiya, pehli azaan (chehra na dikhayein)'],
+['Salman Farsi (RA): sach ki talash ka safar',H,'Musnad Ahmad 23737; Seerat Ibn Hisham','Faris ka aatish-kada, Isai rahibon ke paas safar, ghulami, Madinah ki khajoorein, nishaniyan poori hona (chehra nahi)'],
+['Abu Bakr Siddiq (RA): sab se mushkil khilafat',H,'Bukhari 1399-1400, 3668; Tareekh al-Tabari','Nabi ﷺ ki wafaat ka sadma, "jo Muhammad ki ibadat karta tha...", murtad aur zakat ke munkir, Usama ka lashkar (chehre nahi)'],
+['Umar (RA) ka adl: raat ki gasht',H,'Tareekh al-Tabari; Ibn Kathir al-Bidaya wan-Nihaya','Raat ko Madinah ki galiyan, bhooke bachon wali maa, aate ki bori khud uthana, khalifa ka hisaab (chehra nahi)'],
+['Khalid bin Waleed (RA): Mu\'tah se Saifullah tak',H,'Bukhari 4262, 4265; al-Waqidi Maghazi','3,000 banam lakhon, teen sipah-salar shaheed, 9 talwarein tooteen, hikmat se lashkar bachana, "Allah ki talwar" (khoon/gore nahi)'],
+['Jang-e-Yarmouk: 6 din ki jang',H,'Tareekh al-Tabari; Futuh al-Buldan (Baladhuri)','636 AD, Rumi lashkar, khawateen ka hausla, garmi aur dhool, faisla kun ghuraswar hamla (gore nahi, sirf door ke manazir)'],
+['Jang-e-Qadisiyyah: haathiyon ke saamne',H,'Tareekh al-Tabari; Ibn al-Athir al-Kamil','Saad bin Abi Waqqas (RA), Rustam ka darbar, Rib\'i bin Amir ka jawab, haathi, 3 raatein (gore nahi)'],
+['Uthman (RA): Quran aik mushaf mein',H,'Bukhari 4987','Qira\'at ka ikhtilaf, Hafsa (RA) ka nuskha, Zaid bin Sabit, nuskhe har shehar, ummat ka ittihad (chehre nahi)'],
+['Umar bin Abdul Aziz: do saal ka adl',H,'Ibn Kathir al-Bidaya; Siyar A\'lam an-Nubala (Dhahabi)','Shahi maal wapas, chiragh ka qissa, zakat lene wala koi na mila, saadgi'],
+['Tariq bin Ziyad aur Andalus',H,'Ibn Abd al-Hakam Futuh Misr; al-Maqqari Nafh at-Tib','711 AD, Jabal-ut-Tariq, Roderic ka lashkar, Andalus ka aaghaz (kashtiyan jalane ki riwayat kamzor hai, yeh bata dein)'],
+['Muhammad bin Qasim aur Sindh',H,'Chachnama; Futuh al-Buldan (Baladhuri)','17 saal ka sipah-salar, Debal, Raja Dahir, insaf aur rawadari (mutanazia baatein ehtiyaat se)'],
+['Imam Ahmad bin Hanbal ki azmaish',H,'Siyar A\'lam an-Nubala (Dhahabi); Ibn Kathir al-Bidaya','Mihna, khalifa ka dabao, qaid aur kode, sabr, haq par qayam (chehra nahi dikhana zaroori nahi, magar adab)'],
+['Imam Bukhari: hadith ki talash ka safar',H,'Hady as-Sari (Ibn Hajar); Tareekh Baghdad','Bukhara se safar, 6 lakh hadith, har hadith se pehle 2 rakat, imtihan wala majlis'],
+['Salahuddin Ayyubi: Hattin aur Baitul Muqaddas 1187',H,'Ibn Shaddad al-Nawadir as-Sultaniyya; Ibn al-Athir al-Kamil','Hattin ki pyaas, Baitul Muqaddas bina qatl-e-aam, Richard se muamla, rehm (gore nahi)'],
+['Baghdad 1258: Halaku Khan aur Dajla ka rang',H,'Ibn Kathir al-Bidaya; Rashid al-Din Jami al-Tawarikh','Abbasi zawal, Mongol muhasira, kutub-khane darya mein, sabaq: ittihad aur ilm (gore nahi, door ke manazir)'],
+['Ain Jalut 1260: Mongolon ki pehli shikast',H,'al-Maqrizi as-Suluk; Ibn Kathir al-Bidaya','Qutuz aur Baibars, "wa Islamah!", Mongol lashkar ka rukna (gore nahi)'],
+['Fath-e-Qustuntunia 1453: Sultan Mehmed',H,'Musnad Ahmad 18957 (riwayat par ikhtilaf bata dein); Kritovoulos; Tursun Beg','21 saal ka sultan, Rumeli Hisar, bari tope, kashtiyan khushki par, Aya Sofia'],
+['Ibn Battuta: 30 saal ka safar',H,'Rihla Ibn Battuta','Tanja se Hajj, Hindustan, Maldives, China; ilm aur safar ka sabaq'],
 ];
 const box=document.createElement('div');box.className='card';box.id='cLib';
 box.innerHTML=`<h2>📚 Islamic kahaniyon ki library (${STORIES.length})</h2>
 <small>Sab 25 Anbiya, Quran ke waqiat, Qiyamat ki nishaniyan aur Seerat. Har kahani ke hawale saath hain. <b>Video banao</b> dabayein: brain poori script + scenes likhega, phir project.json khud download hogi; laptop par <code>cinematic.bat</code> par double-click se poori video ban jati hai.</small>
 <div class="row" style="margin-top:8px"><div><input id="cLibQ" placeholder="Talash: Yusuf, Dajjal, kashti, Badr..."></div>
-<div><select id="cLibCat"><option value="">Sab</option>${[A,Q,K,S].map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+<div><select id="cLibCat"><option value="">Sab</option>${[A,Q,K,S,H].map(c=>`<option>${c}</option>`).join('')}</select></div></div>
 <div id="cLibList" style="max-height:520px;overflow:auto;margin-top:8px"></div>`;
 const sec=$('sec-cine'); sec.insertBefore(box,sec.children[1]);
 const done=()=>{try{return JSON.parse(localStorage.getItem('fvs_cine_done')||'{}');}catch(e){return{};}};
@@ -2629,7 +2646,19 @@ if(!$('sec-cine')||!window.CINE||!window.CINE_LIB) return;
 const LK='fvs_lessons', RK='fvs_results';
 const getL=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]');}catch(e){return[];}};
 const setL=l=>localStorage.setItem(LK,JSON.stringify(l.slice(0,30)));
-window.CINE_LESSONS=()=>{const l=getL().filter(x=>!x.off);return l.length?'\nLESSONS LEARNED from earlier episodes and the channel results (follow them strictly):\n'+l.map(x=>'- '+x.t).join('\n'):'';};
+const CORE=[
+ 'YOUTUBE SAFETY: 100% original script and wording; never copy or closely paraphrase another channel\'s script, titles, thumbnails or narration (only the general style).',
+ 'YOUTUBE SAFETY: battles and punishments are shown with NO blood, gore, wounds, beheading or bodies; use distant silhouettes, dust, flags, shadows, aftermath landscapes, so the video is never age-restricted.',
+ 'YOUTUBE SAFETY: no hate or insults against any religion, sect, nation or community; describe enemies respectfully and factually.',
+ 'YOUTUBE SAFETY: no clickbait that the video does not deliver; no predicted dates for Qiyamat; no political commentary on present-day conflicts or countries.',
+ 'ACCURACY: when a report is weak or disputed (e.g. burning the boats), say so in one line; never invent hadith, numbers, names or dialogue of holy figures.',
+ 'HOOK: start with a 10-15 second cold open: a striking question or the most dramatic moment of the story, then "lekin yeh sab shuru kaise hua?"',
+ 'RETENTION: every 2-3 minutes open a new loop ("aage jo hua, us ne sab badal diya...") and end every chapter on a small cliffhanger.',
+ 'STYLE: speak to the viewer ("zara sochiye..."), use sensory detail (sound of wind, heat of sand), contrast stakes (few vs many, weak vs strong) and short punchy sentences mixed with longer ones.',
+ 'ENDING: close with a clear lesson for today\'s life, a short dua, and a soft line asking viewers which story they want next.',
+ 'TITLES: pattern "(Full Movie) <Hero/Event>: <emotional promise> | Hindi/Urdu"; thumbnail = one silhouette or symbol, high contrast, 2-4 big words, never a face of a holy figure.'];
+window.CINE_CORE=CORE;
+window.CINE_LESSONS=()=>{const l=getL().filter(x=>!x.off);return '\nCHANNEL RULES (always follow):\n'+CORE.map(x=>'- '+x).join('\n')+(l.length?'\nLESSONS LEARNED from earlier episodes and the channel results (follow them strictly):\n'+l.map(x=>'- '+x.t).join('\n'):'');};
 function addLessons(arr,src){const L=getL();let n=0;(arr||[]).forEach(t=>{t=String(t||'').trim().slice(0,220);if(t&&!L.some(x=>x.t.toLowerCase()===t.toLowerCase())){L.unshift({t,src,at:new Date().toISOString().slice(0,10)});n++;}});setL(L);renderL();return n;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LIB=window.CINE_LIB;
@@ -2646,6 +2675,7 @@ box.innerHTML=`<h2>🤖 Auto-Pilot · brain poora control</h2>
 <div id="apLog" style="max-height:260px;overflow:auto;margin-top:8px;font-size:13px"></div>
 <h2 style="margin-top:14px">🧠 Sabaq (self-improvement)</h2>
 <small>Yeh sabaq har nayi script ke prompt mein jate hain, is liye har episode pichli se behtar banti hai. ✕ se band karein.</small>
+<details style="margin-top:6px"><summary><b>🛡️ Pakke usool</b> (YouTube safe + dilchasp pattern, hamesha on)</summary><div id="apCore" style="font-size:13px;margin-top:4px"></div></details>
 <div id="apLessons" style="margin-top:6px"></div>
 <div class="row" style="margin-top:6px"><div><input id="apAddL" placeholder="Apna sabaq likhein, masalan: pehle 10 second mein sawal se shuru karo"></div><div style="flex:none"><button class="sm" id="apAddBtn">Shamil karo</button></div></div>
 <h2 style="margin-top:14px">📈 YouTube natije se seekho</h2>
@@ -2684,7 +2714,7 @@ async function review(P){
 Title: ${P.title}. Outline: ${(P.parts||[]).map(p=>p.n+'. '+p.name).join(' | ')}. Total scenes: ${sc.length}.
 Sample scenes: ${JSON.stringify(sample)}
 Automatic checks found: ${JSON.stringify(local.slice(0,30))}
-Judge: (1) Islamic accuracy, only Quran/Sahih Hadith, no invented details; (2) image prompts must never show any Prophet, Sahabi, holy figure or Allah (only silhouettes in light / surroundings), modest dress; (3) a gripping hook in the first 3 scenes; (4) no repetition, good pacing, emotional build and a clear lesson at the end; (5) every scene 20-26 spoken words; (6) references present.
+Judge: (1) Islamic accuracy, only Quran/Sahih Hadith, no invented details; (2) image prompts must never show any Prophet, Sahabi, holy figure or Allah (only silhouettes in light / surroundings), modest dress; (3) a gripping hook in the first 3 scenes; (4) no repetition, good pacing, emotional build and a clear lesson at the end; (5) every scene 20-26 spoken words; (6) references present; (7) YouTube safety: no blood/gore/violence detail in narration or image prompts, no hate or insults to any group, no clickbait, original wording; (8) hook in first 15 seconds and open loops that keep viewers watching.
 Return ONLY JSON {"score":0-10,"problems":["short Roman Urdu"],"lessons":["max 3 short English rules for FUTURE episodes, general not story-specific"],"fix_scenes":[{"n":1,"narration_urdu":"","narration_roman":"","image_prompt":""}]}
 fix_scenes: at most 6 rewritten scenes that fix the worst problems (keep the same n; only include keys you change).`);
   return {r:r||{},local};
@@ -2737,6 +2767,7 @@ Find what works and what does not (titles, hooks, length, topics). Return ONLY J
   }catch(e){$('apRMsg').textContent='Masla: '+e.message;}
   $('apRGo').disabled=false;
 };
+$('apCore').innerHTML=CORE.map(x=>'<div style="padding:2px 0">• '+escH(x)+'</div>').join('');
 renderL();
 window.FAS=window.FAS||{}; window.FAS.cine={autopilot,make:async q=>{const i=typeof q==='number'?q:LIB.STORIES.findIndex(s=>s[0].toLowerCase().includes(String(q).toLowerCase()));if(i<0)throw new Error('Kahani nahi mili: '+q);return (await one(i))?'tayyar':'nahi bani';},lessons:()=>getL().map(x=>x.t),addLessons};
 try{commands.push({label:'Auto-Pilot (Cinematic Islamic)',group:'Navigate',run:()=>{go('cine');$('apGo').focus();}});}catch(e){}
