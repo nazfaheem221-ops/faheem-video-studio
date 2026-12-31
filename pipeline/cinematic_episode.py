@@ -64,8 +64,15 @@ AMB = {
     "night":  "anoisesrc=c=pink:r=48000:a=0.12,highpass=f=3500,tremolo=f=6:d=0.5",
     "city":   "anoisesrc=c=brown:r=48000:a=0.4,bandpass=f=400:width_type=h:w=500",
     "birds":  "anoisesrc=c=white:r=48000:a=0.06,highpass=f=4000,tremolo=f=11:d=0.9",
+    # jang/lashkar: door ki garaj aur ghode/qadmon ki dhamak (music nahi, sirf shor)
+    "battle": "anoisesrc=c=brown:r=48000:a=0.9,lowpass=f=180,tremolo=f=2.2:d=0.55,volume=1.4",
+    "march":  "anoisesrc=c=brown:r=48000:a=0.7,lowpass=f=140,tremolo=f=1.6:d=0.85",
+    "crowd":  "anoisesrc=c=pink:r=48000:a=0.35,bandpass=f=700:width_type=h:w=900,tremolo=f=3:d=0.3",
+    "map":    "anoisesrc=c=brown:r=48000:a=0.25,lowpass=f=300,tremolo=f=0.08:d=0.6",
 }
-AMB_WORDS = [("storm", "storm toofan thunder lightning flood sailaab"), ("rain", "rain barish"),
+AMB_WORDS = [("battle", "battle jang lashkar army armies siege muhasira cavalry ghuraswar fauj"), ("march", "march marching soldiers sipahi qafila caravan"),
+             ("map", "map naqsha naqshe route empire saltanat"), ("crowd", "crowd hujoom darbar court"),
+             ("storm", "storm toofan thunder lightning flood sailaab"), ("rain", "rain barish"),
              ("sea", "sea ocean samundar waves kashti ship boat whale machhli"), ("river", "river darya nile nehar stream"),
              ("fire", "fire aag flame torch furnace"), ("cave", "cave caves ghaar tunnel"), ("night", "night raat stars moon"),
              ("desert", "desert registan sand dunes"), ("city", "city market bazaar palace crowd shehar"),
