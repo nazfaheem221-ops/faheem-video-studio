@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Faheem Video Studio",
+  "version": "1.0",
+  "description": "Faheem Video Studio dashboard, keys, GitHub, YouTube aur kaam ke tools ek click mein. Kisi bhi page ka text select karke dashboard mein bhejo.",
+  "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
+  "icons": { "128": "icon.png" },
+  "permissions": ["contextMenus"],
+  "background": { "service_worker": "bg.js" }
+}
