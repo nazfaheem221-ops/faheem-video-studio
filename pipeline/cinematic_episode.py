@@ -9,6 +9,7 @@ Dashboard ke "Cinematic Islamic" page se project.json download karein, phir:
   winget install ffmpeg
   python pipeline/cinematic_episode.py project.json
   python pipeline/cinematic_episode.py latest      (Downloads ki sab se nayi cinematic project.json)
+  python pipeline/cinematic_episode.py all         (Auto-Pilot: har baqi project ki video, ek ke baad ek)
   ya Windows par cinematic.bat double-click
 
 Yeh khud karta hai (har qadam resume hota hai, ruk jaye to dobara chalayein):
@@ -342,6 +343,17 @@ def main():
 
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg nahi mila. Install: winget install ffmpeg (phir naya CMD kholein)")
+    if a.project.lower() == "all":  # Auto-Pilot: Downloads ki har cinematic project jis ki video abhi nahi bani
+        rest = [x for x in sys.argv[1:] if x.lower() != "all"]
+        todo = find_all_pending()
+        if not todo:
+            print("Koi nayi cinematic project.json baqi nahi: sab ki video ban chuki hai.")
+            return
+        print(f"Auto-Pilot: {len(todo)} episodes ki video banegi.")
+        for i, pj in enumerate(todo, 1):
+            print(f"\n===== {i}/{len(todo)}: {pj.name} =====")
+            subprocess.run([sys.executable, str(Path(__file__).resolve()), str(pj), *rest])
+        return
     if a.project.lower() == "latest":
         pj = find_latest()
         print("Project:", pj)
@@ -398,6 +410,23 @@ def main():
 
     if a.only in (None, "video"):
         render_video(a, P, scenes, root, W, H, find)
+
+
+def find_all_pending():
+    """Downloads ki saari cinematic project.json (purani pehle) jin ki .mp4 abhi nahi bani."""
+    dl = Path.home() / "Downloads"
+    out = []
+    for p in sorted(dl.glob("*.json"), key=lambda p: p.stat().st_mtime)[-200:]:
+        try:
+            if p.stat().st_size > 50_000_000:
+                continue
+            j = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
+        except Exception:
+            continue
+        root = p.resolve().with_suffix("")
+        if is_cinematic(j) and not root.with_name(root.name + ".mp4").exists():
+            out.append(p)
+    return out
 
 
 def find_latest():
