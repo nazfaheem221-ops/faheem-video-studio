@@ -32,6 +32,7 @@ Options (sab ke default achhe hain, kuch likhne ki zaroorat nahi):
   --ambience auto|none|wind|desert|storm|rain|sea|river|fire|cave|night|city|birds   --ambience-volume 0.10
   --transition fade|dissolve|smoothleft|smoothright|circleopen|fadeblack|mix|none   --transition-duration 0.6
   --grade cinematic|none   --grain 6 (0 = band)   --no-vignette   --letterbox (2.39:1 patti)   --no-dust
+  --voice-style documentary|soft|plain  (default documentary: bhaari garam awaaz, thehrao)
   --no-intro   --no-chapters   --no-outro   --channel "Channel ka naam"   --no-thumbnail   --no-loudnorm
   --subtitles  (Urdu subtitle video par jalana; DEFAULT BAND, channel ka usool: screen par likhai nahi)
   --kb fast    (purane kamzor laptop ke liye halka zoom)
@@ -216,10 +217,30 @@ def get_image(scene, style, out, w, h, key, model):
     return False
 
 
+VOICE_FX = {
+    # documentary: thori bhaari, garam, saaf, halki goonj + har scene ke baad saans jitna thehrao (apni awaaz, kisi ki nakal nahi)
+    "documentary": "asetrate=24000*0.955,aresample=24000,atempo=1/0.955,highpass=f=70,equalizer=f=140:t=q:w=1:g=3,"
+                   "equalizer=f=3200:t=q:w=1.4:g=2,acompressor=threshold=-20dB:ratio=3:attack=8:release=150:makeup=2,"
+                   "aecho=0.8:0.5:35:0.10,apad=pad_dur=0.35",
+    # soft: narm aur qareeb, kam goonj
+    "soft": "asetrate=24000*0.975,aresample=24000,atempo=1/0.975,highpass=f=70,equalizer=f=200:t=q:w=1:g=2,"
+            "lowpass=f=9000,acompressor=threshold=-22dB:ratio=2.5:attack=10:release=200:makeup=2,apad=pad_dur=0.45",
+    "plain": "",
+}
+VOICE_STYLE = ["documentary"]
+
+
 async def tts(text, voice, rate, out):
     import edge_tts
     tmp = out.with_suffix(".part.mp3")
     await edge_tts.Communicate(text, voice, rate=rate).save(str(tmp))
+    fx = VOICE_FX.get(VOICE_STYLE[0], "")
+    if fx and shutil.which("ffmpeg"):
+        tmp2 = out.with_suffix(".fx.mp3")
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af", fx, "-ar", "24000",
+                            "-c:a", "libmp3lame", "-b:a", "128k", str(tmp2)], capture_output=True)
+        if r.returncode == 0 and tmp2.exists() and tmp2.stat().st_size > 1000:
+            os.replace(tmp2, out); tmp.unlink(missing_ok=True); return
     os.replace(tmp, out)
 
 
@@ -315,7 +336,9 @@ def main():
     ap.add_argument("project")
     ap.add_argument("--out", default=None)
     ap.add_argument("--voice", default=None, help="default: project.json ka 'voice' ya ur-PK-AsadNeural")
-    ap.add_argument("--rate", default="-5%")
+    ap.add_argument("--rate", default="-8%")
+    ap.add_argument("--voice-style", default="documentary", choices=list(VOICE_FX),
+                    help="documentary (bhaari, garam, halki goonj), soft (narm), plain (asal)")
     ap.add_argument("--size", default="1920x1080")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--ambience", default="auto", choices=["auto", "none"] + list(AMB))
@@ -347,6 +370,7 @@ def main():
     ap.add_argument("--preset", default="veryfast")
     ap.add_argument("--version", action="version", version=VERSION)
     a = ap.parse_args()
+    VOICE_STYLE[0] = a.voice_style
 
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg nahi mila. Install: winget install ffmpeg (phir naya CMD kholein)")
