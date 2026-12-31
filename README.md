@@ -32,7 +32,7 @@ winget install ffmpeg
 python pipeline\cinematic_episode.py project.json
 ```
 
-Ya seedha **cinematic.bat** double-click: Downloads ki sab se nayi project.json utha kar sab khud karta hai (ffmpeg aur edge-tts bhi install kar deta hai).
+Ya seedha **cinematic.bat** double-click (har dafa pehle GitHub se nayi script khud le leta hai): Downloads ki sab se nayi project.json utha kar sab khud karta hai (ffmpeg aur edge-tts bhi install kar deta hai).
 
 **Background awaaz:** music bilkul nahi. Har scene ke mutabiq halki qudrati awaaz (hawa, registan, barish, toofan, samundar, darya, aag, ghaar, raat, shehar, parinde) ffmpeg khud banata hai. Band karni ho: `cinematic.bat --ambience none`. Ek hi awaaz poori video mein: `--ambience wind`. Halki/tez: `--ambience-volume 0.06`.
 
