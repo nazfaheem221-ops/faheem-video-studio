@@ -162,3 +162,10 @@ docs/01-free-claude-code.md
 docs/02-wangp.md
 docs/03-free-tools.md
 ```
+
+## 🤖 Auto-Pilot + Self-improvement (v3.1.0)
+- **Cinematic Islamic** page par **Auto-Pilot**: kitni episodes (1/3/5/10) aur kis hisse se chunein, **▶ Auto-Pilot chalao**. Brain (Settings mein Kimi behtar; warna Auto free brains ya Gemini) library ki agli kahaniyan khud chunta hai, poori script + scenes likhta hai, khud jaanch karta hai (Quran/Sahih hawale, muqaddas shakhsiyat ki tasveer nahi, hook, 20-26 alfaaz), 6 tak scenes theek karta hai aur project.json download karta hai.
+- **Sabaq (self-improvement):** har jaanch se naye usool yaad hote hain aur har nayi script ke prompt mein jate hain. Apne sabaq khud likhein, ✓/✕ se band/hatao.
+- **YouTube natije se seekho:** title, views, average view % likhein; brain dekhta hai kya chala aur naye sabaq + agli kahaniyan batata hai.
+- **AI Brain / Chat Room** se hukam: "3 Anbiya ki episodes bana do" → `cine_autopilot`; "Yusuf wali bana do" → `cine_make`; "yaad rakho: shuru sawal se karo" → `add_lesson`. Brain apni nakaam actions bhi yaad rakhta hai.
+- Laptop par **autopilot.bat** double-click: Downloads ki har baqi cinematic project.json ki video ek ke baad ek (`python pipeline/cinematic_episode.py all`).

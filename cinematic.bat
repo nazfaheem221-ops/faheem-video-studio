@@ -34,7 +34,9 @@ curl -fsSL --proto =https --tlsv1.2 "%RAW%/cinematic.bat" -o "cinematic.bat.new"
 if exist "cinematic.bat.new" (findstr /c:"FVS-CINEMATIC-BAT" "cinematic.bat.new" >nul 2>nul || del "cinematic.bat.new")
 
 if not exist "%PY%" (echo %PY% nahi mili. GitHub se repo dobara download karein. & pause & exit /b)
-python "%PY%" latest %*
+set "MODE=latest"
+if /i "%~1"=="all" (set "MODE=" & echo Auto-Pilot: saari baqi episodes...)
+python "%PY%" %MODE% %*
 echo.
 echo Video Downloads folder mein hai. Ruk gaya ho to dobara chalayein, wahin se shuru hoga.
 if exist "cinematic.bat.new" (for %%A in ("cinematic.bat.new") do if %%~zA GTR 300 (copy /y "cinematic.bat" "cinematic.bat.bak" >nul & copy /y "cinematic.bat.new" "cinematic.bat" >nul & del "cinematic.bat.new" & pause & exit /b))
