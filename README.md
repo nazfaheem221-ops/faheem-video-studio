@@ -174,3 +174,9 @@ docs/03-free-tools.md
 - **YouTube natije se seekho:** title, views, average view % likhein; brain dekhta hai kya chala aur naye sabaq + agli kahaniyan batata hai.
 - **AI Brain / Chat Room** se hukam: "3 Anbiya ki episodes bana do" → `cine_autopilot`; "Yusuf wali bana do" → `cine_make`; "yaad rakho: shuru sawal se karo" → `add_lesson`. Brain apni nakaam actions bhi yaad rakhta hai.
 - Laptop par **autopilot.bat** double-click: Downloads ki har baqi cinematic project.json ki video ek ke baad ek (`python pipeline/cinematic_episode.py all`).
+
+## 📱 Har platform (v3.4.0)
+- **shorts.bat** (ya `python pipeline/make_shorts.py all`): har bani hui video se 1080x1920 clips: shuru ka hook + har chapter (55 s, zyada se zyada 6), peeche blur, upar title, aakhir mein "Poori video channel par". `shorts/captions.txt` mein YouTube Shorts, TikTok, Instagram Reels aur Facebook ke captions + hashtags. Music nahi.
+- **autopilot.bat** ab video ke baad khud shorts bhi banata hai.
+- **Documentary look:** brain har 2-4 minute naqshe wala scene (purana naqsha, sunehri raaste) dalta hai; jang ke liye `battle`/`march` awaaz (door ki garaj, gore nahi).
+- **Library 112:** 30 nayi *Documentary (badi tareekh)* kahaniyan apne zaviye aur hook ke saath. Aaj ki siyasat, shiddat-pasandi aur afwah wale mauzoo jaan boojh kar nahi (YouTube safety).
