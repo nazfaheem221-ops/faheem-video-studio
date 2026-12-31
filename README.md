@@ -4,6 +4,16 @@
 
 **Dashboard (browser mein chalta hai):** https://nazfaheem221-ops.github.io/faheem-video-studio/
 
+## Naya kya hai (v2026.12.31)
+
+- **Music bilkul band.** Cinematic aur clips wali video mein ab khud se koi music nahi lagta. Sirf scene ke mutabiq qudrati awaaz (hawa, barish, samundar...).
+- **Har scene ki apni awaaz:** brain har scene ke liye `ambience` chunta hai, do bhi mil sakti hain (`night+wind`).
+- **Naya video look:** scenes ke beech naram crossfade, smooth zoom/pan (jhatka nahi), film jaisa rang, halka grain, vignette, ur-ti dhool aur halki roshni, Nastaliq title card, har hisse ka chapter card, aakhir mein "Like, Share, Subscribe" card, awaaz YouTube level (-14 LUFS) par.
+- **clips/ folder:** kisi scene ka asli video clip (WanGP / Flow) `clips/005.mp4` naam se rakhein, tasveer ki jagah woh lagega.
+- **Urdu subtitles (ikhtiyari):** `--subtitles`. Default band, kyunke channel ka usool hai: screen par likhai nahi. `.srt` file hamesha saath banti hai (YouTube upload ke liye).
+- **💬 Kimi Chat page:** likh kar, bol kar (🎤), tasveer/PDF/CSV bhej kar Kimi se baat. 🔴 Live baat. Chat se studio ke kaam bhi.
+- **Theek kiye:** `#brain`, `#kids`, `#cine` jaise links (app shortcuts) ab sahi page kholte hain, fonts aur Urdu Nastaliq font ab load hota hai, lambi tasveer prompt mein safety usool ab kabhi nahi katta, `latest` ab sirf asli cinematic project.json uthata hai, AI Brain mitane wale kaam se pehle hamesha poochta hai, `cinematic.bat` ka update ab jaanch kar lagta hai.
+
 ---
 
 ## Poora raasta (sab free)
@@ -34,13 +44,57 @@ python pipeline\cinematic_episode.py project.json
 
 Ya seedha **cinematic.bat** double-click (har dafa pehle GitHub se nayi script khud le leta hai): Downloads ki sab se nayi project.json utha kar sab khud karta hai (ffmpeg aur edge-tts bhi install kar deta hai).
 
-**Background awaaz:** music bilkul nahi. Har scene ke mutabiq halki qudrati awaaz (hawa, registan, barish, toofan, samundar, darya, aag, ghaar, raat, shehar, parinde) ffmpeg khud banata hai. Band karni ho: `cinematic.bat --ambience none`. Ek hi awaaz poori video mein: `--ambience wind`. Halki/tez: `--ambience-volume 0.06`.
+**Background awaaz:** music bilkul nahi, kabhi khud se nahi lagta (`music.mp3` rakhne se bhi nahi). Har scene ke mutabiq halki qudrati awaaz (hawa, registan, barish, toofan, samundar, darya, aag, ghaar, raat, shehar, parinde) ffmpeg khud banata hai.
+
+- Dashboard ab brain se har scene ka `ambience` maangta hai (wind, desert, storm, rain, sea, river, fire, cave, night, city, birds, none). Do awaazein ek saath: `night+wind`. Agar `ambience` na ho to script lafzon se andaza lagati hai (kashti = samundar, aag = aag...).
+- Ek jaisi awaaz lagatar chalti hai, badalne par naram fade.
+- Band karni ho: `cinematic.bat --ambience none`. Ek hi awaaz poori video mein: `--ambience wind`. Halki/tez: `--ambience-volume 0.06`.
+
+**Video ka naya look (sab free, sirf ffmpeg; default hi achha hai, kuch likhne ki zaroorat nahi):**
+
+| Cheez | Default | Badalna ho to |
+|---|---|---|
+| Scenes ke beech naram crossfade | `fade`, 0.6 s | `--transition dissolve` / `smoothleft` / `circleopen` / `mix` (badal badal kar) / `none`, `--transition-duration 0.8` |
+| Smooth zoom/pan (bari tasveer se, eased) | on | kamzor laptop: `--kb fast` |
+| Film jaisa rang (teal-orange) | on | `--grade none` |
+| Film grain | 6 | `--grain 0` (band) ya `--grain 10` |
+| Vignette | on | `--no-vignette` |
+| Ur-ti dhool + halki roshni | on | `--no-dust` |
+| Letterbox (2.39:1 kaali patti) | band | `--letterbox` |
+| Title card (Nastaliq, dhundli pehli tasveer par) | on | `--no-intro` |
+| Har hisse ka chapter card | on | `--no-chapters` |
+| Aakhri "Like, Share, Subscribe" card | on | `--no-outro`, naam: `--channel "Mera Channel"` |
+| Awaaz -14 LUFS (YouTube level) | on | `--no-loudnorm` |
+| Thumbnail (thumbnail text ke saath) | on | `--no-thumbnail` |
+| Urdu subtitle video par | **band** | `--subtitles` |
+
+Saath mein yeh files bhi banti hain: `<naam>-chapters.txt` (YouTube description ke liye chapters ke waqt + hawale), `<naam>.srt` (Urdu subtitle file, sirf upload ke liye, video par nahi), `<naam>-thumbnail.jpg`.
+
+**Urdu subtitles:** `cinematic.bat --subtitles`. Noto Nastaliq Urdu font pehli dafa khud download ho kar project folder ke `fonts\` mein aa jata hai. Default band hai kyunke channel ka usool (prompts/master-prompt.md) kehta hai screen par subtitle nahi.
+
+**Asli video clips (clips/ folder):** project folder mein `clips\005.mp4` rakhein (WanGP, Google Flow, ya koi bhi clip). Scene 5 mein tasveer ki jagah yeh clip lagega, awaaz ki lambai jitna kaat kar ya dohra kar. Baqi scenes tasveer se.
+
+**Narrator ki awaaz aur channel ka naam:** Cinematic page par chunein, project.json mein chale jate hain (`voice`, `channel`). Command line se badalna ho: `--voice ur-PK-UzmaNeural`.
+
+**Auto update ab mehfooz:** `cinematic.bat` nayi script sirf isi repo ki `main` branch se (https) leta hai, aur tabhi lagata hai jab `python -m py_compile` pass ho aur file mein `FVS-CINEMATIC-PIPELINE` nishaan ho. Warna purani chalti hai; purani copy `cinematic_episode.py.bak` mein.
 
 **Library:** isi page par sab 25 Anbiya, Quran ke waqiat, Qiyamat ki nishaniyan aur Seerat ki 55 kahaniyan, hawalon ke saath. Har ek par **▶ Video banao**: script + scenes ban kar project.json khud download, phir cinematic.bat.
 
-Script khud: Pollinations se tasveerein (free, bina key), Microsoft Edge ki Urdu awaaz (`ur-PK-AsadNeural`, ya `--voice ur-PK-UzmaNeural`), har tasveer par zoom/pan, aur `music.mp3` ho to halki music, aakhir mein 1080p MP4. Ruk jaye to dobara chalayein, wahin se shuru. Apni behtar tasveerein (Leonardo/Flow) ya Speechma awaaz `images/001.jpg`, `voice/001.mp3` naam se rakh dein to woh lagengi.
+Script khud: Pollinations se tasveerein (free, bina key), Microsoft Edge ki Urdu awaaz (`ur-PK-AsadNeural`, ya `--voice ur-PK-UzmaNeural`), har tasveer par smooth zoom/pan, crossfade, qudrati awaaz (music nahi), aakhir mein 1080p MP4. Ruk jaye to dobara chalayein, wahin se shuru. Apni behtar tasveerein (Leonardo/Flow) ya Speechma awaaz `images/001.jpg`, `voice/001.mp3` naam se rakh dein to woh lagengi.
 
 Usool: kisi Nabi, Sahabi ya muqaddas shakhsiyat ki shakal nahi (sirf door ka saya/roshni), har baat Quran aur Sahih Hadith se, hawale SEO file mein. Doosre channel ki script ya tasveerein copy na karein.
+
+## 💬 Kimi Chat (naya page)
+
+Sidebar mein **AI Brain** ke neeche **Kimi Chat**. Seedha link: `.../faheem-video-studio/#chat`.
+
+1. Settings mein Kimi key, model aur (zaroorat ho to) **Kimi base URL** wahi jo AI Brain ke liye hain. Kimi na chale ya key na ho to khud free brains (Auto) se jawab aata hai.
+2. Roman Urdu, Urdu ya English mein likhein; Kimi usi zaban mein jawab deta hai. Jawab likhte likhte aata hai (streaming).
+3. **📎 File:** tasveer (Kimi ka model tasveer na mane to bina tasveer dobara bhejta hai aur batata hai), txt, md, JSON, CSV, PDF (bari file ka sirf shuru ka hissa).
+4. **🎤 Bolo:** bol kar likhwayein (zaban: Urdu ur-PK ya English en-US). Chrome ya Edge mein chalta hai.
+5. **🔴 Live baat:** aap bolein, Kimi bol kar jawab de, phir khud dobara sunay. **⏹ Live band karo** se band.
+6. **Studio ke kaam:** "cinematic video banao Hazrat Yunus par 20 minute", "Image page par barish mein masjid ki tasveer banao". Wahi actions jo AI Brain karta hai; mitane/hatane wale kaam se pehle hamesha poochta hai.
+7. Chat is browser mein yaad rehti hai; **🗑 Chat saaf karo** se mitayein.
 
 ## Free brains (Auto)
 
@@ -62,7 +116,9 @@ Dashboard mein **AI Brain** page (sidebar mein sab se upar). Urdu/Roman Urdu mei
 3. **AI Brain** page par likhein, masalan: "sach bolne par 3 minute ki kids episode banao, phir save karo aur video prompts download karo".
 4. "Actions khud chalao" band karein to brain pehle bataye ga kya karna hai, aap "haan" likhein to chalega. **Roko** se beech mein rok sakte hain.
 
-Keys sirf aap ke browser (localStorage) mein rehti hain; brain keys na parhta hai na bharta hai. Purana saada dashboard: `classic.html`.
+Keys sirf aap ke browser (localStorage) mein rehti hain; brain keys na parhta hai na bharta hai. Mitane, hatane ya saaf karne wala koi bhi kaam (saved episode mitana, scene hatana, Library saaf karna) brain tabhi karta hai jab aap browser ke "OK" se ijazat dein. Purana saada dashboard: `classic.html`.
+
+**Keys ki hifazat:** yeh dashboard `nazfaheem221-ops.github.io` par hai, aur is account ki har GitHub Pages site ek hi browser storage share karti hai. Is liye is account par anjaan code na chalayein, sasti/had wali keys rakhein, aur Settings mein **🗑 Keys mitao** se keys mita sakte hain.
 
 ## Dashboard istemal
 
@@ -81,7 +137,8 @@ python pipeline\make_episode.py meri-episode --out episode.mp4
 ```
 
 - Jis scene ki awaaz clip se lambi ho, aakhri frame khud ruk jata hai.
-- `music.mp3` folder mein rakhein to halki background music lag jati hai (`--music-volume 0.12`).
+- Kids episode.json mein ab har kirdar ki awaaz (Kirdar tab: voice, pitch, speed) bhi hoti hai. `wangp_batch.py` usay `checklist.csv`, `scenes\001.txt` aur `voices.txt` mein likhta hai, taake Speechma mein sahi awaaz chunein.
+- Music khud se kabhi nahi lagta (`music.mp3` rakhne se bhi nahi). Sirf agar aap jaan boojh kar chahein: `--opt-in-background-music meri.mp3`.
 - Flow/Veo clips ki apni awaaz bhi chahiye to `--keep-clip-audio`.
 
 ## Channel ke usool (dashboard mein pehle se shamil)
@@ -98,9 +155,9 @@ Master prompt: [prompts/master-prompt.md](prompts/master-prompt.md)
 index.html              Faheem AI Studio (Nexus + AI Brain), GitHub Pages
 classic.html            Purana saada episode dashboard
 prompts/master-prompt.md
-pipeline/make_episode.py   clips + awaaz + music -> episode.mp4
+pipeline/make_episode.py   clips + awaaz -> episode.mp4 (music nahi)
 pipeline/wangp_batch.py    episode.json -> WanGP prompts + checklist
-pipeline/cinematic_episode.py  project.json -> tasveerein + Urdu awaaz + zoom/pan -> lambi MP4
+pipeline/cinematic_episode.py  project.json -> tasveerein + Urdu awaaz + qudrati awaaz + crossfade/cards -> lambi MP4
 docs/01-free-claude-code.md
 docs/02-wangp.md
 docs/03-free-tools.md
