@@ -2177,6 +2177,32 @@ window.WANGP={on,url,TOOLS,check};
 })();
 </script>
 <script>
+/* ===== Key lao buttons + Kaam ke links + ?prompt= handoff (extension) ===== */
+(()=>{
+const KEYS={key:['Gemini','https://aistudio.google.com/apikey'],kimiKey:['Kimi','https://platform.kimi.ai/console/api-keys'],polKey:['Pollinations','https://enter.pollinations.ai'],
+ k_openrouter:['OpenRouter','https://openrouter.ai/keys'],k_groq:['Groq','https://console.groq.com/keys'],k_cerebras:['Cerebras','https://cloud.cerebras.ai'],k_mistral:['Mistral','https://console.mistral.ai/api-keys']};
+Object.entries(KEYS).forEach(([id,[n,u]])=>{const i=document.getElementById(id); if(!i||i.dataset.kl) return; i.dataset.kl=1;
+  const w=document.createElement('div'); w.style.cssText='display:flex;gap:6px;align-items:center'; i.parentNode.insertBefore(w,i); w.appendChild(i); i.style.flex='1';
+  const b=document.createElement('a'); b.href=u; b.target='_blank'; b.rel='noopener'; b.className='sm'; b.textContent='🔑 '+n+' key lao';
+  b.style.cssText='white-space:nowrap;padding:8px 10px;border:1px solid var(--line,#333);border-radius:10px;text-decoration:none;font-size:12px'; w.appendChild(b);});
+const L=[
+ ['Mera kaam',[['GitHub repo','https://github.com/nazfaheem221-ops/faheem-video-studio'],['Live dashboard','https://nazfaheem221-ops.github.io/faheem-video-studio/'],['GitHub Pages settings','https://github.com/nazfaheem221-ops/faheem-video-studio/settings/pages']]],
+ ['YouTube / Social',[['YouTube Studio','https://studio.youtube.com'],['YouTube upload','https://www.youtube.com/upload'],['TikTok upload','https://www.tiktok.com/upload'],['Facebook','https://www.facebook.com']]],
+ ['Video / Image (free)',[['Google Flow','https://labs.google/fx/tools/flow'],['Pollinations Play','https://pollinations.ai/play'],['CapCut web','https://www.capcut.com/editor'],['Speechma (Urdu awaaz)','https://speechma.com']]],
+ ['Laptop tools',[['Ollama download','https://ollama.com/download'],['Pinokio (WanGP install)','https://pinokio.co'],['WanGP GitHub','https://github.com/deepbeepmeep/WanGP'],['Hermes Agent','https://github.com/NousResearch/hermes-agent']]],
+ ['Extension',[['Chrome extensions','chrome://extensions'],['Extension files (GitHub)','https://github.com/nazfaheem221-ops/faheem-video-studio/tree/main/extension']]]];
+const c=document.createElement('div');c.className='card';c.id='kaamLinks';
+c.innerHTML='<h2>🔗 Kaam ke links</h2><small>Ek click mein khulte hain. chrome:// wala link copy ho jata hai, address bar mein paste karein.</small>'+L.map(([g,a])=>`<div style="margin-top:8px"><small><b>${g}</b></small><div class="flex" style="flex-wrap:wrap;gap:6px;margin-top:4px">${a.map(([n,u])=>`<a class="sm" href="${u}" target="_blank" rel="noopener" style="padding:7px 10px;border:1px solid var(--line,#333);border-radius:10px;text-decoration:none;font-size:12px">${n}</a>`).join('')}</div></div>`).join('');
+const set=document.getElementById('sec-settings'); if(set) set.insertBefore(c,set.firstChild);
+c.addEventListener('click',e=>{const a=e.target.closest('a[href^="chrome://"]'); if(a){e.preventDefault(); navigator.clipboard&&navigator.clipboard.writeText(a.href); if(typeof toast==='function')toast('Copy ho gaya: '+a.href);}});
+/* extension se aaya prompt: ?prompt=...&to=image|video|kids|brain */
+try{ const q=new URLSearchParams(location.search); const p=q.get('prompt'); if(p){ const to=q.get('to')||'image';
+  const f={image:'imgPrompt',kids:'topic',brain:'aiIn'}[to]; if(f&&document.getElementById(f)) document.getElementById(f).value=p; else if(to==='wangp'&&window.WANGP&&WANGP.on()){go('wangp');setTimeout(()=>{const t=document.getElementById('wgPrompt');if(t)t.value=p;},60);}
+  if(to!=='wangp') go(to==='kids'?'kids':to==='brain'?'brain':'image'); if(typeof toast==='function')toast('Extension se prompt aa gaya');
+  history.replaceState(null,'',location.pathname+location.hash); } }catch(e){}
+})();
+</script>
+<script>
 /* ===== App install (PWA) ===== */
 (()=>{
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
