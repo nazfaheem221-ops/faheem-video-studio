@@ -864,14 +864,14 @@ function collections(){return jGet('collections',[]);}
 function setCollections(c){jSet('collections',c);fillCollSelects();}
 
 /* ---------- image engine ---------- */
-const PRESETS=[['none','None',''],['kids','Kids Cartoon','3D animated kids cartoon, Pixar-like quality, bright warm colors, cute rounded characters, friendly expressions'],['cinematic','Cinematic','cinematic film still, dramatic lighting, shallow depth of field, rich color grading'],['3d','3D Render','3D render, soft global illumination, detailed materials, octane render'],['anime','Anime','anime style, clean line art, vibrant cel shading'],['illustration','Illustration','digital illustration, painterly, highly detailed'],['photo','Photo','professional photograph, natural light, sharp focus, 35mm lens, highly detailed'],['storybook','Storybook','children storybook illustration, soft pastel colors, whimsical, gentle textures'],['watercolor','Watercolor','soft watercolor painting, gentle washes, paper texture']];
+const PRESETS=[['none','None',''],['real','📷 Real (asli photo)','RAW candid photograph taken with a full-frame DSLR camera, 50mm lens, f/2.8, natural daylight, true-to-life colors, realistic skin texture with pores, real proportions, accurate hands with five fingers, real-world location, subtle film grain, documentary photography, ultra realistic, not a render, not CGI'],['kids','Kids Cartoon','3D animated kids cartoon, Pixar-like quality, bright warm colors, cute rounded characters, friendly expressions'],['cinematic','Cinematic','cinematic film still, dramatic lighting, shallow depth of field, rich color grading'],['3d','3D Render','3D render, soft global illumination, detailed materials, octane render'],['anime','Anime','anime style, clean line art, vibrant cel shading'],['illustration','Illustration','digital illustration, painterly, highly detailed'],['photo','Photo','professional photograph, natural light, sharp focus, 35mm lens, realistic textures, real proportions, highly detailed, photorealistic'],['storybook','Storybook','children storybook illustration, soft pastel colors, whimsical, gentle textures'],['watercolor','Watercolor','soft watercolor painting, gentle washes, paper texture']];
 const ARS=[['1:1',1,1],['16:9',16,9],['9:16',9,16],['4:3',4,3],['3:2',3,2],['2:3',2,3]];
 const SIZES=[['Draft',512],['Standard',768],['High',1024]];
 const CONTRAST={low:'soft low contrast, gentle lighting',medium:'',high:'high contrast, bold dramatic lighting, deep shadows'};
 const MODEL_INFO={sana:'NVIDIA Sana: tez aur halka, aam scenes aur cartoon ke liye theek.',flux:'FLUX.1 schnell: tafseeli, behtar haath aur chehre (jab free list mein ho).',turbo:'SDXL Turbo: bohat tez draft.',kontext:'FLUX Kontext: reference ke saath editing (zyada tar key ke saath).',gptimage:'GPT Image: text aur hidayat achhi samajhta hai (key).'};
 let FREE_MODELS=['sana'];
 let KEY_MODELS=[];
-const IMG={preset:'kids',ar:'16:9',size:768,n:4,contrast:'medium',ref:null};
+const IMG={preset:'real',ar:'16:9',size:768,n:4,contrast:'medium',ref:null};
 
 function dims(ar,size){
   const a=ARS.find(x=>x[0]===ar)||ARS[0];const r=a[1]/a[2];
@@ -886,7 +886,9 @@ function buildPrompt(o){
   if(o.rules) p.push(SAFE_RULE);
   if(o.refNote) p.push('reference image guidance: '+o.refNote);
   let s=p.filter(Boolean).join(', ');
-  if(o.negOn&&(o.neg||'').trim()) s+='. Avoid: '+o.neg.trim();
+  const realNeg=(o.preset==='real'||o.preset==='photo')?'cartoon, anime, 3D render, CGI, plastic waxy skin, doll face, over-smooth, oversaturated, extra fingers, deformed hands, distorted face, blurry, text, watermark':'';
+  const neg=[o.negOn?(o.neg||'').trim():'',realNeg].filter(Boolean).join(', ');
+  if(neg) s+='. Avoid: '+neg;
   return s.slice(0,1800);
 }
 function buildUrl(full,w,h,seed,model,key){
@@ -963,10 +965,13 @@ $('refDescribe').onclick=async()=>{
   try{bs('Gemini tasveer dekh raha hai...');const j=await gemini('Describe this reference image for an image generator in one English sentence (max 45 words): subject, character look, colors, style, composition. Return JSON {"note":""}.',[{inline_data:{mime_type:m[1],data:m[2]}}]);$('refNote').value=j.note||'';bs('Reference note tayyar.');}catch(e){bs('Masla: '+e.message);}
 };
 function fillModelSelect(){
-  const key=polKey(); const list=key&&KEY_MODELS.length?KEY_MODELS.map(m=>m.name):FREE_MODELS;
-  const cur=localStorage.getItem(LS+'imgModel');
-  $('imgModel').innerHTML=list.map(m=>`<option ${m===cur?'selected':''}>${escH(m)}</option>`).join('');
-  $('engineNote').textContent=key?'Engine: gen.pollinations.ai (aap ki key, pollen kharch).':'Engine: image.pollinations.ai (bina key, ~45s mein 1 tasveer).';
+  const key=polKey(); const REAL=['tongyi-mai/z-image-turbo','microsoft/mai-image-2.6-flash','microsoft/mai-image-2.6','black-forest-labs/flux.2-klein-4b','black-forest-labs/flux.1-schnell','openmoss/moss-image'];
+  let km=KEY_MODELS.slice().sort((a,b)=>{const ia=REAL.indexOf(a.name),ib=REAL.indexOf(b.name);return (a.paid_only?1:0)-(b.paid_only?1:0)||(ia<0?99:ia)-(ib<0?99:ib);});
+  const list=key&&km.length?km.map(m=>m.name):FREE_MODELS;
+  let cur=localStorage.getItem(LS+'imgModel'); if(key&&km.length&&!list.includes(cur)) cur=list.includes(REAL[0])?REAL[0]:list[0];
+  const lab=m=>{const o=km.find(x=>x.name===m); if(!key||!o) return m; return (REAL.includes(m)?'📷 ':'')+(o.title||m)+(o.paid_only?' (paid)':' (free pollen)');};
+  $('imgModel').innerHTML=list.map(m=>`<option value="${escH(m)}" ${m===cur?'selected':''}>${escH(lab(m))}</option>`).join('');
+  $('engineNote').innerHTML=key?'Engine: gen.pollinations.ai (aap ki key). 📷 wale models asli jaisi photo banate hain; Z-Image Turbo sab se behtar aur sasta.':'⚠ Bina key sirf "sana" model milta hai, us ki tasveerein asli nahi lagtin. Asli photo ke liye <a href="https://enter.pollinations.ai" target="_blank">enter.pollinations.ai</a> par free account banayein, key Settings mein daalein, phir 📷 Real style chunein.';
   $('rtPreset').innerHTML=PRESETS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');$('rtPreset').value='kids';
 }
 $('imgModel').onchange=()=>localStorage.setItem(LS+'imgModel',$('imgModel').value);
@@ -1012,7 +1017,7 @@ $('enhanceBtn').onclick=async()=>{
   $('enhanceBtn').disabled=false;
 };
 async function enhance(text,kind){
-  const j=await gemini(`You improve prompts for ${kind==='video'?'image-to-video models (Veo / Google Flow / WanGP)':'text-to-image models'}. Rewrite the prompt below as one detailed English paragraph (max ${kind==='video'?120:90} words). Keep the subject, characters and meaning; add ${kind==='video'?'character motion, background motion, camera movement, emotion and sound':'composition, lighting, colors and style details'}. If the input is Roman Urdu, translate it. Keep it safe for Muslim kids: ${SAFE_RULE}. Return JSON {"prompt":""}.\n\nPrompt: ${text}`);
+  const j=await gemini(`You improve prompts for ${kind==='video'?'image-to-video models (Veo / Google Flow / WanGP)':'text-to-image models'}. Rewrite the prompt below as one detailed English paragraph (max ${kind==='video'?120:90} words). Keep the subject, characters and meaning; add ${kind==='video'?'character motion, background motion, camera movement, emotion and sound':'composition, lighting, colors and style details; unless a cartoon/anime/illustration style is asked, write it as a real photograph (camera, lens, natural light, real textures, believable people and places, e.g. real Pakistani streets, homes and clothes when relevant)'}. If the input is Roman Urdu, translate it. Keep it safe for Muslim kids: ${SAFE_RULE}. Return JSON {"prompt":""}.\n\nPrompt: ${text}`);
   return (j.prompt||'').trim()||text;
 }
 function reuse(it){
