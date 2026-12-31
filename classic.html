@@ -195,8 +195,8 @@ async function gemini(prompt){
     catch(e){ if(!$('key').value.trim()) throw e; $('status').textContent=name+' nahi chala ('+e.message+'). Gemini par chal raha hai...'; }
   }
   const key=$('key').value.trim(); if(!key) throw new Error('Pehle Gemini API key daalein.');
-  const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`;
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent`;
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
   const j=await r.json(); if(!r.ok) throw new Error(j.error?.message||('HTTP '+r.status));
   const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
   return parseJSON(t);
@@ -244,18 +244,20 @@ function guessVoice(c,i,used){
 }
 document.addEventListener('change',e=>{const n=e.target.dataset.vn; if(!n) return; const m=voiceMap(); const k=decodeURIComponent(n); m[k]=m[k]||{voice:VOICES[0],pitch:'0%',speed:'0%'}; m[k][e.target.dataset.f]=e.target.value; saveVoiceMap(m);});
 function voiceOf(name){const v=voiceMap()[name]; return v?`[${v.voice.split(' ')[0]}, pitch ${v.pitch}, speed ${v.speed}]`:'';}
+/* AI ka har jawab escape ho kar page mein jata hai (warna jawab mein script chal sakta tha) */
+const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function box(label,text,urdu){
-  const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  return `<div class="k">${label}</div><div class="v ${urdu?'urdu':''}">${esc(text)||'<small>—</small>'}<button class="cp sec" data-c="${encodeURIComponent(text||'')}">Copy</button></div>`;
+  const esc=s=>escH(s||'');
+  return `<div class="k">${escH(label)}</div><div class="v ${urdu?'urdu':''}">${esc(text)||'<small>—</small>'}<button class="cp sec" data-c="${encodeURIComponent(text||'')}">Copy</button></div>`;
 }
 function render(){
   $('out').classList.remove('hide');
   $('epTitle').textContent=EP.title||'Episode';
-  $('t-scenes').innerHTML=EP.scenes.map(s=>`<div class="scene"><h3>Scene ${s.n} · ${s.location||''}</h3><div>${s.action||''}</div>${box('Dialogue ('+(s.speaker||'-')+')',s.dialogue_roman)}${box('Urdu (Speechma)',s.dialogue_urdu,1)}${box('Image prompt',s.image_prompt)}${box('Video prompt (6 s)',s.video_prompt)}</div>`).join('');
+  $('t-scenes').innerHTML=EP.scenes.map(s=>`<div class="scene"><h3>Scene ${escH(s.n)} · ${escH(s.location||'')}</h3><div>${escH(s.action||'')}</div>${box('Dialogue ('+(s.speaker||'-')+')',s.dialogue_roman)}${box('Urdu (Speechma)',s.dialogue_urdu,1)}${box('Image prompt',s.image_prompt)}${box('Video prompt (6 s)',s.video_prompt)}</div>`).join('');
   const VS=voiceMap(); (EP.characters||[]).forEach((c,i)=>{if(!VS[c.name]) VS[c.name]=guessVoice(c,i,Object.values(VS).map(v=>v.voice));}); saveVoiceMap(VS);
   $('t-chars').innerHTML='<small>Har kirdar ki apni awaaz (Speechma). Yeh yaad rehti hai, agli episode mein bhi wahi.</small>'+(EP.characters||[]).map(c=>{const v=VS[c.name];
-    return `<div class="scene"><h3>${c.name}</h3><div class="vrow">
-      <label>Awaaz <select data-vn="${encodeURIComponent(c.name)}" data-f="voice">${VOICES.map(o=>`<option ${o===v.voice?'selected':''}>${o}</option>`).join('')}</select></label>
+    return `<div class="scene"><h3>${escH(c.name)}</h3><div class="vrow">
+      <label>Awaaz <select data-vn="${encodeURIComponent(c.name)}" data-f="voice">${VOICES.map(o=>`<option ${o===v.voice?'selected':''}>${escH(o)}</option>`).join('')}</select></label>
       <label>Pitch <select data-vn="${encodeURIComponent(c.name)}" data-f="pitch">${PITCH.map(o=>`<option ${o===v.pitch?'selected':''}>${o}</option>`).join('')}</select></label>
       <label>Speed <select data-vn="${encodeURIComponent(c.name)}" data-f="speed">${SPEED.map(o=>`<option ${o===v.speed?'selected':''}>${o}</option>`).join('')}</select></label>
     </div>${box('Character block',c.block)}</div>`;}).join('');
@@ -280,7 +282,7 @@ $('dlVoice').onclick=()=>{
 $('dlImg').onclick=()=>dl(slug()+'-image-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.image_prompt}\n`).join('\n'));
 $('dlVid').onclick=()=>dl(slug()+'-video-prompts.txt',EP.scenes.map(s=>`#${String(s.n).padStart(3,'0')}\n${s.video_prompt}\n`).join('\n'));
 function savedList(){return JSON.parse(localStorage.getItem(LS+'eps')||'[]');}
-function showSaved(){const l=savedList();$('saved').innerHTML=l.length?l.map((e,i)=>`<button class="sec" data-open="${i}">${e.title} (${e.scenes.length})</button>`).join(''):'<small>Abhi koi nahi.</small>';}
+function showSaved(){const l=savedList();$('saved').innerHTML=l.length?l.map((e,i)=>`<button class="sec" data-open="${i}">${escH(e.title)} (${escH((e.scenes||[]).length)})</button>`).join(''):'<small>Abhi koi nahi.</small>';}
 $('save').onclick=()=>{const l=savedList().filter(e=>e.title!==EP.title);l.unshift(EP);localStorage.setItem(LS+'eps',JSON.stringify(l.slice(0,20)));showSaved();$('status').textContent='Mehfooz ho gaya.';};
 $('saved').onclick=e=>{if(e.target.dataset.open){EP=savedList()[+e.target.dataset.open];render();}};
 $('loadEx').onclick=()=>{$('topic').value='Pyaase kutte ko paani pilana: janwaron par reham (frame story: Dada Jan bachon ko kahani sunate hain, Musafir ka chehra wazeh, koi Nabi nahi)';$('ref').value='Bukhari 2363 / Muslim 2244';$('chars').value='Dada Jan — 70 saal, safed daadhi, gol chashma, brown kurta, safed topi, shafeeq muskurahat\nAhmed — 8 saal, chhote kaale baal, neeli qameez, safed shalwar, hans-mukh\nZainab — 6 saal, gulabi hijab, peeli qameez, badi aankhein, mutajassis\nMusafir — 30 saal, halki daadhi, mitti rang ka kurta, pagri, thaka hua magar naram dil\nKutta — patla bhura kutta, pyaas se zubaan bahar';$('dur').value='20';};
@@ -325,8 +327,8 @@ async function brainCall(userText){
   if(b==='kimi') { try{return await kimi(prompt,BRAIN_SYS);}catch(e){ if(!$('key').value.trim()) throw e; addMsg('Brain','Kimi nahi chala ('+e.message+'), Gemini se try...'); } }
   if(b==='fcc') { try{return await fcc(BRAIN_SYS+'\n\n'+prompt);}catch(e){ if(!$('key').value.trim()) throw e; addMsg('Brain','FCC nahi chala ('+e.message+'), Gemini se try...'); } }
   const key=$('key').value.trim(); if(!key) throw new Error('Pehle Settings mein Kimi ya Gemini key daalein.');
-  const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent?key=${encodeURIComponent(key)}`;
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:BRAIN_SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})});
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value}:generateContent`;
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:BRAIN_SYS}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})});
   const j=await r.json(); if(!r.ok) throw new Error(j.error?.message||('HTTP '+r.status));
   return parseJSON(j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'');
 }
@@ -338,7 +340,7 @@ async function runAction(a){
     case 'fill_example': $('loadEx').click(); return 'Misaal bhar di';
     case 'generate_episode': await generate(); return 'Episode ban gayi ('+(EP?.scenes.length||0)+' scenes)';
     case 'edit_scene': { need(); const s=EP.scenes.find(x=>+x.n===+a.n); if(!s) throw new Error('Scene '+a.n+' nahi mila'); Object.assign(s,a.set||{}); s.n=+a.n; render(); return 'Scene '+a.n+' badla'; }
-    case 'delete_scene': need(); EP.scenes=EP.scenes.filter(x=>+x.n!==+a.n); renum(); render(); return 'Scene '+a.n+' hataya';
+    case 'delete_scene': need(); if(!window.confirm('AI Brain scene '+a.n+' hatana chahta hai. Ijazat hai?')) throw new Error('Aap ne mana kar diya'); EP.scenes=EP.scenes.filter(x=>+x.n!==+a.n); renum(); render(); return 'Scene '+a.n+' hataya';
     case 'insert_scene': { need(); const i=EP.scenes.findIndex(x=>+x.n===+a.after); EP.scenes.splice(i<0?EP.scenes.length:i+1,0,a.scene||{}); renum(); render(); return 'Naya scene dala'; }
     case 'set_title': need(); EP.title=a.value; render(); return 'Title badla';
     case 'set_seo': need(); EP.seo=EP.seo||{}; EP.seo[a.key]=a.value; render(); return 'SEO '+a.key+' badla';
@@ -347,7 +349,7 @@ async function runAction(a){
     case 'switch_tab': { const b=document.querySelector(`.tabs button[data-t="${a.tab}"]`); if(b) b.click(); return 'Tab '+a.tab; }
     case 'save_episode': need(); $('save').click(); return 'Mehfooz';
     case 'open_saved': { const e=savedList()[+a.index]; if(!e) throw new Error('Saved episode nahi mili'); EP=e; render(); return 'Khol di: '+e.title; }
-    case 'delete_saved': { const l=savedList(); const e=l.splice(+a.index,1)[0]; localStorage.setItem(LS+'eps',JSON.stringify(l)); showSaved(); return 'Hata di: '+(e?.title||''); }
+    case 'delete_saved': { if(!window.confirm('AI Brain saved episode #'+a.index+' mitana chahta hai. Yeh wapas nahi hogi. Ijazat hai?')) throw new Error('Aap ne mana kar diya'); const l=savedList(); const e=l.splice(+a.index,1)[0]; localStorage.setItem(LS+'eps',JSON.stringify(l)); showSaved(); return 'Hata di: '+(e?.title||''); }
     case 'download': { need(); const w=a.what; const map={json:'dlJson',voice:'dlVoice',image:'dlImg',video:'dlVid'}; (w==='all'?Object.values(map):[map[w]]).forEach((id,i)=>id&&setTimeout(()=>$(id).click(),i*400)); return 'Download: '+w; }
     default: throw new Error('Na-maloom action: '+a.do);
   }
