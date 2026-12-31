@@ -18,6 +18,28 @@
 | 5. Jorna | `pipeline/make_episode.py` (ffmpeg) ya OpenCut / CapCut | Free |
 | Coding helper | **free-claude-code** | Claude Code app free models ke saath — [docs/01-free-claude-code.md](docs/01-free-claude-code.md) |
 
+## 🎬 Cinematic Islamic History (10-30 minute, free)
+
+Dark cinematic narration videos (Qiyamat ki nishaniyan, Anbiya ke qisse) ke liye naya page: sidebar → **Cinematic Islamic**.
+
+1. Mauzoo, doraniya (10/20/30 minute) aur hawale likhein, **Script + scenes banao**. Wahi brain chalta hai jo Settings mein hai (Kimi, Auto free brains, Gemini, Ollama). 30 minute = ~200 scenes, har scene ~9 second, Urdu narration + cinematic image prompt.
+2. **project.json** download karein.
+3. Laptop par (GPU nahi chahiye):
+
+```bat
+pip install edge-tts
+winget install ffmpeg
+python pipeline\cinematic_episode.py project.json
+```
+
+Ya seedha **cinematic.bat** double-click: Downloads ki sab se nayi project.json utha kar sab khud karta hai (ffmpeg aur edge-tts bhi install kar deta hai).
+
+**Library:** isi page par sab 25 Anbiya, Quran ke waqiat, Qiyamat ki nishaniyan aur Seerat ki 55 kahaniyan, hawalon ke saath. Har ek par **▶ Video banao**: script + scenes ban kar project.json khud download, phir cinematic.bat.
+
+Script khud: Pollinations se tasveerein (free, bina key), Microsoft Edge ki Urdu awaaz (`ur-PK-AsadNeural`, ya `--voice ur-PK-UzmaNeural`), har tasveer par zoom/pan, aur `music.mp3` ho to halki music, aakhir mein 1080p MP4. Ruk jaye to dobara chalayein, wahin se shuru. Apni behtar tasveerein (Leonardo/Flow) ya Speechma awaaz `images/001.jpg`, `voice/001.mp3` naam se rakh dein to woh lagengi.
+
+Usool: kisi Nabi, Sahabi ya muqaddas shakhsiyat ki shakal nahi (sirf door ka saya/roshni), har baat Quran aur Sahih Hadith se, hawale SEO file mein. Doosre channel ki script ya tasveerein copy na karein.
+
 ## Free brains (Auto)
 
 Settings → **Free brains** mein sab free AI ek jagah. Brain = **Auto** rakhein: pehle aap ka Ollama, phir jis ki key ho (Groq, Cerebras, OpenRouter free, Mistral, Gemini), aakhir mein Pollinations (bina key). Ek na chale to agla khud chalta hai. "Sab brains check karo" har ek ki halat batata hai.
@@ -76,6 +98,7 @@ classic.html            Purana saada episode dashboard
 prompts/master-prompt.md
 pipeline/make_episode.py   clips + awaaz + music -> episode.mp4
 pipeline/wangp_batch.py    episode.json -> WanGP prompts + checklist
+pipeline/cinematic_episode.py  project.json -> tasveerein + Urdu awaaz + zoom/pan -> lambi MP4
 docs/01-free-claude-code.md
 docs/02-wangp.md
 docs/03-free-tools.md
