@@ -5,7 +5,7 @@ Faheem Video Studio — Cinematic Islamic History episode (bilkul free).
 
 Dashboard ke "Cinematic Islamic" page se project.json download karein, phir:
 
-  pip install edge-tts
+  pip install edge-tts pillow
   winget install ffmpeg
   python pipeline/cinematic_episode.py project.json
   python pipeline/cinematic_episode.py latest      (Downloads ki sab se nayi cinematic project.json)
@@ -357,6 +357,7 @@ def main():
     ap.add_argument("--no-vignette", dest="vignette", action="store_false")
     ap.add_argument("--letterbox", action="store_true")
     ap.add_argument("--no-dust", dest="dust", action="store_false")
+    ap.add_argument("--no-map-anim", dest="map_anim", action="store_false", help="naqshe wale scenes ki animation band")
     ap.add_argument("--no-intro", dest="intro", action="store_false")
     ap.add_argument("--no-chapters", dest="chapters", action="store_false")
     ap.add_argument("--no-outro", dest="outro", action="store_false")
@@ -440,7 +441,102 @@ def main():
                     print("   ", e); time.sleep(5)
 
     if a.only in (None, "video"):
+        if a.map_anim:
+            make_map_clips(a, scenes, root, W, H, find)
         render_video(a, P, scenes, root, W, H, find)
+
+
+def is_map_scene(s):
+    if str(s.get("type", "")).lower() == "map" or "map" in str(s.get("ambience", "")).lower():
+        return True
+    return bool(re.search(r"\b(map|naqsha|naqshe)\b", str(s.get("image_prompt", "")).lower()))
+
+
+def make_map_clips(a, scenes, root, W, H, find):
+    """Naqshe wale scene ko chalti animation banao: sunehri raasta aahista khinchta hai, teer aage barhta hai,
+    manzil par roshni ki lehar, aur halka zoom. Sirf Pillow + ffmpeg (free). clips/NNN.mp4 ban jata hai."""
+    todo = [s for s in scenes if is_map_scene(s) and find("images", s["n"], (".jpg", ".png", ".webp", ".jpeg"))
+            and not find("clips", s["n"], (".mp4", ".mov", ".webm", ".mkv"))]
+    if not todo:
+        return
+    try:
+        from PIL import Image, ImageDraw, ImageFilter
+    except ImportError:
+        print("[map] naqsha animation ke liye: pip install pillow  (abhi saada tasveer chalegi)")
+        return
+    fps = a.fps
+    for s in todo:
+        n = s["n"]
+        img = find("images", n, (".jpg", ".png", ".webp", ".jpeg"))
+        v = find("voice", n, (".mp3", ".wav", ".m4a"))
+        D = max(4.0, (dur(v) + 0.4) if v else 6.0)
+        N = int(D * fps)
+        rnd = random.Random(n * 7919)
+        base = Image.open(img).convert("RGB")
+        bw, bh = int(W * 1.08), int(H * 1.08)
+        base = base.resize((bw, bh), Image.LANCZOS)
+        y0 = rnd.uniform(0.35, 0.7)
+        A = (bw * rnd.uniform(0.15, 0.3), bh * y0)
+        B = (bw * rnd.uniform(0.68, 0.85), bh * min(0.8, max(0.25, y0 + rnd.uniform(-0.3, 0.3))))
+        C = ((A[0] + B[0]) / 2, min(A[1], B[1]) - bh * rnd.uniform(0.12, 0.25))
+        pts = []
+        for i in range(201):
+            t = i / 200
+            pts.append(((1-t)**2*A[0] + 2*(1-t)*t*C[0] + t*t*B[0], (1-t)**2*A[1] + 2*(1-t)*t*C[1] + t*t*B[1]))
+        out = root / "clips" / f"{n:03d}.mp4"
+        tmp = out.with_suffix(".part.mp4")
+        print(f"[map] scene {n}: naqsha animation ({D:.1f}s)")
+        p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                              "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                              "-pix_fmt", "yuv420p", str(tmp)], stdin=subprocess.PIPE)
+        gold, light = (255, 196, 64), (255, 240, 190)
+        try:
+            for f in range(N):
+                t = f / max(1, N - 1)
+                prog = min(1.0, max(0.0, (t - 0.08) / 0.62))
+                prog = 1 - (1 - prog) ** 2
+                k = max(2, int(prog * 200))
+                frame = base.copy()
+                glow = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+                g = ImageDraw.Draw(glow)
+                seg = pts[:k]
+                if len(seg) > 1:
+                    g.line(seg, fill=gold + (150,), width=22, joint="curve")
+                glow = glow.filter(ImageFilter.GaussianBlur(10))
+                frame.paste(glow, (0, 0), glow)
+                d = ImageDraw.Draw(frame)
+                if len(seg) > 1:
+                    for j in range(0, len(seg) - 1, 2):  # dash wali line
+                        if (j // 6) % 2 == 0:
+                            d.line(seg[j:j + 3], fill=light, width=7)
+                r0 = 14 + 5 * math.sin(f / fps * 5)
+                d.ellipse([A[0]-r0, A[1]-r0, A[0]+r0, A[1]+r0], outline=light, width=5)
+                x, y = seg[-1]
+                x2, y2 = seg[-2] if len(seg) > 1 else A
+                ang = math.atan2(y - y2, x - x2)
+                L = 34
+                tri = [(x + L*math.cos(ang), y + L*math.sin(ang)), (x + L*0.6*math.cos(ang+2.4), y + L*0.6*math.sin(ang+2.4)),
+                       (x + L*0.6*math.cos(ang-2.4), y + L*0.6*math.sin(ang-2.4))]
+                d.polygon(tri, fill=light)
+                if prog >= 1.0:
+                    w = ((t - 0.7) * 3) % 1
+                    rr = 20 + 70 * w
+                    d.ellipse([B[0]-rr, B[1]-rr, B[0]+rr, B[1]+rr], outline=gold, width=max(1, int(6 * (1 - w))))
+                    d.ellipse([B[0]-12, B[1]-12, B[0]+12, B[1]+12], fill=light)
+                z = 1.0 + 0.06 * t
+                cw, ch = bw / z / 1.08, bh / z / 1.08
+                cx, cy = bw / 2, bh / 2
+                crop = frame.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))).resize((W, H), Image.BILINEAR)
+                p.stdin.write(crop.tobytes())
+            p.stdin.close(); p.wait()
+            if p.returncode == 0 and tmp.exists():
+                os.replace(tmp, out)
+        except Exception as e:
+            print("[map] masla:", e)
+            try:
+                p.kill()
+            except Exception:
+                pass
 
 
 def find_all_pending():
