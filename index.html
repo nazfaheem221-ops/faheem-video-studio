@@ -264,6 +264,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 table{border-collapse:collapse}th,td{border-color:#24242a!important}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2a30;border-radius:10px;border:2px solid #0a0a0b}::-webkit-scrollbar-track{background:transparent}
 details summary{cursor:pointer}
+/* v3.8.0: Chalta background (shaders@4.0.4, WebGPU). Sirf jab html.fx-on ho; warna purana static background. */
+#fxBg{position:fixed;left:0;top:0;z-index:-1;pointer-events:none;display:block;transform-origin:0 0;opacity:0;transition:opacity .8s ease}
+html.fx-on #fxBg{opacity:1}
+html.fx-on body{background:transparent}
+html.fx-on #side{background:rgba(10,12,16,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.fx-on #top{background:rgba(8,10,12,.62)}
+html.fx-on .card{background:rgba(14,17,21,.80)}
+html.fx-on .hero{background:linear-gradient(135deg,rgba(198,244,50,.1),transparent 45%),rgba(14,17,21,.70)}
+@media(prefers-reduced-motion:reduce){#fxBg{transition:none}}
 </style>
 </head>
 <body>
@@ -2387,7 +2396,7 @@ upd();
 <script>
 /* ===== Naya version popup (version.json har 5 minute check) ===== */
 (()=>{
-const APP_VERSION='3.7.0';
+const APP_VERSION='3.8.0';
 window.APP_VERSION=APP_VERSION;
 const box=document.createElement('div');
 box.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;max-width:min(520px,92vw);display:none;padding:14px 16px;border-radius:16px;background:#151822;border:2px solid var(--acc,#7c5cff);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px;color:#e8e8ee';
@@ -3031,6 +3040,102 @@ G('cxJson').onclick=()=>{ const t=JSON.stringify({mcpServers:{concat:{command:'C
 G('zsMcp').onclick=()=>{ const t='claude mcp add --transport http --scope user zsky https://zsky.ai/mcp'; show(t+'\n\nPhir Claude Code mein /mcp, zsky chunein aur ZSky account se sign in (free chalta hai).'); cp(t,'ZSky MCP command copy ho gayi'); };
 
 window.FAS=window.FAS||{}; window.FAS.integrations={zskyPrompt:zPrompt,steveScript,renderZ,listZ};
+})();
+</script>
+<script>
+/* ===== v3.8.0: Chalta background (shaders@4.0.4 ki WebGPU library, MIT) =====
+   WebGPU na ho, CDN na mile, ya GPU fail ho to chup chaap purana static background rehta hai.
+   prefers-reduced-motion par sirf ek ruki hui tasveer. Tab chhupe to ruk jata hai. */
+(()=>{
+'use strict';
+const FX_URL='https://cdn.jsdelivr.net/npm/shaders@4.0.4/dist/js/bundle.js';
+const FX_KEY='fvs_fxBg';              // '1' on, '0' off, null = default
+const MAX_RATIO=1;                    // Studio: phone/purane laptop ke liye 1x resolution
+const root=document.documentElement;
+const hasGPU=()=>{ try{ return typeof navigator!=='undefined'&&!!navigator.gpu; }catch(e){ return false; } };
+const mq=(q)=>{ try{ return !!(window.matchMedia&&window.matchMedia(q).matches); }catch(e){ return false; } };
+const reduced=()=>mq('(prefers-reduced-motion: reduce)');
+const stored=()=>{ try{ return localStorage.getItem(FX_KEY); }catch(e){ return null; } };
+const wanted=()=>{ const s=stored(); if(s==='1') return true; if(s==='0') return false; return hasGPU()&&!reduced(); };
+const PRESET={components:[
+  {type:'MeshGradient',id:'fxMesh',props:{stops:[
+    {color:'#ff2d95',position:0},{color:'#7c3aed',position:.2},{color:'#00c2ff',position:.4},
+    {color:'#00f5a0',position:.6},{color:'#ffd60a',position:.8},{color:'#ff5e3a',position:1}],
+    count:6,smoothness:2,variation:.55,swirl:.6,drift:.7,speed:1.4}},
+  {type:'Aurora',id:'fxAurora',props:{colorA:'#ff00d4',colorB:'#00ffcc',colorC:'#4d7cff',blendMode:'screen',opacity:.6}}
+]};
+let inst=null, cv=null, busy=false, failed=false, resizeT=0;
+
+/* Resolution cap: canvas chhota banao, CSS scale se poori screen bharo.
+   Library khud ratio = min(devicePixelRatio, 2) (touch screen par 1.5) rakhti hai. */
+function libRatio(){ const d=window.devicePixelRatio||1; const coarse=mq('(pointer: coarse)'); const L=Math.max(innerWidth||0,innerHeight||0); return Math.min(d,(coarse&&L>0&&L<=1366)?1.5:2); }
+function dims(){ const k=Math.min(1,MAX_RATIO/libRatio()); return {w:Math.max(1,Math.round(innerWidth*k)),h:Math.max(1,Math.round(innerHeight*k)),k}; }
+function place(){ if(!cv) return; const d=dims(); cv.style.width=d.w+'px'; cv.style.height=d.h+'px'; cv.style.transform='scale('+(1/d.k)+')'; return d; }
+
+function stop(){
+  root.classList.remove('fx-on');
+  if(inst){ try{ inst.destroy(); }catch(e){} inst=null; }
+  if(cv){ cv.remove(); cv=null; }
+}
+function giveUp(){ failed=true; stop(); status(); }
+
+async function start(){
+  if(inst||busy||failed||!hasGPU()) { status(); return; }
+  busy=true;
+  try{
+    cv=document.createElement('canvas'); cv.id='fxBg'; cv.setAttribute('aria-hidden','true');
+    document.body.insertBefore(cv,document.body.firstChild); place();
+    const lib=await import(FX_URL);
+    if(!lib||typeof lib.createShader!=='function') throw new Error('no createShader');
+    if(typeof lib.isWebGPUSupported==='function'&&!lib.isWebGPUSupported()) throw new Error('unsupported');
+    if(!wanted()){ stop(); busy=false; status(); return; }
+    let ready=false;
+    const s=await lib.createShader(cv,PRESET,{
+      disableTelemetry:true, observeElement:false,
+      onReady:()=>{ ready=true; if(!cv) return; root.classList.add('fx-on'); if(reduced()||document.hidden){ try{ inst&&inst.pause(); }catch(e){} } status(); },
+      onError:(r)=>{ if(['unsupported','no-adapter','no-device','init-failed','out-of-memory','gpu-error','render-failed','limit-exceeded','unrecoverable','rebuild_failed','device-lost'].includes(String(r))) giveUp(); }
+    });
+    inst=s;
+    if(!cv||!wanted()){ stop(); }
+    else if(s.getFailureReason&&s.getFailureReason()){ giveUp(); }
+    else { const d=place(); try{ s.resize(d.w,d.h); }catch(e){}
+      if(reduced()||document.hidden){ setTimeout(()=>{ try{ inst&&(reduced()||document.hidden)&&inst.pause(); }catch(e){} },400); }
+      setTimeout(()=>{ if(inst&&!ready) giveUp(); },8000); }
+  }catch(e){ giveUp(); }
+  busy=false; status();
+}
+function apply(){ if(wanted()) start(); else stop(); status(); }
+
+document.addEventListener('visibilitychange',()=>{ if(!inst) return; try{ if(document.hidden||reduced()) inst.pause(); else inst.resume(); }catch(e){} });
+window.addEventListener('resize',()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{ if(!inst) return; const d=place(); try{ inst.resize(d.w,d.h); if(reduced()) setTimeout(()=>{ try{ inst&&inst.pause(); }catch(e){} },100); }catch(e){} },150); });
+try{ const m=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)'); m&&m.addEventListener&&m.addEventListener('change',()=>{ if(!inst) return; try{ if(m.matches) inst.pause(); else if(!document.hidden) inst.resume(); }catch(e){} }); }catch(e){}
+
+/* --- Settings card --- */
+const sec=document.getElementById('sec-settings');
+let stEl=null, chk=null;
+function status(){
+  if(!stEl) return;
+  let t;
+  if(!hasGPU()) t='Is browser mein WebGPU nahi, is liye saada background hai.';
+  else if(failed) t='GPU ne background chalane se mana kiya, saada background laga diya.';
+  else if(!wanted()) t='Band hai.';
+  else if(root.classList.contains('fx-on')) t=reduced()?'Chal raha hai (kam harkat wali setting: ruki hui tasveer).':'Chal raha hai.';
+  else t='Load ho raha hai...';
+  stEl.textContent=t;
+  if(chk){ chk.checked=wanted()&&hasGPU()&&!failed; chk.disabled=!hasGPU(); }
+}
+if(sec){
+  const card=document.createElement('div'); card.className='card'; card.id='fxCard';
+  card.innerHTML='<h2>Chalta background</h2>'
+    +'<small>Rangeen chalta hua background (WebGPU). Kamzor laptop ya phone par slow lage to band kar dein. WebGPU na ho to khud saada background rehta hai.</small>'
+    +'<div class="sw"><label for="fxOn">Chalta background</label><span class="toggle"><input type="checkbox" id="fxOn"><span></span></span></div>'
+    +'<small id="fxState"></small>';
+  sec.appendChild(card);
+  chk=card.querySelector('#fxOn'); stEl=card.querySelector('#fxState');
+  chk.addEventListener('change',()=>{ try{ localStorage.setItem(FX_KEY,chk.checked?'1':'0'); }catch(e){} failed=false; apply(); if(typeof toast==='function') toast(chk.checked?'Chalta background ON':'Chalta background OFF'); });
+}
+window.FVS_FX={start,stop,wanted,hasGPU,url:FX_URL};
+apply();
 })();
 </script>
 </body>

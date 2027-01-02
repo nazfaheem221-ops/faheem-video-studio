@@ -4,6 +4,10 @@
 
 **Dashboard (browser mein chalta hai):** https://nazfaheem221-ops.github.io/faheem-video-studio/
 
+## Naya kya hai (v3.8.0): Chalta background
+
+- **Chalta background:** rangeen, chalta hua WebGPU background (open-source [shaders](https://github.com/shader-effects-inc/shaders) library v4.0.4, MIT, jsDelivr se). Settings ke aakhir mein "Chalta background" switch. WebGPU wale browser par khud ON; WebGPU na ho, internet na ho ya GPU mana kare to chup chaap purana saada background. Tab chhupao to ruk jata hai; "kam harkat" (reduced motion) setting par sirf ruki hui tasveer. Phone / purane laptop ke liye resolution 1x tak mehdood.
+
 ## Naya kya hai (v3.7.0): ZSky AI, Steve AI, Concat
 
 - **ZSky AI (free 5 second video, awaaz ke saath):** Kids Episode page par "ZSky AI" card: har scene ka prompt ek click mein copy aur zsky.ai/create khulta hai. Video page ke Target mein bhi "ZSky AI". Free clip ke aakhir ka zsky.ai title card jorte waqt khud kat jata hai: `python pipeline\make_episode.py my-episode --trim-end-card 1.5` (`--detect-end-card` = ffmpeg se card ki jagah dhoondo). Claude / free-claude-code ke saath ZSky MCP (`https://zsky.ai/mcp`, free, bina key) se agent saare scenes bana sakta hai: `python pipeline\zsky_batch.py prompts my-episode.json --out my-episode` phir `zsky/agent_task.md` agent ko. ZSky ki API key **paid** hai (prepaid $10 se, 5 s clip ~$0.35); key ho to `python pipeline\zsky_batch.py api my-episode.json --out my-episode` sab clips `clips\001.mp4 ...` mein bana deta hai.
