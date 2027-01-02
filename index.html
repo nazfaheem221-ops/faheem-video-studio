@@ -2387,7 +2387,7 @@ upd();
 <script>
 /* ===== Naya version popup (version.json har 5 minute check) ===== */
 (()=>{
-const APP_VERSION='3.6.0';
+const APP_VERSION='3.7.0';
 window.APP_VERSION=APP_VERSION;
 const box=document.createElement('div');
 box.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;max-width:min(520px,92vw);display:none;padding:14px 16px;border-radius:16px;background:#151822;border:2px solid var(--acc,#7c5cff);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px;color:#e8e8ee';
@@ -2869,6 +2869,168 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(!standalone())b.style.display='';});
 b.onclick=async()=>{ if(DEFER){DEFER.prompt();const r=await DEFER.userChoice;DEFER=null;b.style.display='none';if(r.outcome==='accepted'&&typeof toast==='function')toast('App install ho gayi!');} else if(typeof toast==='function') toast('Browser menu (⋮) mein "Install app" ya "Add to Home screen" dabayein.'); };
 window.addEventListener('appinstalled',()=>{b.style.display='none';});
+})();
+</script>
+<script>
+/* ===== v3.7.0: ZSky AI (free 5 s clips), Steve AI export, Concat editor ===== */
+(()=>{
+const G=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=m=>{ if(typeof toast==='function') toast(m); };
+const cp=async(t,m)=>{ try{ if(typeof copyText==='function') await copyText(t); else await navigator.clipboard.writeText(t); }catch(e){} say(m||'Copy ho gaya'); };
+const save=(n,t,type)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:(type||'text/plain')+';charset=utf-8'})); a.download=n; document.body.appendChild(a); a.click(); a.remove(); };
+const ep=()=>{ try{ return (typeof EP!=='undefined'&&EP&&EP.scenes&&EP.scenes.length)?EP:null; }catch(e){ return null; } };
+const slugOf=()=>{ try{ if(typeof slug==='function') return slug(); }catch(e){} return 'episode'; };
+const one=s=>String(s||'').replace(/\s+/g,' ').trim();
+const KIDS=' 3D animated kids cartoon style, bright soft colors, smooth natural motion, consistent characters, safe for Muslim kids: modest clothing, no music with lyrics, no text on screen';
+const zPrompt=s=>{ const p=one(s.video_prompt)||one(s.action)||one(s.image_prompt); return /cartoon/i.test(p)?p:(p+'.'+KIDS); };
+const LSK={key:'fvs_zskyKey',trim:'fvs_zskyTrim',det:'fvs_zskyDetect',mode:'fvs_zskyMode',steve:'fvs_steveLang'};
+const ZURL='https://zsky.ai/create', STEVE='https://app.steve.ai/prompt';
+const CX_WIN='https://github.com/jub0t/Concat/releases/download/v0.2.15/Concat-0.2.15-windows-x86_64-setup.exe';
+const CX_APK='https://github.com/jub0t/Concat/releases/download/v0.2.15/Concat-0.2.15-android-arm64.apk';
+const trimSec=()=>{ const v=parseFloat(localStorage.getItem(LSK.trim)); return isFinite(v)&&v>=0?v:1.5; };
+const trimArgs=()=>trimSec()>0?` --trim-end-card ${trimSec()}${localStorage.getItem(LSK.det)==='1'?' --detect-end-card':''}`:'';
+
+/* ---------- Settings: ZSky card ---------- */
+const setSec=G('sec-settings');
+if(setSec&&!G('zskySet')){
+  const c=document.createElement('div'); c.className='card'; c.id='zskySet';
+  c.innerHTML=`<h2>ZSky AI (video engine)</h2>
+  <div class="row">
+    <div><label>ZSky API key (sirf paid: prepaid $10 / Pro / Max)</label><input id="zskyKey" type="password" placeholder="zsky_live_... (free ke liye khaali chhor dein)"></div>
+    <div><label>Aakhri title card kaato (seconds, 0 = band)</label><input id="zskyTrim" type="number" min="0" max="4" step="0.1" value="1.5"></div>
+  </div>
+  <div class="sw" style="max-width:420px"><label for="zskyDetect">Card ki jagah khud dhoondo (ffmpeg scene detect)</label><span class="toggle"><input type="checkbox" id="zskyDetect"><span></span></span></div>
+  <small>Free: zsky.ai par account se 5 second 720p video awaaz ke saath, bina limit aur bina credits. Free video par watermark nahi, aakhir mein chhota zsky.ai title card hota hai (pipeline kaat deti hai). Free tasveer par chhota watermark. Free creations 7 din rehti hain aur Explore mein public hoti hain (chhupa sakte hain). YouTube par istemal ki ijazat hai.
+  API key paid hai (5 s clip taqreeban $0.35) aur browser se kaam nahi karti (ZSky ka server browser ko key bhejne nahi deta), is liye key sirf laptop wali command (pipeline/zsky_batch.py) mein jati hai. Key sirf is browser (localStorage) mein rehti hai.</small>`;
+  const data=[...setSec.querySelectorAll('.card')].find(x=>x.querySelector('#wipeLib'));
+  data?setSec.insertBefore(c,data):setSec.appendChild(c);
+  G('zskyKey').value=localStorage.getItem(LSK.key)||'';
+  G('zskyKey').onchange=()=>{ localStorage.setItem(LSK.key,G('zskyKey').value.trim()); renderZ(); };
+  G('zskyTrim').value=String(trimSec());
+  G('zskyTrim').onchange=()=>{ localStorage.setItem(LSK.trim,String(Math.max(0,parseFloat(G('zskyTrim').value)||0))); renderZ(); };
+  G('zskyDetect').checked=localStorage.getItem(LSK.det)==='1';
+  G('zskyDetect').onchange=()=>{ localStorage.setItem(LSK.det,G('zskyDetect').checked?'1':'0'); renderZ(); };
+}
+
+/* ---------- Video page: ZSky target + link ---------- */
+const vt=G('vTarget');
+if(vt&&!vt.querySelector('option[value="zsky"]')){ const o=document.createElement('option'); o.value='zsky'; o.textContent='ZSky AI (free, 5 s 720p, awaaz ke saath)'; vt.appendChild(o); }
+const vc=G('vCopy');
+if(vc&&!G('vZsky')){ const a=document.createElement('a'); a.id='vZsky'; a.className='lnk'; a.href=ZURL; a.target='_blank'; a.rel='noopener'; a.textContent='ZSky kholo';
+  a.onclick=()=>{ const t=(G('vOut')&&G('vOut').textContent)||''; if(t&&!/aayega/.test(t)) cp(t,'Prompt copy ho gaya, ZSky mein paste karein'); };
+  const grp=vc.parentNode; const links=grp.querySelectorAll('a.lnk'); (links.length?links[links.length-1]:vc).after(a); }
+
+/* ---------- Kids page cards ---------- */
+const kids=G('sec-kids'); if(!kids) return;
+const anchor=G('saved')?G('saved').closest('.card'):null;
+const mk=(id,html)=>{ const c=document.createElement('div'); c.className='card'; c.id=id; c.innerHTML=html; anchor?kids.insertBefore(c,anchor):kids.appendChild(c); return c; };
+
+mk('zskyCard',`<h2>ZSky AI: scene clips (free 5 second)</h2>
+  <small>Har scene ka video prompt ek click mein copy, ZSky khulta hai, paste karke Create. Bani video ko <code>clips/001.mp4</code>, <code>002.mp4</code> ... naam dein. Apni tasveer se video (image-to-video) ke liye ZSky par tasveer upload karein, phir wahi prompt.</small>
+  <div class="row" style="margin-top:8px">
+    <div><label>Tareeqa</label><select id="zskyMode"><option value="free">Free: ZSky website (copy + kholo)</option><option value="mcp">Free: Claude + ZSky MCP (agent ek ek bana de)</option><option value="api">Paid API key: laptop se sab clips khud</option></select></div>
+    <div><label>Episode</label><div class="flex"><button id="zskyLoad">Scenes lao</button><small id="zskyCount"></small></div></div>
+  </div>
+  <div id="zskyHelp" style="margin-top:8px"></div>
+  <div id="zskyList" style="margin-top:8px"></div>`);
+
+mk('steveCard',`<h2>Steve AI ko bhejo (script se cartoon)</h2>
+  <small>Steve AI script ko scene-wise cartoon video banata hai. Yahan episode ka script Steve ke script page ke andaaz mein tayyar hota hai: har paragraph ek scene (200 harf tak), ek dafa mein 60 scenes tak. Copy karein, Steve AI kholein, "Script to Animation" chunein aur paste karein.</small>
+  <div class="row" style="margin-top:8px">
+    <div><label>Kya bhejein</label><select id="steveLang"><option value="roman">Dialogue (Roman Urdu) + kirdar ka naam</option><option value="urdu">Dialogue (Urdu script)</option><option value="action">Manzar (English action, awaaz baad mein apni)</option></select></div>
+    <div><label>&nbsp;</label><div class="flex"><button class="pri" id="steveMake">Script banao</button><button id="steveCopy">Copy</button><a class="lnk" id="steveOpen" href="${STEVE}" target="_blank" rel="noopener">Steve AI kholo</a></div></div>
+  </div>
+  <textarea id="steveOut" readonly placeholder="Pehle Kids Episode banayein, phir Script banao." style="min-height:160px;margin-top:8px"></textarea>
+  <small id="steveMsg"></small>
+  <div class="status" style="margin-top:6px"><small><b>Free plan ki asal haqeeqat (2 Jan 2027 check):</b> Steve ki home page par Free $0 = 1200 second AI video + 200 credits. Free video par Steve AI watermark. Download par Steve ki apni pages mein ikhtilaf hai: ek help article ke mutabiq free download band (upgrade chahiye), doosre ke mutabiq 720p aur "limited downloads"; naye plan table mein free = 480p, sirf slideshow. Bina watermark aur 1080p ke liye paid plan (Starter). Urdu awaaz ki guarantee nahi, apni Urdu awaaz (Speechma) baad mein lagana behtar. Public API nahi, is liye yeh copy-paste hi hai. Pehle ek chhoti video bana kar download check kar lein.</small></div>`);
+
+mk('concatCard',`<h2>Concat mein edit (free, CapCut jaisa)</h2>
+  <small>Concat open-source video editor hai (AGPL, Windows / Mac / Linux / Android), v0.2.15. Studio ki pipeline clips, awaaz aur captions ko khud Concat project mein laga deti hai aur 16:9 lambi video aur 9:16 short export karti hai.</small>
+  <div class="flex" style="margin-top:8px;flex-wrap:wrap">
+    <a class="lnk" href="${CX_WIN}" target="_blank" rel="noopener">Windows download (.exe)</a>
+    <a class="lnk" href="${CX_APK}" target="_blank" rel="noopener">Android APK</a>
+    <a class="lnk" href="https://github.com/jub0t/Concat/releases/tag/v0.2.15" target="_blank" rel="noopener">Mac / Linux (GitHub)</a>
+    <a class="lnk" href="https://github.com/jub0t/Concat/blob/main/docs/MCP.md" target="_blank" rel="noopener">MCP guide</a>
+  </div>
+  <ol style="margin:10px 0 0 18px;padding:0;line-height:1.7;font-size:14px">
+    <li>Concat install karein aur kholein.</li>
+    <li>Concat mein <b>Settings &gt; Automation &gt; Scripts and apps</b> ON karein (yahi pipeline ko Concat se jorta hai).</li>
+    <li>Episode folder mein <code>clips\\001.mp4 ...</code> aur <code>voice\\001.mp3 ...</code> rakhein (wahi jo make_episode.py leta hai).</li>
+    <li>Laptop par <code>concat.bat</code> chalayein aur folder ka naam dein, ya neeche wali command copy karein.</li>
+    <li>Concat mein project khulega: timeline dekhein, chahein to khud badlein, phir Export. Concat na chale to bhi <code>concat\\</code> folder mein tarteeb wali list, timeline.csv aur .srt ban jate hain.</li>
+  </ol>
+  <div class="genbar"><button id="cxCmd">Command copy karo</button><button id="cxBat">concat.bat command copy</button></div>
+  <h2 style="margin-top:12px">Claude / free-claude-code se Concat chalana (MCP)</h2>
+  <small>Claude Code (ya free-claude-code, jo Claude Code app hi chalata hai) mein yeh ek command chalayein, phir agent se kahein: "concat/agent_task.md parh kar episode jor do".</small>
+  <div class="genbar"><button id="cxMcp">Claude Code MCP command copy</button><button id="cxJson">Claude Desktop JSON copy</button><button id="zsMcp">ZSky MCP command copy</button></div>
+  <div class="out" id="cxOut" style="white-space:pre-wrap">Command yahan aayegi.</div>`);
+
+/* ZSky card logic */
+function renderZ(){
+  const zm=G('zskyMode'); const mode=(zm&&zm.value)||'free'; if(zm) localStorage.setItem(LSK.mode,mode);
+  const s=slugOf(); const h=G('zskyHelp'); if(!h) return;
+  const trimLine=trimSec()>0?`Jorte waqt ZSky ka aakhri title card (${trimSec()} s) kaatne ke liye: <code>python pipeline\\make_episode.py ${E(s)}${E(trimArgs())}</code>`:'Title card kaatna band hai (Settings > ZSky).';
+  if(mode==='free') h.innerHTML=`<small>Free plan: bina limit 5 s 720p clips, awaaz ke saath, ek waqt mein ek. ${trimLine}</small>`;
+  else if(mode==='mcp') h.innerHTML=`<small>Claude (web / desktop) mein: Customize &gt; Connectors &gt; Add custom connector, address <code>https://zsky.ai/mcp</code>, ZSky se sign in (free account chalta hai, key nahi). Claude Code / free-claude-code mein: <code>claude mcp add --transport http --scope user zsky https://zsky.ai/mcp</code> phir <code>/mcp</code> se sign in. Phir "Agent task download" wali file agent ko dein.</small>
+    <div class="genbar"><button id="zsTask">Agent task download</button><button id="zsMcp2">MCP command copy</button></div><small>${trimLine}</small>`;
+  else { const k=localStorage.getItem(LSK.key)||''; h.innerHTML=`<small>Paid API (prepaid $10 se, ya Pro / Max): 5 s Fast 720p clip taqreeban $0.35, koi title card nahi. Pehle <b>episode.json</b> download karein aur laptop par studio folder mein rakhein. Agar <code>${E(s)}\\images\\001.png</code> jaisi tasveerein hon to unhi se video banti hai (image-to-video).</small>
+    <div class="genbar"><button id="zsApi">Command copy karo${k?' (key ke saath)':''}</button><button id="zsDry">Pehle kharcha dekho (dry run)</button></div>${k?'':'<small>Key Settings > ZSky AI mein dalein, ya command mein ZSKY_API_KEY khud likhein.</small>'}`; }
+  const bind=(id,fn)=>{ const b=G(id); if(b) b.onclick=fn; };
+  bind('zsTask',()=>{ const e=ep(); if(!e){ say('Pehle Kids Episode banayein'); return; }
+    const L=[`# ZSky se clips banao: ${e.title||''}`,'','Tum ZSky MCP (https://zsky.ai/mcp) se jure ho. Har scene ke liye ek 5 second video banao:','- tool zsky_generate_video, fast mode, duration_seconds 5, 16:9.','- zsky_check_status se job khatam hone tak intezar (ek waqt mein ek job).',`- Tayyar video ko ${s}/clips/NNN.mp4 naam se save karo (001.mp4, 002.mp4 ...). Save na ho sake to har scene ka result link list mein likh do.`,'- Pehle se bani clip dobara mat banao.',''];
+    e.scenes.forEach((x,i)=>L.push(`## Scene ${String(i+1).padStart(3,'0')}`,zPrompt(x),''));
+    save(s+'-zsky-agent-task.md',L.join('\n'),'text/markdown'); });
+  bind('zsMcp2',()=>cp('claude mcp add --transport http --scope user zsky https://zsky.ai/mcp','ZSky MCP command copy ho gayi'));
+  const apiCmd=dry=>{ const k=localStorage.getItem(LSK.key)||''; return (k&&!dry?`set ZSKY_API_KEY=${k}\r\n`:'')+`python pipeline\\zsky_batch.py api ${s}.json --out ${s}${dry?' --dry-run':''}`+(dry?'':`\r\npython pipeline\\make_episode.py ${s}`); };
+  bind('zsApi',()=>cp(apiCmd(false),'Command copy ho gayi, laptop ki cmd mein paste karein'));
+  bind('zsDry',()=>cp(apiCmd(true),'Dry run command copy ho gayi'));
+}
+function listZ(){
+  const e=ep(); const box=G('zskyList'), cnt=G('zskyCount');
+  if(!e){ box.innerHTML='<small>Pehle upar Kids Episode banayein ya Mehfooz Episodes se kholein.</small>'; cnt.textContent=''; return; }
+  cnt.textContent=e.scenes.length+' scenes';
+  box.innerHTML=e.scenes.map((x,i)=>{ const n=String(i+1).padStart(3,'0'); const p=zPrompt(x); return `<div class="scene" style="padding:10px"><b>Scene ${n}</b> <small>${E(one(x.location))}</small><div style="font-size:13px;opacity:.85;margin-top:4px">${E(p.slice(0,220))}${p.length>220?'...':''}</div>
+    <div class="flex" style="margin-top:6px"><button class="sm pri" data-zs="${i}">Copy + ZSky kholo</button><button class="sm" data-zsi="${i}">Tasveer se video</button><small>file: clips/${n}.mp4</small></div></div>`; }).join('');
+}
+const zm=G('zskyMode'); zm.value=localStorage.getItem(LSK.mode)||'free'; zm.onchange=renderZ;
+G('zskyLoad').onclick=listZ;
+G('zskyList').addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; const e=ep(); if(!e) return;
+  if(b.dataset.zs!==undefined){ const x=e.scenes[+b.dataset.zs]; cp(zPrompt(x),'Prompt copy ho gaya, ZSky mein paste karein'); window.open(ZURL,'_blank','noopener'); b.textContent='Ho gaya? Dobara'; }
+  if(b.dataset.zsi!==undefined){ const x=e.scenes[+b.dataset.zsi]; const p='Animate this image: '+zPrompt(x)+' Keep the exact character design, faces, clothes and colors.'; cp(p,'Motion prompt copy. ZSky par apni scene tasveer upload karein, phir paste'); window.open(ZURL,'_blank','noopener'); }
+});
+renderZ();
+
+/* Steve AI logic */
+function steveScript(){
+  const e=ep(); if(!e) return '';
+  const mode=G('steveLang').value; localStorage.setItem(LSK.steve,mode);
+  const cut=t=>{ t=one(t); if(t.length<=200) return [t]; const out=[]; let cur=''; t.split(/(?<=[.!?\u06D4])\s+/).forEach(w=>{ if((cur+' '+w).trim().length>200){ if(cur) out.push(cur.trim()); cur=w.length>200?w.slice(0,197)+'...':w; } else cur=(cur+' '+w).trim(); }); if(cur) out.push(cur.trim()); return out; };
+  const paras=[];
+  e.scenes.forEach(x=>{ let t='';
+    if(mode==='action') t=one(x.action)||one(x.video_prompt);
+    else { const d=mode==='urdu'?(one(x.dialogue_urdu)||one(x.dialogue_roman)):one(x.dialogue_roman); t=d?((x.speaker?one(x.speaker)+': ':'')+d):(one(x.action)?'('+one(x.action)+')':''); }
+    if(t) cut(t).forEach(p=>paras.push(p)); });
+  const parts=[]; for(let i=0;i<paras.length;i+=60) parts.push(paras.slice(i,i+60));
+  const head=[`Title: ${one(e.title)}`,'Video about: Kids story',`Characters: ${(e.characters||[]).map(c=>one(c.name)+(c.block?' ('+one(c.block).slice(0,80)+')':'')).join('; ')}`];
+  return parts.map((p,i)=>(parts.length>1?`===== Hissa ${i+1} / ${parts.length} (alag Steve project) =====\n`:'')+(i===0?head.join('\n')+'\n\n':'')+p.join('\n\n')).join('\n\n\n');
+}
+G('steveLang').value=localStorage.getItem(LSK.steve)||'roman';
+G('steveMake').onclick=()=>{ const t=steveScript(); if(!t){ G('steveMsg').textContent='Pehle Kids Episode banayein.'; return; } G('steveOut').value=t;
+  G('steveMsg').textContent=`Tayyar. Title / Video about / Characters wali lines Steve ke "What is your video about" aur kirdar chunne ke liye hain; script box mein sirf scenes paste karein.${/Hissa 2/.test(t)?' 60 se zyada scenes: har hissa alag project.':''}`; };
+G('steveCopy').onclick=()=>{ if(!G('steveOut').value) G('steveMake').click(); if(G('steveOut').value) cp(G('steveOut').value,'Steve script copy ho gaya'); };
+G('steveOpen').onclick=()=>{ if(!G('steveOut').value) G('steveMake').click(); if(G('steveOut').value) cp(G('steveOut').value,'Script copy ho gaya, Steve AI mein paste karein'); };
+
+/* Concat logic */
+const show=t=>{ G('cxOut').textContent=t; };
+const cxTrim=()=>trimArgs().replace(' --detect-end-card','');
+G('cxCmd').onclick=()=>{ const s=slugOf(); const t=`python pipeline\\concat_project.py ${s} --episode ${s}.json${cxTrim()}`; show(t+'\n\n(Captions video par bhi chahiye: aakhir mein --captions. Sirf project, export khud: --no-export. Short band: --no-short.)'); cp(t,'Command copy ho gayi'); };
+G('cxBat').onclick=()=>{ const s=slugOf(); const t=`concat.bat ${s}${cxTrim()}`; show(t); cp(t,'concat.bat command copy ho gayi'); };
+G('cxMcp').onclick=()=>{ const t='claude mcp add concat -- "%LOCALAPPDATA%\\Programs\\Concat\\concat.exe" --mcp'; show(t+'\n\n(Sab users ke liye install kiya ho to raasta: C:\\Program Files\\Concat\\concat.exe)'); cp(t,'Concat MCP command copy ho gayi'); };
+G('cxJson').onclick=()=>{ const t=JSON.stringify({mcpServers:{concat:{command:'C:\\Users\\<aap>\\AppData\\Local\\Programs\\Concat\\concat.exe',args:['--mcp']}}},null,2); show(t+'\n\n<aap> ki jagah apna Windows user naam. Claude Desktop: Settings > Developer > Edit Config. ZSky ke liye Claude Desktop mein Customize > Connectors > Add custom connector: https://zsky.ai/mcp'); cp(t,'JSON copy ho gaya'); };
+G('zsMcp').onclick=()=>{ const t='claude mcp add --transport http --scope user zsky https://zsky.ai/mcp'; show(t+'\n\nPhir Claude Code mein /mcp, zsky chunein aur ZSky account se sign in (free chalta hai).'); cp(t,'ZSky MCP command copy ho gayi'); };
+
+window.FAS=window.FAS||{}; window.FAS.integrations={zskyPrompt:zPrompt,steveScript,renderZ,listZ};
 })();
 </script>
 </body>
