@@ -12,6 +12,7 @@ Folder tarteeb:
 Chalana:
   python make_episode.py my-episode --out episode.mp4
   python make_episode.py my-episode --size 1920x1080
+  python make_episode.py my-episode --trim-end-card 1.5 --detect-end-card   (ZSky free clips ka aakhri title card kaato)
 
 Zaroorat: Python 3.9+ aur ffmpeg (PATH mein).
 """
@@ -33,6 +34,24 @@ def has_audio(f):
                        capture_output=True, text=True)
     return bool(p.stdout.strip())
 
+def end_card_cut(clip, seconds, detect=False, length=None):
+    """ZSky free clips ke aakhir mein chhota zsky.ai title card hota hai. Clip kahan kaatna hai (seconds mein) woh batata hai.
+    seconds <= 0: kuch nahi kaatna. detect=True: aakhri hisse mein ffmpeg scene-change dhoondta hai (card shuru hone ki jagah),
+    na mile to seedha 'seconds' kaat deta hai."""
+    L = length if length is not None else duration(clip)
+    if not seconds or seconds <= 0:
+        return L
+    cut = L - seconds
+    if detect:
+        start = max(0.0, L - seconds - 1.0)
+        p = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{start:.2f}", "-i", str(clip), "-an",
+                            "-vf", "select='gt(scene,0.35)',showinfo", "-f", "null", "-"], capture_output=True, text=True)
+        hits = [start + float(t) for t in re.findall(r"pts_time:([0-9.]+)", p.stderr)]
+        hits = [t for t in hits if L * 0.5 < t < L - 0.2]
+        if hits:
+            cut = min(hits)
+    return max(0.5, min(cut, L))
+
 def num(p):
     m = re.match(r"(\d+)", p.stem)
     return int(m.group(1)) if m else None
@@ -49,6 +68,10 @@ def main():
     ap.add_argument("--voice-volume", type=float, default=1.0)
     ap.add_argument("--keep-clip-audio", action="store_true",
                     help="Flow/Veo clips ki apni awaaz bhi rakhein (dheemi karke)")
+    ap.add_argument("--trim-end-card", type=float, default=0.0, metavar="SEC",
+                    help="har clip ke aakhir se itne second kaatein (ZSky free clip ka title card, taqreeban 1.5). Default 0 = band")
+    ap.add_argument("--detect-end-card", action="store_true",
+                    help="--trim-end-card ke saath: card ki asal jagah ffmpeg se dhoondein (na mile to wahi seconds kaatein)")
     a = ap.parse_args()
 
     if not shutil.which("ffmpeg"):
@@ -74,8 +97,13 @@ def main():
         out = tmp / f"p{i:04d}.mp4"
         v = voices.get(n)
         clip_len = duration(clip)
+        trimmed = False
+        if a.trim_end_card > 0 and n is not None:  # intro/outro ko nahi chherte
+            cut = end_card_cut(clip, a.trim_end_card, a.detect_end_card, clip_len)
+            trimmed = cut < clip_len - 0.01
+            clip_len = cut
         keep = a.keep_clip_audio and has_audio(clip)  # WanGP clips mein aksar awaaz nahi hoti
-        cmd = ["ffmpeg", "-y", "-i", str(clip)]
+        cmd = ["ffmpeg", "-y"] + (["-t", f"{clip_len:.3f}"] if trimmed else []) + ["-i", str(clip)]
         if v:
             vlen = duration(v)
             length = max(clip_len, vlen + 0.3)

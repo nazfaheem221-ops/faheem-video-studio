@@ -4,6 +4,17 @@
 
 **Dashboard (browser mein chalta hai):** https://nazfaheem221-ops.github.io/faheem-video-studio/
 
+## Naya kya hai (v3.8.0): Chalta background
+
+- **Chalta background:** rangeen, chalta hua WebGPU background (open-source [shaders](https://github.com/shader-effects-inc/shaders) library v4.0.4, MIT, jsDelivr se). Settings ke aakhir mein "Chalta background" switch. WebGPU wale browser par khud ON; WebGPU na ho, internet na ho ya GPU mana kare to chup chaap purana saada background. Tab chhupao to ruk jata hai; "kam harkat" (reduced motion) setting par sirf ruki hui tasveer. Phone / purane laptop ke liye resolution 1x tak mehdood.
+
+## Naya kya hai (v3.7.0): ZSky AI, Steve AI, Concat
+
+- **ZSky AI (free 5 second video, awaaz ke saath):** Kids Episode page par "ZSky AI" card: har scene ka prompt ek click mein copy aur zsky.ai/create khulta hai. Video page ke Target mein bhi "ZSky AI". Free clip ke aakhir ka zsky.ai title card jorte waqt khud kat jata hai: `python pipeline\make_episode.py my-episode --trim-end-card 1.5` (`--detect-end-card` = ffmpeg se card ki jagah dhoondo). Claude / free-claude-code ke saath ZSky MCP (`https://zsky.ai/mcp`, free, bina key) se agent saare scenes bana sakta hai: `python pipeline\zsky_batch.py prompts my-episode.json --out my-episode` phir `zsky/agent_task.md` agent ko. ZSky ki API key **paid** hai (prepaid $10 se, 5 s clip ~$0.35); key ho to `python pipeline\zsky_batch.py api my-episode.json --out my-episode` sab clips `clips\001.mp4 ...` mein bana deta hai.
+- **Steve AI ko bhejo:** episode ka script Steve AI ke script page ke andaaz mein (har paragraph ek scene, 200 harf, 60 scenes tak), Copy + "Steve AI kholo". Free plan par watermark, aur free download par Steve ki apni pages mein ikhtilaf hai; card par poori haqeeqat likhi hai.
+- **Concat mein edit:** Concat (free, open-source CapCut jaisa editor, Windows / Mac / Linux / Android) ke liye `concat.bat` aur `pipeline/concat_project.py`: clips + awaaz + captions ko Concat project banata hai aur 16:9 lambi video + 9:16 short export karta hai. Concat na chale to ordered list, timeline.csv, .srt aur agent_task.md phir bhi ban jate hain. Download links aur Claude MCP command Kids Episode page ke "Concat mein edit" card par.
+- Tafseel aur asal free limits: [docs/03-free-tools.md](docs/03-free-tools.md).
+
 ## Naya kya hai (v2026.12.31)
 
 - **Music bilkul band.** Cinematic aur clips wali video mein ab khud se koi music nahi lagta. Sirf scene ke mutabiq qudrati awaaz (hawa, barish, samundar...).
@@ -25,7 +36,10 @@
 | 3. Tasveer se video (abhi) | **Google Flow** | Rozana free credits (taqreeban 5 clips) |
 | 3. Tasveer se video (GPU laptop par) | **WanGP** | Bilkul free, bina limit — [docs/02-wangp.md](docs/02-wangp.md) |
 | 4. Urdu awaaz | **Speechma** (Hina / Bilal) | Free, commercial use, Urdu script chahiye |
+| 3. Scene se video (free, bina GPU) | **ZSky AI** (zsky.ai/create ya ZSky MCP) | Bina limit 5 s 720p video awaaz ke saath; aakhir mein title card (pipeline kaat deti hai) |
+| 3. Script se poora cartoon (aazmaish) | **Steve AI** | 1200 s free, watermark; free download ghair wazeh |
 | 5. Jorna | `pipeline/make_episode.py` (ffmpeg) ya OpenCut / CapCut | Free |
+| 5. Editor mein jorna | **Concat** + `concat.bat` / `pipeline/concat_project.py` | Bilkul free, open-source |
 | Coding helper | **free-claude-code** | Claude Code app free models ke saath — [docs/01-free-claude-code.md](docs/01-free-claude-code.md) |
 
 ## 🎬 Cinematic Islamic History (10-30 minute, free)
